@@ -39,8 +39,17 @@
 <div id="siteHeader" data-active="Divisions"></div>
 <main id="main">
   <section class="section">
-    <div class="wrap article-body" id="articleBody">
+    <!-- Marcelo "Expensive Trick" reel run 2026-12-05 (concept 2,
+         Spatial Browsing): a narrow right-hand rail beside the
+         article — "IN THIS GUIDE" with the article's own H2
+         sections as rows and a total summary row. Built by the
+         script below from the article's real headings; empty when
+         an article has no H2 sections. -->
+    <div class="wrap article-layout">
+    <div class="article-body" id="articleBody">
       <p class="muted">Loading article…</p>
+    </div>
+    <aside class="article-rail" id="articleRail" aria-label="In this guide"></aside>
     </div>
     <div class="wrap" id="seriesNav"></div>
     <div class="wrap">
@@ -152,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var showDisclaimer = !!a.disclaimer || div && (div.id === 'health-wellness' || div.id === 'finance-money');
   body.innerHTML =
     '<p class="card-tag">' + window.FSAI.esc(a.division) + ' · ' + window.FSAI.esc(a.category) + '</p>' +
-    '<h1>' + window.FSAI.esc(a.title) + '</h1>' +
+    '<h1 class="reveal-cine">' + window.FSAI.esc(a.title) + '</h1>' +
     '<p class="article-meta"><span class="article-no">Topic ' + window.FSAI.divisionTopicNo(a) + '</span> · Published ' + window.FSAI.formatDate(a.date) + ' · FS AI · ' +
     (div ? '<a href="division?division=' + div.id + '">' + window.FSAI.esc(div.name) + '</a>' : window.FSAI.esc(a.division)) + '</p>' +
     '<figure class="article-hero"><img class="article-hero-img" src="' + window.FSAI.articleImage(a) + '" alt="' + window.FSAI.esc(a.title) + '" width="1600"></figure>' +
@@ -160,6 +169,33 @@ document.addEventListener('DOMContentLoaded', function () {
     '<p><strong>' + window.FSAI.esc(a.excerpt) + '</strong></p>' +
     (a.body ? '<div class="article-full">' + window.FSAI.renderBody(a.body) + '</div>' : '<p>The full text of this guide is coming soon.</p>') +
     '<p>Found this useful? Explore the <a href="tools">free tools</a> — including the calculators that go with this topic — or explore the related guides below.</p>';
+  /* Marcelo "Expensive Trick" reel run 2026-12-05 (concept 2,
+     Spatial Browsing rail): "IN THIS GUIDE" lists the article's
+     own H2 sections as rows (numbered, anchor-linked) with a total
+     summary row — sections count + per-division topic number. The
+     H2s get stable ids (section-1, section-2, …) for the anchors.
+     No prices: this is a free article, not a shop — the total row
+     is the honest analogue of the reel's total-price row. Empty
+     when the article has no H2 sections. */
+  var rail = document.getElementById('articleRail');
+  if (rail) {
+    var heads = body.querySelectorAll('.article-full h2');
+    if (heads.length) {
+      var items = [];
+      for (var i = 0; i < heads.length; i++) {
+        var h = heads[i];
+        var slug = 'section-' + (i + 1);
+        h.id = slug;
+        items.push('<li class="rail-item"><a href="#' + slug + '"><span class="rail-no">' + String(i + 1).padStart(2, '0') + '</span><span>' + window.FSAI.esc(h.textContent) + '</span></a></li>');
+      }
+      var topicNo = window.FSAI.divisionTopicNo(a);
+      var totalRight = topicNo ? 'Topic ' + topicNo : window.FSAI.esc(a.division);
+      rail.innerHTML = '<p class="kicker">In this guide</p><ol class="rail-list">' + items.join('') + '</ol>' +
+        '<p class="rail-total"><span>' + heads.length + ' sections</span><strong>' + totalRight + '</strong></p>';
+    } else {
+      rail.innerHTML = '';
+    }
+  }
   /* Reading sequence (owner order 2026-11-27): the series nav — "Part
      X of Y" + next-guide link — renders between the article body and
      the related section below. Empty string on articles outside any

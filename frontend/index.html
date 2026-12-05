@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Free articles and free tools across every division. Explore more. Know more. Do more.">
 <meta name="twitter:image" content="https://fs-ai-5w5.pages.dev/og-image.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FS AI","alternateName":"FAHAD SOMRAT AI","url":"https://fs-ai-5w5.pages.dev/","description":"Zero-cost multi-niche platform: free articles and free tools across every division.","inLanguage":"en"}</script>
-<noscript><style>.grid-loading{display:none}</style></noscript>
+<noscript><style>.grid-loading{display:none}.reveal-cine{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="stylesheet" href="styles/main.css">
 <link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/animations.css">
@@ -39,6 +39,34 @@
 
 <main id="main" class="home">
   <section class="hero" aria-label="Introduction">
+    <!-- Marcelo "Expensive Trick" reel run 2026-12-05 (concept 1,
+         Live 3D hero): glowing cloud + concentric orbit rings, pure
+         CSS/SVG — no real 3D, no paid assets. Decorative only
+         (aria-hidden); the rings turn slowly via animations.css.
+         Hidden on stacked (phone/tablet) heroes in responsive.css. -->
+    <div class="hero-orbit" aria-hidden="true">
+      <svg viewBox="0 0 520 520" fill="none" aria-hidden="true">
+        <defs>
+          <filter id="fsaiCloudBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+        </defs>
+        <g class="orbit-ring-spin-rev">
+          <circle class="orbit-ring" cx="260" cy="260" r="238"/>
+          <circle class="orbit-dot-warm" cx="260" cy="22" r="5"/>
+        </g>
+        <g class="orbit-ring-spin">
+          <circle class="orbit-ring" cx="260" cy="260" r="188"/>
+          <circle class="orbit-dot" cx="448" cy="260" r="4"/>
+        </g>
+        <circle class="orbit-ring" cx="260" cy="260" r="138"/>
+        <g class="orbit-cloud" filter="url(#fsaiCloudBlur)">
+          <circle cx="260" cy="250" r="72"/>
+          <circle cx="215" cy="275" r="48"/>
+          <circle cx="305" cy="278" r="44"/>
+          <circle cx="260" cy="215" r="40"/>
+        </g>
+        <circle class="orbit-dot" cx="260" cy="260" r="3"/>
+      </svg>
+    </div>
     <div class="wrap hero-inner">
       <div>
         <h1>Explore more.<br>Know more.<br>Do more.</h1>
@@ -56,7 +84,7 @@
         <p class="hero-stats" id="heroStats">Divisions · articles · free tools</p>
       </div>
       <div class="hero-preview-wrap">
-        <p class="hero-preview-label">Latest guide</p>
+        <p class="hero-preview-label kicker">Latest guide</p>
         <div id="heroPreview"></div>
       </div>
     </div>
@@ -68,16 +96,16 @@
     </div>
   </section>
 
-  <section class="section" id="divisions" aria-label="Divisions">
+  <section class="section reveal-cine" id="divisions" aria-label="Divisions">
     <div class="wrap">
-      <div class="section-head"><h2>Eight divisions, one platform</h2><a href="pages/division">Browse all divisions →</a></div>
+      <div class="section-head"><p class="kicker">Divisions</p><h2>Eight divisions, one platform</h2><a href="pages/division">Browse all divisions →</a></div>
       <div class="grid grid-bento" id="divisionGrid"><p class="muted grid-loading">Loading divisions…</p><noscript><ul class="clean"><li><a href="pages/division?division=automotive">Automotive</a></li><li><a href="pages/division?division=ai-technology">AI &amp; Technology</a></li><li><a href="pages/division?division=gadgets-electronics">Gadgets &amp; Electronics</a></li><li><a href="pages/division?division=finance-money">Finance &amp; Money</a></li><li><a href="pages/division?division=travel-lifestyle">Travel &amp; Lifestyle</a></li><li><a href="pages/division?division=digital-tools">Digital Tools</a></li><li><a href="pages/division?division=health-wellness">Health &amp; Wellness</a></li><li><a href="pages/division?division=education-learning">Education &amp; Learning</a></li></ul></noscript></div>
     </div>
   </section>
 
-  <section class="section" aria-label="Latest articles">
+  <section class="section reveal-cine" aria-label="Latest articles">
     <div class="wrap">
-      <div class="section-head"><h2>Latest articles</h2><p class="muted" id="latestSubhead">Free articles across every division</p></div>
+      <div class="section-head"><p class="kicker">Latest articles</p><h2>Latest articles</h2><p class="muted" id="latestSubhead">Free articles across every division</p></div>
       <div class="grid" id="articleGrid"><p class="muted grid-loading">Loading articles…</p><noscript><ul class="clean" id="noscriptArticleList">
 <li><a href="pages/article?id=1">EV Charging at Home: A Complete Beginner's Guide</a></li>
 <li><a href="pages/article?id=2">Car Maintenance Checklist: 12 Things to Check Every Month</a></li>
@@ -108,15 +136,15 @@
     </div>
   </section>
 
-  <section class="section" aria-label="Tools showcase">
+  <section class="section reveal-cine" aria-label="Tools showcase">
     <div class="wrap">
-      <div class="section-head"><h2>Free tools, ready to use</h2><a href="pages/tools" id="allToolsLink">All tools →</a></div>
+      <div class="section-head"><p class="kicker">Free tools</p><h2>Free tools, ready to use</h2><a href="pages/tools" id="allToolsLink">All tools →</a></div>
       <div class="grid" id="toolGridHome"><noscript><p><a href="pages/tools">Browse all free tools →</a></p></noscript></div>
       <p class="muted">No sign-up, no download, no cost. Currency conversion uses a rate you enter yourself — this site never invents live rates.</p>
     </div>
   </section>
 
-  <section class="section" aria-label="Articles by division">
+  <section class="section reveal-cine" aria-label="Articles by division">
     <div class="wrap">
       <div class="section-head"><h2>Articles per division</h2><p class="muted">Real counts from the articles on this site</p></div>
       <div class="card"><canvas id="divisionChart" height="320" role="img" aria-label="Bar chart of articles per division"></canvas>
@@ -124,7 +152,7 @@
     </div>
   </section>
 
-  <section class="section" aria-label="Newsletter">
+  <section class="section reveal-cine" aria-label="Newsletter">
     <div class="wrap">
       <div class="newsletter">
         <h2>Stay in the loop</h2>

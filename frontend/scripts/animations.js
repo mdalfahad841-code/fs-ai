@@ -46,12 +46,19 @@
 
   /* Observe every .reveal element under root (default: the whole
      document) that has not been observed yet. Safe to call after
-     every render — already-seen elements are skipped. */
+     every render — already-seen elements are skipped.
+     Marcelo reel run 2026-12-05: .reveal-cine (the slow cinematic
+     scroll reveal) is observed the same way, with its own
+     querySelectorAll call — the A1.1 sandbox answers only the exact
+     '.reveal' selector, so the two selectors must stay separate. */
   function refreshReveal(root) {
     var scope = root || document;
     var els = (scope.querySelectorAll) ? scope.querySelectorAll('.reveal') : [];
     for (var i = 0; i < els.length; i += 1) observeOne(els[i]);
+    var cine = (scope.querySelectorAll) ? scope.querySelectorAll('.reveal-cine') : [];
+    for (var j = 0; j < cine.length; j += 1) observeOne(cine[j]);
     if (scope !== document && scope.classList && scope.classList.contains && scope.classList.contains('reveal')) observeOne(scope);
+    if (scope !== document && scope.classList && scope.classList.contains && scope.classList.contains('reveal-cine')) observeOne(scope);
   }
 
   window.FSAI = window.FSAI || {};

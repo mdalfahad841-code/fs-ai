@@ -24,3 +24,15 @@
 :root[data-theme="light"] .newsletter { background: var(--surface); }
 :root[data-theme="light"] .article-body p { color: var(--text-secondary); }
 :root[data-theme="light"] .card h3 a { color: var(--text); }
+
+/* Marcelo "Expensive Trick" reel run 2026-12-05 — light theme:
+   the hero orbit is white strokes on the dark navy hero, so on
+   paper it needs dark strokes and a blue cloud; the rail total
+   needs a darker orange for small text on paper; the black pill
+   CTA keeps its dark fill on paper. The hero itself stays paper
+   (the override above) — the dark navy hero is the dark theme. */
+:root[data-theme="light"] .orbit-ring { stroke: rgba(31, 27, 22, .16); }
+:root[data-theme="light"] .orbit-cloud { fill: rgba(28, 95, 214, .14); }
+:root[data-theme="light"] .orbit-dot { fill: #1f1b16; }
+:root[data-theme="light"] .rail-total strong { color: #b8430a; }
+:root[data-theme="light"] .hero-ctas .btn-outline { background: #0b1220; border-color: #0b1220; color: #fff; }

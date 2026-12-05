@@ -18,7 +18,12 @@
   --bg: #161513; --surface: #1c1a18; --surface-2: #262421;
   --text: var(--platinum); --text-muted: var(--muted);
   --border: rgba(239, 233, 222, 0.09); --border-strong: rgba(239, 233, 222, 0.16);
-  --radius: 14px; --shadow: none;
+  --radius: 16px; --shadow: 0 10px 30px -16px rgba(0, 0, 0, .55);
+  /* Marcelo "Expensive Trick" reel run 2026-12-05: orange is the sole
+     warm accent (sparingly — display line, micro-label dots, rail
+     total); dark navy is the hero base. Blue stays the link/button
+     brand colour. */
+  --accent-warm: #ff6b2c; --accent-warm-ink: #ff8a4d; --navy: #0b1220; --navy-2: #0d1526;
   --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -66,11 +71,19 @@ img, canvas { max-width: 100%; }
 
 /* Hero — Marcelo 2026-11-27: giant sans display type, one line in
    brand blue #1C5FD6 (large text only, ~3.3:1 on dark, ~5.1:1 on
-   light), one soft blue glow behind the preview side. */
-.hero { position: relative; overflow: hidden; background: radial-gradient(720px 420px at 82% 18%, rgba(28, 95, 214, .16), rgba(28, 95, 214, 0) 70%), linear-gradient(180deg, #1b1917, var(--bg)); padding: 96px 0 80px; }
+   light), one soft blue glow behind the preview side.
+   Marcelo "Expensive Trick" reel run 2026-12-05: the hero base is now
+   dark navy (#0d1526 → #0b1220) with a second soft blue/grey glow,
+   the display type is THIN (weight 200, the reel's very large light
+   sans-serif), and the accent line is the reel's ORANGE (sole warm
+   accent, #ff6b2c, ~4.9:1 on navy at display size). The h1 MARKUP
+   stays frozen byte-identical (fixpass2-item6 6.5 + A1.6); only the
+   CSS changes. The glowing cloud + orbit rings are a separate
+   .hero-orbit element (index.html), not part of the h1. */
+.hero { position: relative; overflow: hidden; background: radial-gradient(720px 420px at 82% 18%, rgba(28, 95, 214, .18), rgba(28, 95, 214, 0) 70%), radial-gradient(560px 360px at 12% 85%, rgba(148, 163, 184, .10), rgba(148, 163, 184, 0) 70%), linear-gradient(180deg, #0d1526, #0b1220 45%, var(--bg)); padding: 96px 0 80px; }
 .hero-inner { position: relative; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
-.hero h1 { font-family: var(--font); font-weight: 800; font-size: clamp(56px, 8vw, 96px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; }
-/* One line in brand blue, CSS-only: the h1 markup is frozen
+.hero h1 { font-family: var(--font); font-weight: 200; font-size: clamp(56px, 8vw, 96px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; }
+/* One line in the warm accent, CSS-only: the h1 markup is frozen
    byte-identical (fixpass2-item6 6.5 + A1.6 tests), so the accent is
    a hard-stop gradient — the three lines are equal height at
    line-height 1.02, so the 66.7% stop lands in the blank gap between
@@ -78,7 +91,7 @@ img, canvas { max-width: 100%; }
    the plain text-colour fallback in any browser without
    background-clip:text. */
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .hero h1 { background: linear-gradient(180deg, var(--text) 0 66.7%, #1c5fd6 66.7% 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero h1 { background: linear-gradient(180deg, var(--text) 0 66.7%, #ff6b2c 66.7% 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 .hero p.lead { font-size: 18px; line-height: 1.6; color: var(--text-secondary); max-width: 560px; }
 .search-box { display: flex; gap: 8px; margin: 24px 0 12px; max-width: 560px; }
@@ -285,3 +298,84 @@ ul.clean li { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .footer-accounts a svg { width: 20px; height: 20px; }
 .footer-accounts a:hover { color: var(--blue-fill); border-color: var(--blue-fill); box-shadow: 0 6px 18px -6px rgba(28, 95, 214, .65); }
 .footer-bottom { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 16px; color: var(--muted); font-size: 14px; }
+
+/* ================================================================
+   Marcelo "Expensive Trick" reel run — 2026-12-05 (owner order:
+   "notun kore amar site update koro", reel 29351925614417376).
+   Fresh layer on top of the 2026-11-27 Marcelo hero + Unslop base.
+   Patterns come from the four directly observed reel concepts:
+   1. Live 3D hero — glowing cloud + orbit rings (CSS/SVG, no real
+      3D, no paid assets). 2. Spatial Browsing — narrow right-hand
+      rail beside a large editorial image, items + total row.
+   3. Touchable Surface — rounded price/summary card; the line
+      drawing resolving into a photograph is the division-plate
+      draw-in below (the plates ARE the site's hand-drawn line art).
+   4. Transition as Scroll — slow cinematic scroll reveals
+      (.reveal-cine, animations.css). The castle scroll-reveal was
+      only in Facebook's AI summary, NOT directly verified — no
+      castle imagery anywhere.
+   Colour: orange is the sole warm accent, used sparingly.
+   Typography: thin display (weight 200) + italic serif accents +
+   tracked uppercase micro-labels (.kicker). Nothing here changes
+   article content, topic numbers, series arcs, or the footer line.
+   ================================================================ */
+
+/* Hero orbit: the glowing cloud + concentric rings sit behind the
+   preview column (right). The hero-inner grid paints above it. */
+.hero-inner { z-index: 1; }
+.hero-orbit { position: absolute; top: 50%; right: 2%; transform: translateY(-50%); width: min(540px, 46vw); aspect-ratio: 1; z-index: 0; pointer-events: none; }
+.hero-orbit svg { display: block; width: 100%; height: 100%; }
+.orbit-ring { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
+.orbit-cloud { fill: rgba(255, 255, 255, .13); }
+.orbit-dot { fill: #fff; }
+.orbit-dot-warm { fill: var(--accent-warm); }
+
+/* Micro-label: small, widely tracked uppercase tag (the reel's nav /
+   section-tag language), with one orange square as the warm accent. */
+.kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+.kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--accent-warm); margin-right: 8px; vertical-align: 1px; }
+/* A kicker inside a section head takes its own line above the h2 row. */
+.section-head .kicker { flex-basis: 100%; margin-bottom: 4px; }
+
+/* Italic serif accent for secondary lines (the reel's contrasting
+   italic serif under a big sans headline). */
+.home .section-head .muted { font-family: var(--font-display); font-style: italic; font-size: 17px; }
+
+/* Hero secondary CTA becomes the reel's black solid pill (the
+   primary CTA stays brand blue). On the dark navy hero the pill
+   reads through its light hairline border. */
+.hero-ctas .btn-outline { background: var(--navy); border-color: rgba(255, 255, 255, .28); color: #fff; }
+.hero-ctas .btn-outline:hover { background: #1a2438; border-color: rgba(255, 255, 255, .45); color: #fff; }
+
+/* Thin display for the big page titles (the reel's very large,
+   thin/light sans-serif headings). Article h2s stay serif. */
+#divisionTitle { font-family: var(--font); font-weight: 200; font-size: clamp(44px, 6vw, 68px); line-height: 1.05; letter-spacing: -0.02em; }
+#divisionTitle svg { width: 44px; height: 44px; vertical-align: -8px; }
+.article-body h1 { font-family: var(--font); font-weight: 200; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.02em; }
+#dashboard h1 { font-family: var(--font); font-weight: 200; font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.02em; }
+
+/* Article layout — Spatial Browsing rail (concept 2): a narrow
+   right-hand rail beside the article, "IN THIS GUIDE" with the
+   article's own H2 sections as rows and a total summary row.
+   Desktop only; on phones the rail stacks below the body. */
+.article-layout { display: grid; grid-template-columns: 1fr; gap: 32px; }
+@media (min-width: 901px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
+  .article-rail { position: sticky; top: 88px; }
+}
+.article-rail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.article-rail:empty { display: none; }
+.rail-list { list-style: none; padding: 0; margin: 16px 0; }
+.rail-item a { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); color: var(--text); font-size: 14px; line-height: 1.45; }
+.rail-item a:hover { color: var(--blue); text-decoration: none; }
+.rail-item:last-child a { border-bottom: 0; }
+.rail-no { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex: none; }
+.rail-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--border-strong); margin: 16px 0 0; padding-top: 14px; font-size: 14px; color: var(--text-muted); }
+.rail-total strong { color: var(--accent-warm-ink); font-size: 16px; }
+
+/* Division-plate line draw-in (concept 3, "line drawing resolving"):
+   the plates are the site's hand-drawn SVG line art; their strokes
+   draw in over 1.4s when the card is inserted. Fill-only dots
+   (stroke="none") are unaffected. Reduced-motion completes it
+   instantly via the global rule in animations.css. */
+.div-plate-art path, .div-plate-art line, .div-plate-art circle, .div-plate-art polyline, .div-plate-art rect { stroke-dasharray: 320; stroke-dashoffset: 0; animation: plateDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }

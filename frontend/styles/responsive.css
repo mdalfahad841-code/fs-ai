@@ -1,6 +1,10 @@
 /* FS AI — responsive layout. Breakpoints: 900px (tablet), 640px (phone). */
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; }
+  /* Marcelo reel run 2026-12-05: the orbit decoration sits behind
+     the preview column on desktop; on a stacked hero it would sit
+     behind the headline text, so it is hidden. */
+  .hero-orbit { display: none; }
   .tool-layout { grid-template-columns: 1fr; }
   /* Mobile: the form sits below 20 tool chips and is invisible without a
      long scroll — show the workspace first, the tool list second. */

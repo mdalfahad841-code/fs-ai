@@ -21,4 +21,28 @@
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
+  .reveal-cine { opacity: 1; transform: none; }
 }
+
+/* Marcelo "Expensive Trick" reel run 2026-12-05 — slow, smooth,
+   cinematic motion only. New keyframe names and the new
+   .reveal-cine class; the unslop bans on the old looping glow /
+   drifting blob effects and the .reveal rules above are untouched.
+   - Orbit rings turn very slowly (60s / 90s) — the reel's slowly
+     rotating hero object. The global reduced-motion rule above
+     collapses them to a single instant turn.
+   - .reveal-cine is the scroll-driven reveal (concept 4): a slower,
+     deeper entrance than .reveal, for homepage sections and page
+     titles. Observed by animations.js refreshReveal alongside
+     .reveal (separate querySelectorAll calls — the A1.1 sandbox
+     answers only the exact '.reveal' selector).
+   - plateDraw draws the division-plate line art in (concept 3). */
+@keyframes orbitSlow { to { transform: rotate(360deg); } }
+.orbit-ring-spin { animation: orbitSlow 60s linear infinite; transform-box: fill-box; transform-origin: center; }
+.orbit-ring-spin-rev { animation: orbitSlow 90s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+.reveal-cine { opacity: 0; transform: translateY(20px); transition: opacity .9s cubic-bezier(0.22, 1, 0.36, 1), transform .9s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-cine.visible { opacity: 1; transform: none; }
+.grid .reveal-cine:nth-child(2) { transition-delay: .12s; }
+.grid .reveal-cine:nth-child(3) { transition-delay: .24s; }
+.grid .reveal-cine:nth-child(4) { transition-delay: .36s; }
+@keyframes plateDraw { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
