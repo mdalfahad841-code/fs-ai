@@ -26,7 +26,9 @@ export function parseQuery(url) {
 
 export function sanitiseText(value, maxLength = 500) {
   if (typeof value !== 'string') return '';
-  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLength);
+  // Strip C0/C1-style controls and bidi override/isolate marks (text
+  // spoofing in dashboard lists) before trimming to the length cap.
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, maxLength);
 }
 
 export function sanitiseForHtml(value) {
@@ -38,7 +40,9 @@ export function isValidSlug(value) {
 }
 
 export function isValidEmail(value) {
-  return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  if (typeof value !== 'string' || value.length > 254) return false;
+  const m = /^([^\s@]{1,64})@([A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)$/.test(value);
+  return m;
 }
 
 export function isSafeUrl(value) {
@@ -62,14 +66,39 @@ export function assertSafeLikeParam(value) {
   return value.replace(/[%_\\]/g, (c) => `\\${c}`);
 }
 
+// Escape a user search term for a LIKE ... ESCAPE '\\' pattern. The term
+// is still bound as a parameter (never interpolated); escaping only
+// stops % and _ in the term acting as wildcards (a search for "%" must
+// not match every article).
+export function escapeLikeParam(value) {
+  return String(value ?? '').replace(/[%_\\]/g, (c) => `\\${c}`);
+}
+
 export async function readJsonBody(request, maxBytes = 100 * 1024) {
+  // Reject an over-cap declared length before reading the body at all,
+  // then enforce the cap in BYTES (text.length counts UTF-16 code
+  // units, so multibyte input could exceed a byte cap unnoticed).
+  const declared = request.headers?.get?.('content-length');
+  if (declared !== null && declared !== undefined && declared !== ''
+      && Number(declared) > maxBytes) {
+    throw new Error('Request body too large.');
+  }
   const text = await request.text();
-  if (text.length > maxBytes) throw new Error('Request body too large.');
+  if (new TextEncoder().encode(text).length > maxBytes) {
+    throw new Error('Request body too large.');
+  }
+  let parsed;
   try {
-    return JSON.parse(text);
+    parsed = JSON.parse(text);
   } catch {
     throw new Error('Invalid JSON body.');
   }
+  // Every JSON endpoint here takes an object; arrays/primitives are
+  // rejected instead of flowing into handlers as body?.field === undefined.
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Invalid JSON body.');
+  }
+  return parsed;
 }
 
 export function validateArticleInput(body) {

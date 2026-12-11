@@ -4,7 +4,12 @@
  * HTML escaping. No secrets are hard-coded; salts and secrets come from
  * environment variables or per-call random values.
  */
-const PBKDF2_ITERATIONS = 100000;
+// OWASP-recommended PBKDF2-HMAC-SHA256 work factor for new hashes.
+// verifyPassword() reads the iteration count from the stored hash, so
+// hashes minted at the old 100000 keep verifying until the owner next
+// resets the password via owner-setup.html (which mints at this count).
+export const PBKDF2_ITERATIONS = 600000;
+const PBKDF2_MAX_ITERATIONS = 2000000; // refuse absurd stored counts (DoS guard)
 const PBKDF2_HASH = 'SHA-256';
 const KEY_LENGTH_BITS = 256;
 
@@ -55,6 +60,9 @@ export async function verifyPassword(password, stored) {
     const parts = String(stored).split('$');
     if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
     const iterations = parseInt(parts[1], 10);
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > PBKDF2_MAX_ITERATIONS) return false;
+    if (!/^[0-9a-fA-F]+$/.test(parts[2]) || parts[2].length % 2 !== 0) return false;
+    if (!/^[0-9a-fA-F]{64}$/.test(parts[3])) return false;
     const salt = hexToBuf(parts[2]);
     const expected = parts[3];
     const actual = await deriveKey(password, salt, iterations);

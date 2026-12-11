@@ -518,6 +518,9 @@ async function setPublishState(request, env, id, publish, auth) {
   // override; a present-but-unparseable body is a 400.
   let override = null;
   const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).length > 16 * 1024) {
+    return jsonError('Request body too large.', 413);
+  }
   if (rawBody && rawBody.trim()) {
     let parsed;
     try {

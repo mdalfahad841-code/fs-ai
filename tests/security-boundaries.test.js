@@ -334,7 +334,7 @@ describe('owner auth boundaries', () => {
 describe('rate limiting', () => {
   it('answers 429 after the 30/min write budget (in-memory fallback)', async () => {
     const env = {}; // no DB: memory store, same as the Worker fallback
-    const req = () => new Request('https://fs-ai.test/api/auth/login', { method: 'POST' });
+    const req = () => new Request('https://fs-ai.test/api/admin/articles', { method: 'POST' });
     let limitedAt = null;
     for (let i = 1; i <= 35; i++) {
       const res = await rateLimit(req(), env);

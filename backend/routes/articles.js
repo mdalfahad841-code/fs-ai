@@ -5,7 +5,7 @@
  * fallback below (the same real catalogue, never fake live data).
  */
 import {
-  jsonOk, jsonError, parseQuery, d1All, nowIso, disclaimerForDivision,
+  jsonOk, jsonError, parseQuery, d1All, nowIso, disclaimerForDivision, escapeLikeParam, isValidSlug,
 } from '../middleware/validation.js';
 import { stripAllDraftBannerLines } from '../utils/draftBanner.js';
 
@@ -47,7 +47,7 @@ async function queryPublicList(env, division, search, limit) {
     let sql = PUBLIC_LIST_SQL;
     const params = ['published', now];
     if (division) { sql += ' AND d.slug = ?'; params.push(division); }
-    if (search) { sql += ' AND (a.title LIKE ? OR a.excerpt LIKE ?)'; params.push(`%${search}%`, `%${search}%`); }
+    if (search) { sql += " AND (a.title LIKE ? ESCAPE '\\' OR a.excerpt LIKE ? ESCAPE '\\')"; const like = `%${escapeLikeParam(search)}%`; params.push(like, like); }
     sql += ' ORDER BY a.published_at DESC NULLS LAST, a.id DESC LIMIT ?';
     params.push(limit);
     return await d1All(env, sql, params);
@@ -57,7 +57,7 @@ async function queryPublicList(env, division, search, limit) {
     let sql = PUBLIC_LIST_SQL_NO_SCHEDULE;
     const params = ['published'];
     if (division) { sql += ' AND d.slug = ?'; params.push(division); }
-    if (search) { sql += ' AND (a.title LIKE ? OR a.excerpt LIKE ?)'; params.push(`%${search}%`, `%${search}%`); }
+    if (search) { sql += " AND (a.title LIKE ? ESCAPE '\\' OR a.excerpt LIKE ? ESCAPE '\\')"; const like = `%${escapeLikeParam(search)}%`; params.push(like, like); }
     sql += ' ORDER BY a.published_at DESC NULLS LAST, a.id DESC LIMIT ?';
     params.push(limit);
     return await d1All(env, sql, params);
@@ -138,7 +138,7 @@ export async function handleArticles(request, env) {
 
   // Single article: /api/articles/:slug
   if (parts.length === 3) {
-    const slug = decodeURIComponent(parts[2]);
+    const slug = decodeURIComponent(parts[2]).slice(0, 200);
     if (env.DB) {
       const article = await queryPublicSingle(env, slug);
       if (!article) return jsonError('Article not found', 404);
@@ -150,8 +150,9 @@ export async function handleArticles(request, env) {
   }
 
   const q = parseQuery(url);
-  const division = q.get('division');
-  const search = (q.get('search') || '').toLowerCase();
+  const divisionRaw = q.get('division');
+  const division = divisionRaw && isValidSlug(divisionRaw) ? divisionRaw : null;
+  const search = (q.get('search') || '').toLowerCase().slice(0, 100);
   const limit = Math.min(Math.max(parseInt(q.get('limit') || '25', 10) || 25, 1), 100);
 
   if (env.DB) {

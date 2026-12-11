@@ -212,7 +212,17 @@ export async function handleSocial(request, env) {
       return jsonError(`Article ${articleId} is '${article.status}', not published — social posts are prepared for published articles only.`, 400);
     }
     const scheduledFor = body?.scheduledFor || null;
-    if (scheduledFor && Number.isNaN(Date.parse(scheduledFor))) return jsonError('scheduledFor must be an ISO date/time.', 400);
+    if (scheduledFor && (typeof scheduledFor !== 'string' || scheduledFor.length > 64 || Number.isNaN(Date.parse(scheduledFor)))) {
+      return jsonError('scheduledFor must be an ISO date/time.', 400);
+    }
+    if (body?.mediaUrl !== undefined && body.mediaUrl !== null
+        && (typeof body.mediaUrl !== 'string' || body.mediaUrl.length > 500 || !/^https:\/\//i.test(body.mediaUrl))) {
+      return jsonError('mediaUrl must be an https URL under 500 characters.', 400);
+    }
+    if (body?.caption !== undefined && body.caption !== null
+        && (typeof body.caption !== 'string' || body.caption.length > 5000)) {
+      return jsonError('caption must be a string under 5000 characters.', 400);
+    }
     const content = buildPostContent(article, platform, { url: body?.mediaUrl || null });
     const caption = body?.caption ? String(body.caption) : content.caption;
     try {
@@ -341,9 +351,9 @@ export async function handleSocial(request, env) {
     const platform = oauthCallbackMatch[1];
     const def = platformDef(platform);
     if (!def) return jsonError(`Unknown platform: ${platform}`, 400);
-    const code = url.searchParams.get('code');
-    const state = url.searchParams.get('state');
-    const oauthError = url.searchParams.get('error');
+    const code = (url.searchParams.get('code') || '').slice(0, 2048) || null;
+    const state = (url.searchParams.get('state') || '').slice(0, 2048) || null;
+    const oauthError = (url.searchParams.get('error') || '').slice(0, 200) || null;
     if (oauthError) return jsonError(`Owner declined or the platform refused the authorization: ${oauthError}. No account was connected.`, 400);
     if (!code) return jsonError('OAuth code is missing from the callback.', 400);
     try {

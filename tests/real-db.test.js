@@ -279,11 +279,12 @@ describe('Worker routes against the real schema + seed (fresh-deploy path)', () 
 
   it('newsletter subscribe / duplicate / unsubscribe against real D1', async () => {
     const sub = await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'realdb@example.com', consent: true }), env);
-    assert.equal(sub.status, 201);
-    assert.equal((await sub.json()).status, 'pending');
+    assert.equal(sub.status, 200);
+    const subBody = await sub.json();
+    assert.equal(subBody.status, 'pending');
     const dup = await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'realdb@example.com', consent: true }), env);
     assert.equal(dup.status, 200);
-    assert.equal((await dup.json()).subscribed, false);
+    assert.deepEqual(await dup.json(), subBody, 'duplicate answer must be identical (no enumeration)');
     const bad = await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'bad', consent: true }), env);
     assert.equal(bad.status, 400);
     const noConsent = await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'x@example.com' }), env);

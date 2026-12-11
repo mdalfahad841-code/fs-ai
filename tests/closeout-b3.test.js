@@ -61,6 +61,29 @@ function makeFakeD1(opts = {}) {
                 const row = sessions.get(params[0]);
                 return { results: row ? [{ owner_email: row.owner_email, expires_at: row.expires_at }] : [] };
               }
+              if (q.startsWith('INSERT INTO login_attempts')) {
+                // Atomic upsert (security audit 2026-12-11): emulate the
+                // SQL CASE logic. Params: email, now x8, MAX, lockUntil.
+                if (opts.noLoginAttemptsTable) throw new Error('no such table: login_attempts');
+                const [email, now] = params;
+                const max = params[9];
+                const lockUntil = params[10];
+                const prev = attempts.get(email);
+                let row;
+                if (!prev) {
+                  row = { email, failed_count: 1, first_failed_at: now, last_failed_at: now, locked_until: null };
+                } else if (prev.locked_until && prev.locked_until > now) {
+                  row = { ...prev }; // locked: untouched, window never extends
+                } else if (prev.locked_until) {
+                  row = { email, failed_count: 1, first_failed_at: now, last_failed_at: now, locked_until: null };
+                } else {
+                  const count = prev.failed_count + 1;
+                  row = { ...prev, failed_count: count, last_failed_at: now,
+                    locked_until: count >= max ? lockUntil : null };
+                }
+                attempts.set(email, row);
+                return { results: [{ ...row }] };
+              }
               if (q.startsWith('SELECT email, failed_count, first_failed_at, last_failed_at, locked_until FROM login_attempts')) {
                 if (opts.noLoginAttemptsTable) throw new Error('no such table: login_attempts');
                 const row = attempts.get(params[0]);

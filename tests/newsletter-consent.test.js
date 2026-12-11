@@ -31,7 +31,7 @@ describe('newsletter consent is persisted (migration 007)', () => {
 
   it('subscribe stores consent_given_at', async () => {
     const res = await post('/api/newsletter/subscribe', { email: 'consent@example.com', name: 'Consent', consent: true });
-    assert.equal(res.status, 201);
+    assert.equal(res.status, 200);
     const rows = await listSubscribers();
     const row = rows.find((r) => r.email === 'consent@example.com');
     assert.ok(row, 'subscriber row exists');
@@ -45,7 +45,7 @@ describe('newsletter consent is persisted (migration 007)', () => {
     let rows = await listSubscribers();
     assert.equal(rows.find((r) => r.email === 'consent@example.com').status, 'unsubscribed');
     const res = await post('/api/newsletter/subscribe', { email: 'consent@example.com', consent: true });
-    assert.equal(res.status, 201);
+    assert.equal(res.status, 200);
     rows = await listSubscribers();
     const row = rows.find((r) => r.email === 'consent@example.com');
     assert.equal(row.status, 'pending');

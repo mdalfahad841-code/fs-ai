@@ -32,12 +32,16 @@ export async function handleAuth(request, env) {
     } catch {
       return jsonError('Invalid JSON body.', 400);
     }
-    const email = typeof body?.email === 'string' ? body.email.trim() : '';
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
-    if (!isValidEmail(email)) return jsonError('A valid email is required.', 400);
-    if (!password) return jsonError('A password is required.', 400);
-    if (!env.OWNER_PASSWORD_HASH) {
-      return jsonError('Owner password is not configured on the server.', 503);
+    // Length caps before any hashing work: an over-long password must
+    // not turn PBKDF2 into a CPU amplifier. Credential-shape failures
+    // answer with the same generic message as a wrong password.
+    if (!isValidEmail(email) || !password || password.length > 1024) {
+      return jsonError('Invalid email or password.', 401);
+    }
+    if (!env.OWNER_PASSWORD_HASH || !env.SESSION_SECRET) {
+      return jsonError('Owner login is not configured on the server.', 503);
     }
     // Login lockout (close-out B3): 5 failed attempts for this email
     // lock the address out for a fixed 15 minutes. During the window

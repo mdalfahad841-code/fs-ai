@@ -1,8 +1,9 @@
 // FS AI — Newsletter subscribe/unsubscribe + owner subscriber tests.
 //
 // Covers the newsletter contract against the shared fake D1
-// (tests/fake-d1.js): consent required, valid email required, duplicate
-// email answers 200 already-subscribed, unsubscribe always answers 200
+// (tests/fake-d1.js): consent required, valid email required, subscribe
+// answers one uniform 200 (new/duplicate/re-subscribe indistinguishable),
+// unsubscribe always answers 200
 // (even for unknown addresses), owner list + owner unsubscribe.
 // The same routes against a real SQLite database live in
 // tests/real-db.test.js.
@@ -42,19 +43,21 @@ describe('Newsletter public routes (/api/newsletter/*)', () => {
 
   it('subscribe stores the address as pending (no confirmation email is sent)', async () => {
     const res = await post('/api/newsletter/subscribe', { email: 'reader@example.com', name: 'Reader', consent: true });
-    assert.equal(res.status, 201);
+    assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.subscribed, true);
     assert.equal(body.status, 'pending');
     assert.match(body.message, /pending/);
   });
 
-  it('duplicate subscribe returns 200 already-subscribed without leaking state', async () => {
+  it('duplicate subscribe returns the identical uniform response (no enumeration)', async () => {
     const res = await post('/api/newsletter/subscribe', { email: 'reader@example.com', consent: true });
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.subscribed, false);
-    assert.equal(body.message, 'This email is already subscribed.');
+    assert.equal(body.subscribed, true);
+    assert.equal(body.status, 'pending');
+    assert.match(body.message, /pending/);
+    assert.ok(!/already/i.test(body.message), 'must not reveal the address was already listed');
   });
 
   it('unsubscribe returns 200 and the address leaves the active list', async () => {
@@ -71,7 +74,7 @@ describe('Newsletter public routes (/api/newsletter/*)', () => {
 
   it('re-subscribing after unsubscribe moves the address back to pending', async () => {
     const res = await post('/api/newsletter/subscribe', { email: 'reader@example.com', consent: true });
-    assert.equal(res.status, 201);
+    assert.equal(res.status, 200);
     assert.equal((await res.json()).status, 'pending');
   });
 });

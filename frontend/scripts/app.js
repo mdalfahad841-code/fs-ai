@@ -408,8 +408,123 @@
     if (typeof body !== 'string' || body === '') return false;
     return MD_HEADING_RE.test(body) || MD_LINK_RE.test(body);
   }
+  /* Article-body sanitisation (security audit 2026-12-11): bodies are
+     AI/owner-authored and rendered with innerHTML, so they are treated
+     as untrusted markup. Markdown text is HTML-escaped before the
+     link/bold substitutions, link URLs are allowlisted, and HTML
+     bodies pass an allowlist sanitiser. A body that is already safe
+     (every tag/attribute allowlisted, every URL safe) is returned
+     BYTE-IDENTICAL — the static bundle bodies must not change. */
+  var ARTICLE_TAGS = {
+    p: 1, h2: 1, h3: 1, h4: 1, ul: 1, ol: 1, li: 1, strong: 1, em: 1,
+    b: 1, i: 1, u: 1, s: 1, blockquote: 1, code: 1, pre: 1, a: 1,
+    img: 1, figure: 1, figcaption: 1, table: 1, thead: 1, tbody: 1,
+    tr: 1, th: 1, td: 1, br: 1, hr: 1, span: 1, div: 1, small: 1,
+    sup: 1, sub: 1
+  };
+  var ARTICLE_DROP_CONTENT = {
+    script: 1, style: 1, iframe: 1, object: 1, embed: 1, form: 1,
+    textarea: 1, select: 1, button: 1, title: 1, svg: 1, math: 1,
+    video: 1, audio: 1, template: 1, noscript: 1, xmp: 1, plaintext: 1
+  };
+  var ARTICLE_ATTRS = {
+    a: { href: 1, title: 1, rel: 1, target: 1 },
+    img: { src: 1, alt: 1, width: 1, height: 1, loading: 1 },
+    td: { colspan: 1, rowspan: 1 }, th: { colspan: 1, rowspan: 1 }
+  };
+  function decodeEntitiesForCheck(v) {
+    return String(v)
+      .replace(/&#x([0-9a-f]+);?/gi, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/&#(\d+);?/g, function (m, d) { return String.fromCharCode(parseInt(d, 10)); })
+      .replace(/&colon;/gi, ':').replace(/&(tab|newline);/gi, '');
+  }
+  function isSafeArticleUrl(value, isImg) {
+    if (typeof value !== 'string') return false;
+    var v = decodeEntitiesForCheck(value).replace(/[\u0000-\u0020\u007f]/g, '');
+    if (!v || v.indexOf('\\') !== -1) return false;
+    if (/^https:\/\//i.test(v)) return true;
+    if (!isImg && /^(http:\/\/|mailto:|tel:)/i.test(v)) return true;
+    if (isImg && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(v)) return true;
+    if (/^(\/|#|\?|\.\/|\.\.\/)/.test(v) && !/^\/\//.test(v)) return true;
+    // Bare relative path (no scheme): no colon before any / ? #
+    return !/^[a-z][a-z0-9+.-]*:/i.test(v);
+  }
+  function parseTagAttrs(attrText) {
+    var attrs = [];
+    var re = /([^\s"'\/=<>`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    var m;
+    while ((m = re.exec(attrText || '')) !== null) {
+      attrs.push({ name: m[1].toLowerCase(), value: m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : '')) });
+    }
+    return attrs;
+  }
+  function sanitizeArticleHtml(html) {
+    if (typeof html !== 'string' || html === '') return html;
+    var tokenRe = /<!--[\s\S]*?-->|<\/?([a-zA-Z][a-zA-Z0-9-]*)((?:\s+(?:[^<>"'\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?))*)\s*(\/?)>|([^<]+)|</g;
+    var out = [];
+    var changed = false;
+    var dropUntil = null;
+    var m;
+    while ((m = tokenRe.exec(html)) !== null) {
+      var raw = m[0];
+      if (m[4] !== undefined) { if (!dropUntil) out.push(m[4]); continue; }
+      if (raw === '<') { changed = true; if (!dropUntil) out.push('&lt;'); continue; }
+      if (raw.indexOf('<!--') === 0) { changed = true; continue; }
+      var tag = m[1].toLowerCase();
+      var isClose = raw.charAt(1) === '/';
+      if (dropUntil) {
+        if (isClose && tag === dropUntil) dropUntil = null;
+        changed = true;
+        continue;
+      }
+      if (ARTICLE_DROP_CONTENT[tag]) {
+        changed = true;
+        if (!isClose && m[3] !== '/') dropUntil = tag;
+        continue;
+      }
+      if (!ARTICLE_TAGS[tag]) { changed = true; continue; }
+      if (isClose) { out.push('</' + tag + '>'); continue; }
+      var allowed = ARTICLE_ATTRS[tag] || {};
+      var kept = [];
+      var attrs = parseTagAttrs(m[2]);
+      for (var i = 0; i < attrs.length; i++) {
+        var a = attrs[i];
+        if (a.name === 'class' || a.name === 'id') {
+          if (/^[a-zA-Z0-9 _-]+$/.test(a.value)) kept.push(a); else changed = true;
+          continue;
+        }
+        if (!allowed[a.name]) { changed = true; continue; }
+        if ((a.name === 'href' && !isSafeArticleUrl(a.value, false))
+            || (a.name === 'src' && !isSafeArticleUrl(a.value, true))) { changed = true; continue; }
+        if (a.name === 'target' && a.value !== '_blank' && a.value !== '_self') { changed = true; continue; }
+        kept.push(a);
+      }
+      var hasBlank = kept.some(function (a) { return a.name === 'target' && a.value === '_blank'; });
+      var hasRel = kept.some(function (a) { return a.name === 'rel'; });
+      if (hasBlank && !hasRel) { kept.push({ name: 'rel', value: 'noopener noreferrer' }); changed = true; }
+      if (kept.length !== attrs.length) changed = true;
+      var rebuilt = '<' + tag + kept.map(function (a) {
+        return ' ' + a.name + '="' + esc(a.value) + '"';
+      }).join('') + (m[3] === '/' ? '/' : '') + '>';
+      if (rebuilt !== raw) {
+        // Attribute spacing/quoting differences alone do not force a
+        // rewrite of an otherwise-safe tag; only dropped/added parts do.
+        if (changed) out.push(rebuilt); else out.push(raw);
+      } else {
+        out.push(raw);
+      }
+    }
+    return changed ? out.join('') : html;
+  }
   function mdInline(s) {
-    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    // Text-node escaping only (& < >): quotes/apostrophes are safe in
+    // text and escaping them would churn every rendered article.
+    s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (whole, text, url) {
+      var clean = url.replace(/&amp;/g, '&').trim();
+      if (!isSafeArticleUrl(clean, false) || /["'<>\s]/.test(clean)) return text;
+      return '<a href="' + esc(clean) + '">' + text + '</a>';
+    });
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     return s;
   }
@@ -430,7 +545,7 @@
       var bullet = ln.match(/^[-*]\s+(.*)$/);
       if (bullet) { flushPara(); items.push(mdInline(bullet[1].trim())); continue; }
       if (items.length) { items[items.length - 1] += ' ' + mdInline(ln); continue; }
-      if (ln.charAt(0) === '<') { flushPara(); out.push(ln); continue; }
+      if (ln.charAt(0) === '<') { flushPara(); out.push(sanitizeArticleHtml(ln)); continue; }
       para.push(ln);
     }
     flushPara(); flushList();
@@ -442,7 +557,7 @@
   function renderBody(body) {
     var cleaned = stripDraftBanner(body);
     if (typeof cleaned !== 'string' || cleaned === '') return cleaned;
-    return isMarkdownBody(cleaned) ? renderMarkdownBody(cleaned) : cleaned;
+    return isMarkdownBody(cleaned) ? renderMarkdownBody(cleaned) : sanitizeArticleHtml(cleaned);
   }
 
   /* Live articles (Phase 2, 2026-11-22): the public pages read the live
@@ -578,6 +693,7 @@
     seriesForArticle: seriesForArticle, renderSeriesNav: renderSeriesNav,
     countsByDivision: countsByDivision, formatDate: formatDate, esc: esc, stripDraftBanner: stripDraftBanner,
     renderBody: renderBody, isMarkdownBody: isMarkdownBody, renderMarkdownBody: renderMarkdownBody,
+    sanitizeArticleHtml: sanitizeArticleHtml,
     liveReady: liveReady, mapLiveArticle: mapLiveArticle, mergeLiveArticles: mergeLiveArticles, applyLiveArticles: applyLiveArticles
   };
 

@@ -27,7 +27,10 @@ export async function requireOwner(request, env) {
       ).bind(tokenHash).all();
       const session = results && results[0];
       if (!session) return { ok: false, response: jsonError('Invalid session', 401) };
-      if (session.expires_at && new Date(session.expires_at).getTime() < Date.now()) {
+      // A session with a missing/unparseable expiry is invalid, never
+      // immortal: createSession always stamps one.
+      const expiresMs = session.expires_at ? new Date(session.expires_at).getTime() : NaN;
+      if (!Number.isFinite(expiresMs) || expiresMs < Date.now()) {
         return { ok: false, response: jsonError('Session expired', 401) };
       }
       return { ok: true, owner: session.owner_email || 'owner' };
@@ -44,11 +47,19 @@ export async function requireOwner(request, env) {
 }
 
 export async function createSession(env, ownerEmail, password) {
-  if (!env.OWNER_PASSWORD_HASH) return { ok: false, error: 'Owner password is not configured on the server.' };
+  if (!env.OWNER_PASSWORD_HASH || !env.SESSION_SECRET) {
+    return { ok: false, error: 'Owner login is not configured on the server.' };
+  }
+  // The password is always verified (same work, same generic error)
+  // even when an optional OWNER_EMAIL allowlist is configured and the
+  // submitted email does not match it — the response never reveals
+  // whether the email or the password was wrong.
   const valid = await verifyPassword(password, env.OWNER_PASSWORD_HASH);
-  if (!valid) return { ok: false, error: 'Invalid email or password.' };
+  const emailOk = !env.OWNER_EMAIL
+    || String(env.OWNER_EMAIL).trim().toLowerCase() === String(ownerEmail || '').trim().toLowerCase();
+  if (!valid || !emailOk) return { ok: false, error: 'Invalid email or password.' };
   const token = randomToken(32);
-  const tokenHash = await hashSessionToken(token, env.SESSION_SECRET || 'fs-ai-session');
+  const tokenHash = await hashSessionToken(token, env.SESSION_SECRET);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
   if (env.DB) {
     await env.DB.prepare(
@@ -59,7 +70,8 @@ export async function createSession(env, ownerEmail, password) {
 }
 
 export async function revokeSession(env, token) {
-  const tokenHash = await hashSessionToken(token, env.SESSION_SECRET || 'fs-ai-session');
+  if (!env.SESSION_SECRET) return { ok: true };
+  const tokenHash = await hashSessionToken(token, env.SESSION_SECRET);
   if (env.DB) {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
   }

@@ -19,7 +19,7 @@
  * lower-case hyphenated platform name (e.g. 'whatsapp-business'),
  * detail is the notes text.
  */
-import { jsonOk, jsonError, d1All, d1Run, nowIso } from '../middleware/validation.js';
+import { jsonOk, jsonError, d1All, d1Run, nowIso, readJsonBody, sanitiseText } from '../middleware/validation.js';
 
 export const ACCOUNTS = [
   { id: 'github', platform: 'GitHub', handle: 'mdalfahad841-code', url: 'https://github.com/mdalfahad841-code/fs-ai', status: 'created', detail: 'Public repository fs-ai exists (profile exists — verified live 2026-11-14). No publishing API is connected.' },
@@ -98,7 +98,8 @@ export async function handleAccounts(request, env) {
   // Status must match the monetization_accounts CHECK constraint.
   if (method === 'PUT' || method === 'PATCH') {
     if (!env.DB) return jsonError('Account updates require the D1 database', 503);
-    const body = await request.json().catch(() => null);
+    let body;
+    try { body = await readJsonBody(request); } catch { return jsonError('Invalid JSON body.', 400); }
     if (!body || typeof body.status !== 'string') return jsonError('Invalid body: status is required', 400);
     if (!ACCOUNT_STATUSES.includes(body.status)) {
       return jsonError(`Invalid status — must be one of: ${ACCOUNT_STATUSES.join(', ')}.`, 400);
@@ -107,7 +108,8 @@ export async function handleAccounts(request, env) {
     if (!id) return jsonError('Account id is required', 400);
     const account = await findAccountById(env, id);
     if (!account) return jsonError('Account not found', 404);
-    const notes = typeof body.detail === 'string' ? body.detail : (typeof body.notes === 'string' ? body.notes : account.detail);
+    const notes = typeof body.detail === 'string' ? sanitiseText(body.detail, 1000)
+      : (typeof body.notes === 'string' ? sanitiseText(body.notes, 1000) : account.detail);
     await d1Run(env, 'UPDATE monetization_accounts SET status = ?, notes = ?, updated_at = ? WHERE platform = ?',
       [body.status, notes, nowIso(), account.platform]);
     return jsonOk({ ok: true, id, status: body.status });

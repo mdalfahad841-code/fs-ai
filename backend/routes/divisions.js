@@ -63,7 +63,7 @@ export async function handleDivisions(request, env) {
   if (method !== 'GET') return jsonError('Method not allowed', 405);
 
   if (parts.length === 3) {
-    const slug = decodeURIComponent(parts[2]);
+    const slug = decodeURIComponent(parts[2]).slice(0, 100);
     if (env.DB) {
       const rows = await d1All(env,
         'SELECT * FROM business_divisions WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);

@@ -8,9 +8,11 @@
  *         now persisted, not just enforced at intake).
  *         Double opt-in confirmation emails are NOT sent: no free email
  *         sender is connected, so 'pending' is the honest stored state.
- *         A duplicate email answers 200 { subscribed: false } without
- *         leaking anything beyond that. An address that previously
- *         unsubscribed and subscribes again is moved back to 'pending'.
+ *         The response is IDENTICAL whether the address is new, already
+ *         subscribed, or re-subscribing after an unsubscribe — the
+ *         endpoint never reveals whether an email is on the list.
+ *         An address that previously unsubscribed and subscribes again
+ *         is moved back to 'pending'.
  *   POST /api/newsletter/unsubscribe  { email } — always 200, even for an
  *         unknown address (no state is leaked).
  *
@@ -46,27 +48,23 @@ async function subscribe(request, env) {
 
   const existing = await d1First(env,
     'SELECT id, status FROM newsletter_subscribers WHERE email = ? LIMIT 1', [email]);
-  if (existing) {
-    if (existing.status === 'unsubscribed') {
-      // Re-subscribe: back to pending (no confirmation email is sent —
-      // no email sender is connected). Consent is re-recorded.
-      await d1Run(env,
-        'UPDATE newsletter_subscribers SET status = ?, subscribed_at = ?, consent_given_at = ?, unsubscribed_at = NULL WHERE email = ?',
-        ['pending', nowIso(), nowIso(), email]);
-      return jsonOk({
-        subscribed: true, status: 'pending',
-        message: 'Subscribed. Your subscription is stored as pending — confirmation emails are not sent yet because no email sender is connected.',
-      }, 201);
-    }
-    return jsonOk({ subscribed: false, message: 'This email is already subscribed.' });
+  if (existing && existing.status === 'unsubscribed') {
+    // Re-subscribe: back to pending (no confirmation email is sent —
+    // no email sender is connected). Consent is re-recorded.
+    await d1Run(env,
+      'UPDATE newsletter_subscribers SET status = ?, subscribed_at = ?, consent_given_at = ?, unsubscribed_at = NULL WHERE email = ?',
+      ['pending', nowIso(), nowIso(), email]);
+  } else if (!existing) {
+    await d1Run(env,
+      'INSERT INTO newsletter_subscribers (email, name, status, subscribed_at, consent_given_at, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [email, sanitiseText(body?.name || '', 100) || null, 'pending', nowIso(), nowIso(), 'website', nowIso()])
+      .catch(() => {}); // unique-email race: a concurrent subscribe won; same answer either way
   }
-  await d1Run(env,
-    'INSERT INTO newsletter_subscribers (email, name, status, subscribed_at, consent_given_at, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [email, sanitiseText(body?.name || '', 100) || null, 'pending', nowIso(), nowIso(), 'website', nowIso()]);
+  // One uniform answer for new / duplicate / re-subscribed addresses.
   return jsonOk({
     subscribed: true, status: 'pending',
     message: 'Subscribed. Your subscription is stored as pending — confirmation emails are not sent yet because no email sender is connected.',
-  }, 201);
+  });
 }
 
 async function unsubscribe(request, env) {

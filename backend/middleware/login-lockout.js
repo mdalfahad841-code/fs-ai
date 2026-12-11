@@ -45,10 +45,22 @@ export function normalizeLoginEmail(email) {
 
 const SELECT_SQL =
   'SELECT email, failed_count, first_failed_at, last_failed_at, locked_until FROM login_attempts WHERE email = ? LIMIT 1';
+// One atomic upsert: the count/lock transition is computed by SQLite
+// from the stored row, never read-then-written by JS, so concurrent
+// failures cannot lose increments and slip extra guesses past the
+// threshold. While locked, every column is left untouched (the window
+// never self-extends); after expiry the count restarts at 1.
+// Params: email, now, now, now, now, now, now, now, MAX, lockUntil.
 const UPSERT_SQL =
-  'INSERT INTO login_attempts (email, failed_count, first_failed_at, last_failed_at, locked_until) VALUES (?, ?, ?, ?, ?) ' +
-  'ON CONFLICT(email) DO UPDATE SET failed_count = excluded.failed_count, first_failed_at = excluded.first_failed_at, ' +
-  'last_failed_at = excluded.last_failed_at, locked_until = excluded.locked_until';
+  'INSERT INTO login_attempts (email, failed_count, first_failed_at, last_failed_at, locked_until) VALUES (?, 1, ?, ?, NULL) ' +
+  'ON CONFLICT(email) DO UPDATE SET ' +
+  'failed_count = CASE WHEN login_attempts.locked_until IS NOT NULL AND login_attempts.locked_until > ? THEN login_attempts.failed_count ' +
+  'WHEN login_attempts.locked_until IS NOT NULL THEN 1 ELSE login_attempts.failed_count + 1 END, ' +
+  'first_failed_at = CASE WHEN login_attempts.locked_until IS NOT NULL AND login_attempts.locked_until <= ? THEN ? ELSE login_attempts.first_failed_at END, ' +
+  'last_failed_at = CASE WHEN login_attempts.locked_until IS NOT NULL AND login_attempts.locked_until > ? THEN login_attempts.last_failed_at ELSE ? END, ' +
+  'locked_until = CASE WHEN login_attempts.locked_until IS NOT NULL AND login_attempts.locked_until > ? THEN login_attempts.locked_until ' +
+  'WHEN (CASE WHEN login_attempts.locked_until IS NOT NULL THEN 1 ELSE login_attempts.failed_count + 1 END) >= ? THEN ? ELSE NULL END ' +
+  'RETURNING email, failed_count, first_failed_at, last_failed_at, locked_until';
 const DELETE_SQL = 'DELETE FROM login_attempts WHERE email = ?';
 
 function lockedResult(lockedUntil, nowMs) {
@@ -86,35 +98,18 @@ export async function checkLoginLockout(env, emailKey, nowMs = Date.now()) {
 export async function recordFailedLogin(env, emailKey, nowMs = Date.now()) {
   if (!env || !env.DB) return { locked: false, recorded: false };
   try {
-    const { results } = await env.DB.prepare(SELECT_SQL).bind(emailKey).all();
-    const row = results && results[0];
     const nowIso = new Date(nowMs).toISOString();
-    if (row && row.locked_until && Date.parse(row.locked_until) > nowMs) {
-      // Already locked: reject without recording — the window must
-      // never self-extend, or an attacker could lock the owner out
-      // forever by failing once every few minutes.
-      return { ...lockedResult(row.locked_until, nowMs), recorded: false };
+    const lockUntilIso = new Date(nowMs + LOCKOUT_WINDOW_MS).toISOString();
+    const { results } = await env.DB.prepare(UPSERT_SQL)
+      .bind(emailKey, nowIso, nowIso, nowIso, nowIso, nowIso, nowIso, nowIso, nowIso,
+        MAX_FAILED_ATTEMPTS, lockUntilIso).all();
+    const row = results && results[0];
+    if (!row) return { locked: false, recorded: false };
+    if (row.locked_until && Date.parse(row.locked_until) > nowMs) {
+      // Locked by THIS failure (last_failed_at moved to now) vs already
+      // locked (row untouched by the upsert, last_failed_at is older).
+      return { ...lockedResult(row.locked_until, nowMs), recorded: row.last_failed_at === nowIso };
     }
-    let failedCount;
-    let firstFailedAt;
-    let lockedUntil = null;
-    if (!row) {
-      failedCount = 1;
-      firstFailedAt = nowIso;
-    } else if (row.locked_until && Date.parse(row.locked_until) <= nowMs) {
-      // Previous lock expired: fresh window, count restarts at 1.
-      failedCount = 1;
-      firstFailedAt = nowIso;
-    } else {
-      failedCount = (row.failed_count || 0) + 1;
-      firstFailedAt = row.first_failed_at || nowIso;
-    }
-    if (failedCount >= MAX_FAILED_ATTEMPTS) {
-      lockedUntil = new Date(nowMs + LOCKOUT_WINDOW_MS).toISOString();
-    }
-    await env.DB.prepare(UPSERT_SQL)
-      .bind(emailKey, failedCount, firstFailedAt, nowIso, lockedUntil).run();
-    if (lockedUntil) return { ...lockedResult(lockedUntil, nowMs), recorded: true };
     return { locked: false, recorded: true };
   } catch {
     return { locked: false, recorded: false };

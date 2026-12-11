@@ -149,7 +149,7 @@ describe('backup -> restore round-trip (local SQLite)', () => {
     assert.equal(edited.status, 200, 'editing article 1 must succeed');
 
     // Live activity 3: subscriber, agent run, emergency-stop setting.
-    assert.equal((await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'backup-test@example.com', consent: true }), origEnv)).status, 201);
+    assert.equal((await handleRequest(req('POST', '/api/newsletter/subscribe', null, { email: 'backup-test@example.com', consent: true }), origEnv)).status, 200);
     assert.equal((await handleRequest(req('POST', '/api/agents/seo/run', token), origEnv)).status, 200);
     await handleRequest(req('POST', '/api/admin/emergency-stop', token, { stopped: true }), origEnv);
     await handleRequest(req('POST', '/api/admin/emergency-stop', token, { stopped: false }), origEnv);

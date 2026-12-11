@@ -62,10 +62,10 @@ describe('owner-setup.html (Forgot password page)', () => {
     assert.ok(OWNER_SETUP_HTML.includes('OWNER_PASSWORD_HASH'), 'must mention OWNER_PASSWORD_HASH');
     assert.ok(OWNER_SETUP_HTML.includes('replace the OWNER_PASSWORD_HASH variable'), 'must tell the owner to replace the Worker variable');
     assert.ok(OWNER_SETUP_HTML.includes('href="dashboard"'), 'must link back to the Command Center');
-    // The on-device crypto is unchanged: PBKDF2 100000 iterations, SHA-256.
+    // On-device crypto: PBKDF2 600000 iterations (OWASP), SHA-256.
     assert.ok(OWNER_SETUP_HTML.includes('PBKDF2'), 'must still use PBKDF2');
-    assert.ok(OWNER_SETUP_HTML.includes('iterations: 100000'), 'must still use 100000 iterations');
-    assert.ok(OWNER_SETUP_HTML.includes("'pbkdf2$100000$'"), 'must still emit the pbkdf2$100000$ hash format');
+    assert.ok(OWNER_SETUP_HTML.includes('iterations: 600000'), 'must use 600000 iterations');
+    assert.ok(OWNER_SETUP_HTML.includes("'pbkdf2$600000$'"), 'must emit the pbkdf2$600000$ hash format');
   });
 });
 

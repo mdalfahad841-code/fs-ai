@@ -37,8 +37,7 @@
     if (!validEmail(email)) return Promise.resolve({ ok: false, error: 'Enter a valid email address.' });
     return post('/api/newsletter/subscribe', { email: email, name: name || undefined, consent: true })
       .then(function (r) {
-        if (r.status === 201) return { ok: true, message: PENDING_NOTE };
-        if (r.status === 200) return { ok: true, message: (r.data && r.data.message) || 'This email is already subscribed.' };
+        if (r.status === 200 || r.status === 201) return { ok: true, message: PENDING_NOTE };
         return { ok: false, error: (r.data && r.data.error) || 'Subscribe failed (HTTP ' + r.status + ').' };
       })
       .catch(function () {

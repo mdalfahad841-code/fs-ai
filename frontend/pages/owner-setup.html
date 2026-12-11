@@ -38,7 +38,7 @@
   <input type="password" id="pw2" placeholder="Type it again to confirm" autocomplete="new-password">
   <button id="genHash">Generate hash</button>
   <button class="copy" onclick="copyOut('hashOut')">Copy hash</button>
-  <textarea id="hashOut" readonly placeholder="pbkdf2$100000$..."></textarea>
+  <textarea id="hashOut" readonly placeholder="pbkdf2$600000$..."></textarea>
   <p id="msg"></p>
 </div>
 
@@ -60,7 +60,7 @@ document.getElementById('genHash').onclick = async () => {
   const pw = document.getElementById('pw').value;
   const pw2 = document.getElementById('pw2').value;
   const msg = document.getElementById('msg');
-  if (!pw || pw.length < 8) { msg.textContent = 'Password at least 8 characters hote hobe.'; msg.style.color = '#ff9d9d'; return; }
+  if (!pw || pw.length < 12) { msg.textContent = 'Password at least 12 characters hote hobe.'; msg.style.color = '#ff9d9d'; return; }
   if (pw !== pw2) { msg.textContent = 'Duitar password miltese na — abar likho.'; msg.style.color = '#ff9d9d'; return; }
   msg.textContent = 'Hash banano hocche...';
   msg.style.color = '#7cc4ff';
@@ -68,8 +68,8 @@ document.getElementById('genHash').onclick = async () => {
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   const baseKey = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, 256);
-  document.getElementById('hashOut').value = 'pbkdf2$100000$' + bufToHex(salt.buffer) + '$' + bufToHex(bits);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, baseKey, 256);
+  document.getElementById('hashOut').value = 'pbkdf2$600000$' + bufToHex(salt.buffer) + '$' + bufToHex(bits);
   msg.textContent = 'Hoise. Hash ta copy koro — password ta kothao pathaio na.';
   msg.style.color = '#7ee787';
 };

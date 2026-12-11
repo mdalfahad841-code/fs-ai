@@ -77,7 +77,7 @@ export async function handleTools(request, env) {
   if (method !== 'GET') return jsonError('Method not allowed', 405);
 
   if (parts.length === 3) {
-    const slug = decodeURIComponent(parts[2]);
+    const slug = decodeURIComponent(parts[2]).slice(0, 100);
     if (env.DB) {
       const rows = await d1All(env, `${TOOL_SELECT} AND t.slug = ? LIMIT 1`, [slug]);
       if (!rows || !rows.length) return jsonError('Tool not found', 404);
@@ -88,7 +88,7 @@ export async function handleTools(request, env) {
     return jsonOk({ tool, source: 'fallback' });
   }
 
-  const category = url.searchParams.get('category');
+  const category = (url.searchParams.get('category') || '').slice(0, 100) || null;
   if (env.DB) {
     let sql = TOOL_SELECT;
     const params = [];
