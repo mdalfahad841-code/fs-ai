@@ -783,10 +783,14 @@ describe('2.11 health check 14: serverSideHeads', () => {
 /* 2.12 — wiring: _routes.json, route files, dashboard.                */
 /* ------------------------------------------------------------------ */
 describe('2.12 wiring: _routes.json, route files, dashboard', () => {
-  it('_routes.json exists, parses, version 1, includes exactly the three page paths', () => {
+  it('_routes.json exists, parses, version 1, includes /* (old-host redirect middleware, 2026-12-11)', () => {
+    // Was exactly the three SEO page paths until the site link migration
+    // (fs-ai-5w5.pages.dev -> fs-ai-bd.pages.dev): functions/_middleware.js
+    // must see every path to 301 the old host, so include is /*. The three
+    // SEO page Functions still match their own routes underneath it.
     const routes = JSON.parse(read('frontend/_routes.json'));
     assert.equal(routes.version, 1);
-    assert.deepEqual(routes.include, ['/pages/article', '/pages/division', '/pages/tools']);
+    assert.deepEqual(routes.include, ['/*']);
     assert.deepEqual(routes.exclude, []);
   });
 

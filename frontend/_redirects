@@ -1,1 +1,3 @@
-https://fs-ai-5w5.pages.dev/* https://fs-ai-bd.pages.dev/:splat 301
+# Old-host redirect (fs-ai-5w5.pages.dev -> fs-ai-bd.pages.dev) is handled
+# by functions/_middleware.js: a host-based rule here was proven live NOT
+# to fire on the pages.dev subdomain (2026-12-11). Do not re-add it here.
