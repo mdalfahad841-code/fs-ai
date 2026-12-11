@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   var API_BASE = 'https://fs-ai.mdalfahad841.workers.dev';
-  var SITE_BASE = 'https://fs-ai-5w5.pages.dev';
+  var SITE_BASE = 'https://fs-ai-bd.pages.dev';
   var loaded = false;
   var editingArticleId = null;
   var emergencyStopped = null;

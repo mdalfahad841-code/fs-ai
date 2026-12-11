@@ -31,7 +31,7 @@ const {
 } = require('../backend/services/daily-health-report.js');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');

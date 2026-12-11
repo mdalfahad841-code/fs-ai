@@ -661,7 +661,7 @@ const HEAD_TOOL_META = [
   { id: 'loan-payment', name: 'Loan Payment Estimator', category: 'Finance', description: 'Monthly loan payment from amount, annual rate and term.' },
   { id: 'unit-converter', name: 'Unit Converter', category: 'Everyday', description: 'Convert length, weight and temperature between common units.' },
 ];
-const BARE_CANONICAL = 'https://fs-ai-5w5.pages.dev/pages/tools';
+const BARE_CANONICAL = 'https://fs-ai-bd.pages.dev/pages/tools';
 const BARE_DESCRIPTION = '20 free FS AI tools: fuel cost, mileage, budget, savings, loan, currency (manual rate), converters, calculators and trip planners. No sign-up, no cost.';
 
 function loadHeadTools(search) {

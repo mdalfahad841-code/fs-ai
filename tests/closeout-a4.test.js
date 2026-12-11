@@ -174,11 +174,11 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
     const { db, env } = freshEnv();
     const res = await handleCspReport(postReport({
       'csp-report': {
-        'document-uri': 'https://fs-ai-5w5.pages.dev/pages/article?id=1',
+        'document-uri': 'https://fs-ai-bd.pages.dev/pages/article?id=1',
         'violated-directive': "script-src 'self'",
         'blocked-uri': 'https://evil.example.com/x.js',
         'original-policy': "default-src 'self'; script-src 'self'",
-        'source-file': 'https://fs-ai-5w5.pages.dev/pages/article?id=1',
+        'source-file': 'https://fs-ai-bd.pages.dev/pages/article?id=1',
         'line-number': 12,
       },
     }), env);
@@ -188,7 +188,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
     const row = db.prepare('SELECT * FROM csp_reports').get();
     assert.equal(row.directive, 'script-src');
     assert.equal(row.blocked_uri, 'https://evil.example.com/x.js');
-    assert.equal(row.document_uri, 'https://fs-ai-5w5.pages.dev/pages/article?id=1');
+    assert.equal(row.document_uri, 'https://fs-ai-bd.pages.dev/pages/article?id=1');
     assert.match(row.reported_at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
@@ -199,7 +199,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
       body: {
         violatedDirective: 'img-src',
         blockedURL: 'https://tracker.example.com/p.png',
-        documentURL: 'https://fs-ai-5w5.pages.dev/',
+        documentURL: 'https://fs-ai-bd.pages.dev/',
       },
     }], 'application/reports+json'), env);
     assert.equal(res.status, 204);
@@ -207,13 +207,13 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
     const row = db.prepare('SELECT * FROM csp_reports').get();
     assert.equal(row.directive, 'img-src');
     assert.equal(row.blocked_uri, 'https://tracker.example.com/p.png');
-    assert.equal(row.document_uri, 'https://fs-ai-5w5.pages.dev/');
+    assert.equal(row.document_uri, 'https://fs-ai-bd.pages.dev/');
   });
 
   it('accepts application/csp-report with a charset parameter', async () => {
     const { db, env } = freshEnv();
     const res = await handleCspReport(postReport({
-      'csp-report': { 'violated-directive': 'style-src', 'blocked-uri': 'inline', 'document-uri': 'https://fs-ai-5w5.pages.dev/' },
+      'csp-report': { 'violated-directive': 'style-src', 'blocked-uri': 'inline', 'document-uri': 'https://fs-ai-bd.pages.dev/' },
     }, 'application/csp-report; charset=utf-8'), env);
     assert.equal(res.status, 204);
     assert.equal(rowCount(db), 1);
@@ -222,7 +222,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
   it('refuses a wrong content type with 415 and stores nothing', async () => {
     const { db, env } = freshEnv();
     const res = await handleCspReport(postReport({
-      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-5w5.pages.dev/' },
+      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-bd.pages.dev/' },
     }, 'text/plain'), env);
     assert.equal(res.status, 415);
     assert.equal(rowCount(db), 0);
@@ -230,7 +230,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
 
   it('refuses an oversized body with 413 and stores nothing', async () => {
     const { db, env } = freshEnv();
-    const big = { 'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-5w5.pages.dev/', padding: 'x'.repeat(CSP_REPORT_MAX_BODY_BYTES) } };
+    const big = { 'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-bd.pages.dev/', padding: 'x'.repeat(CSP_REPORT_MAX_BODY_BYTES) } };
     const res = await handleCspReport(postReport(big), env);
     assert.equal(res.status, 413);
     assert.equal(rowCount(db), 0);
@@ -249,7 +249,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
     const { db, env } = freshEnv();
     const long = 'https://x.example.com/' + 'a'.repeat(3000);
     const res = await handleCspReport(postReport({
-      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': long, 'document-uri': 'https://fs-ai-5w5.pages.dev/' },
+      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': long, 'document-uri': 'https://fs-ai-bd.pages.dev/' },
     }), env);
     assert.equal(res.status, 204);
     const row = db.prepare('SELECT * FROM csp_reports').get();
@@ -258,7 +258,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
 
   it('still answers 204 when no D1 is bound (fire-and-forget)', async () => {
     const res = await handleCspReport(postReport({
-      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-5w5.pages.dev/' },
+      'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': 'https://x.example.com/', 'document-uri': 'https://fs-ai-bd.pages.dev/' },
     }), {});
     assert.equal(res.status, 204);
     assert.equal(await res.text(), '');
@@ -268,7 +268,7 @@ describe('A4.2 POST /api/csp-report stores only the four allowed fields', () => 
     const out = parseCspReport({
       'csp-report': {
         'violated-directive': 'font-src', 'blocked-uri': 'https://x.example.com/f.woff',
-        'document-uri': 'https://fs-ai-5w5.pages.dev/', 'source-file': 'https://x.example.com/f.woff',
+        'document-uri': 'https://fs-ai-bd.pages.dev/', 'source-file': 'https://x.example.com/f.woff',
       },
     });
     assert.deepEqual(Object.keys(out).sort(), ['blockedUri', 'directive', 'documentUri']);
@@ -285,10 +285,10 @@ describe('A4.3 GET /api/csp-report/stats returns 7-day counts per directive', ()
     const ins = db.prepare(
       'INSERT INTO csp_reports (directive, blocked_uri, document_uri, reported_at) VALUES (?, ?, ?, ?)',
     );
-    ins.run('script-src', 'https://a.example.com/1.js', 'https://fs-ai-5w5.pages.dev/', sqliteDaysAgo(0));
-    ins.run('script-src', 'https://a.example.com/2.js', 'https://fs-ai-5w5.pages.dev/', sqliteDaysAgo(6));
-    ins.run('img-src', 'https://b.example.com/p.png', 'https://fs-ai-5w5.pages.dev/', sqliteDaysAgo(1));
-    ins.run('script-src', 'https://old.example.com/o.js', 'https://fs-ai-5w5.pages.dev/', sqliteDaysAgo(8));
+    ins.run('script-src', 'https://a.example.com/1.js', 'https://fs-ai-bd.pages.dev/', sqliteDaysAgo(0));
+    ins.run('script-src', 'https://a.example.com/2.js', 'https://fs-ai-bd.pages.dev/', sqliteDaysAgo(6));
+    ins.run('img-src', 'https://b.example.com/p.png', 'https://fs-ai-bd.pages.dev/', sqliteDaysAgo(1));
+    ins.run('script-src', 'https://old.example.com/o.js', 'https://fs-ai-bd.pages.dev/', sqliteDaysAgo(8));
     const res = await handleCspReportStats(new Request(REPORT_URI + '/stats'), env);
     assert.equal(res.status, 200);
     const data = JSON.parse(await res.text());

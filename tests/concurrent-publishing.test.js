@@ -119,7 +119,7 @@ function enableAutoPublish(db, { sinceHoursAgo = 1 } = {}) {
 
 const DRAFT_BODY = (siblingId) =>
   'Electric cars are changing how we drive. A home charger adds about 40 kilometres of range per hour of charging. '
-  + `Related reading: https://fs-ai-5w5.pages.dev/pages/article?id=${siblingId}`;
+  + `Related reading: https://fs-ai-bd.pages.dev/pages/article?id=${siblingId}`;
 
 function insertDraft(db, { id = 100, divisionId = 1, title = 'Electric Car Charging Guide', slug = 'w3-test-draft', body = null } = {}) {
   const now = new Date().toISOString();

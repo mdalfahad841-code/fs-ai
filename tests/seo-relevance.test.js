@@ -64,7 +64,7 @@ describe('SEO Related-reading relevance (task A)', () => {
     stubFetch(env);
     // Seed #1 is "EV Charging at Home: A Complete Beginner's Guide" —
     // same division, topical overlap (charging, home).
-    const body = EV_BODY + '\n\nRelated reading: [EV Charging at Home: A Complete Beginner\'s Guide](https://fs-ai-5w5.pages.dev/pages/article?id=1)';
+    const body = EV_BODY + '\n\nRelated reading: [EV Charging at Home: A Complete Beginner\'s Guide](https://fs-ai-bd.pages.dev/pages/article?id=1)';
     const id = insertTitledArticle(db, { id: 101, title: EV_TITLE, body, status: 'draft', publishedAt: null });
     const suite = await runSeoCheckSuite(env, loadArticle(db, id));
     const internal = check(suite, 'internal-links');
@@ -74,7 +74,7 @@ describe('SEO Related-reading relevance (task A)', () => {
   it('a link to an unrelated same-division sibling fails, naming the link', async () => {
     const { db, env } = freshEnv();
     stubFetch(env);
-    const body = EV_BODY + '\n\nRelated reading: [Best Family Cars Compared: Space, Safety and Running Costs](https://fs-ai-5w5.pages.dev/pages/article?id=12)';
+    const body = EV_BODY + '\n\nRelated reading: [Best Family Cars Compared: Space, Safety and Running Costs](https://fs-ai-bd.pages.dev/pages/article?id=12)';
     const id = insertTitledArticle(db, { id: 101, title: EV_TITLE, body, status: 'draft', publishedAt: null });
     const suite = await runSeoCheckSuite(env, loadArticle(db, id));
     const internal = check(suite, 'internal-links');
@@ -126,7 +126,7 @@ describe('SEO Related-reading relevance (task A)', () => {
   it('repair removes an irrelevant Related-reading line and links the relevant sibling instead', async () => {
     const { db, env } = freshEnv();
     stubFetch(env);
-    const body = EV_BODY + '\n\nRelated reading: [Best Family Cars Compared: Space, Safety and Running Costs](https://fs-ai-5w5.pages.dev/pages/article?id=12)';
+    const body = EV_BODY + '\n\nRelated reading: [Best Family Cars Compared: Space, Safety and Running Costs](https://fs-ai-bd.pages.dev/pages/article?id=12)';
     const id = insertTitledArticle(db, { id: 101, title: EV_TITLE, body, status: 'draft', publishedAt: null });
     const repaired = await repairSeoFields(env, loadArticle(db, id));
     assert.ok(!repaired.article.body.includes('article?id=12'), 'the irrelevant Related-reading line is removed');
@@ -137,7 +137,7 @@ describe('SEO Related-reading relevance (task A)', () => {
   it('a misleading anchor on a relevant link fails internal-links', async () => {
     const { db, env } = freshEnv();
     stubFetch(env);
-    const body = EV_BODY + '\n\nRelated reading: [Click here for cheap holidays and flight deals](https://fs-ai-5w5.pages.dev/pages/article?id=1)';
+    const body = EV_BODY + '\n\nRelated reading: [Click here for cheap holidays and flight deals](https://fs-ai-bd.pages.dev/pages/article?id=1)';
     const id = insertTitledArticle(db, { id: 101, title: EV_TITLE, body, status: 'draft', publishedAt: null });
     const suite = await runSeoCheckSuite(env, loadArticle(db, id));
     const internal = check(suite, 'internal-links');
@@ -148,7 +148,7 @@ describe('SEO Related-reading relevance (task A)', () => {
   it('a self-link does not count as an internal link', async () => {
     const { db, env } = freshEnv();
     stubFetch(env);
-    const body = EV_BODY + '\n\nRelated reading: [EV Charging at Home: A Complete Beginner Guide](https://fs-ai-5w5.pages.dev/pages/article?id=101)';
+    const body = EV_BODY + '\n\nRelated reading: [EV Charging at Home: A Complete Beginner Guide](https://fs-ai-bd.pages.dev/pages/article?id=101)';
     const id = insertTitledArticle(db, { id: 101, title: EV_TITLE, body, status: 'draft', publishedAt: null });
     const suite = await runSeoCheckSuite(env, loadArticle(db, id));
     const internal = check(suite, 'internal-links');

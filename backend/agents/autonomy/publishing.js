@@ -154,7 +154,7 @@ export async function releaseDailyPublicationSlot(env, articleId, dhakaDay) {
   }
 }
 
-export const SITE_URL = 'https://fs-ai-5w5.pages.dev';
+export const SITE_URL = 'https://fs-ai-bd.pages.dev';
 
 export async function runPublishing(task, env) {
   const result = await publishDueArticles(env);

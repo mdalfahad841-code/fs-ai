@@ -12,7 +12,7 @@
  * mirror. The Worker itself never rasterizes — Workers have no font
  * rasterizer — so the SVG is the deployable source of truth and the
  * PNG is produced at publish-prep time and hosted under
- * https://fs-ai-5w5.pages.dev/social-cards/ (see cardPublicUrl).
+ * https://fs-ai-bd.pages.dev/social-cards/ (see cardPublicUrl).
  *
  * Honesty rules, enforced by construction and pinned by tests:
  *  - Only the article's REAL title (verbatim, truncated only to the
@@ -30,7 +30,7 @@
 export const CARD_NAVY = '#0A1527';
 export const CARD_WHITE = '#FFFFFF';
 export const CARD_MUTED = '#9FB3D1';
-export const CARD_SITE = 'fs-ai-5w5.pages.dev';
+export const CARD_SITE = 'fs-ai-bd.pages.dev';
 export const CARD_BRAND = 'FS AI';
 
 export const DIVISION_ACCENTS = {
@@ -68,7 +68,7 @@ export function cardFileName(articleId, platform) {
 
 /** Public URL where the rendered card must be hosted before a media-required post can publish. */
 export function cardPublicUrl(articleId, platform) {
-  return `https://fs-ai-5w5.pages.dev/social-cards/${cardFileName(articleId, platform)}`;
+  return `https://fs-ai-bd.pages.dev/social-cards/${cardFileName(articleId, platform)}`;
 }
 
 function hexToRgb(hex) {

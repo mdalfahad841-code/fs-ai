@@ -577,7 +577,7 @@ describe('Control Center dashboard.js — live values, honest unknowns', () => {
       if (u.includes('/api/agents')) return jsonResponse(200, { ok: true, agents: [], source: 'd1' });
       if (u.includes('/api/accounts')) return jsonResponse(200, { ok: true, accounts: [], source: 'api' });
       if (u.includes('/api/admin/subscribers')) return jsonResponse(200, { ok: true, subscribers: [], total: 0 });
-      if (u.startsWith('https://fs-ai-5w5.pages.dev/')) return jsonResponse(200, '<html><head><link rel="canonical" href="https://fs-ai-5w5.pages.dev/"></head></html>');
+      if (u.startsWith('https://fs-ai-bd.pages.dev/')) return jsonResponse(200, '<html><head><link rel="canonical" href="https://fs-ai-bd.pages.dev/"></head></html>');
       return jsonResponse(404, { ok: false, error: 'Not found' });
     };
 

@@ -41,7 +41,7 @@ describe('Contact / About / 404 pages', () => {
   it('about.html exists with GA4 tag, canonical and brand facts', () => {
     const html = read('frontend/pages/about.html');
     assert.ok(html.includes('G-JVSCJT2DHJ'), 'GA4 tag present');
-    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/about">'));
+    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/about">'));
     assert.ok(html.includes('FAHAD SOMRAT AI'));
     // A1.5 (2026-11-23): static copy is generic — no fixed article/tool/
     // division counts (those come from the merged list at runtime).
@@ -116,8 +116,8 @@ describe('Contact / About / 404 pages', () => {
     // Clean canonical forms — no .html (2026-11-20 indexing fix: every
     // .html sitemap URL 308-redirected, and Google reported
     // "Couldn't fetch").
-    assert.ok(xml.includes('<loc>https://fs-ai-5w5.pages.dev/pages/about</loc>'));
-    assert.ok(xml.includes('<loc>https://fs-ai-5w5.pages.dev/pages/contact</loc>'));
+    assert.ok(xml.includes('<loc>https://fs-ai-bd.pages.dev/pages/about</loc>'));
+    assert.ok(xml.includes('<loc>https://fs-ai-bd.pages.dev/pages/contact</loc>'));
     assert.ok(!xml.includes('404.html'), '404 page must not be in the sitemap');
     assert.equal((xml.match(/<url>/g) || []).length, 60);
   });

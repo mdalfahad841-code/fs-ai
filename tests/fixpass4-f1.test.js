@@ -61,7 +61,7 @@ const {
 } = require('../backend/routes/scheduler.js');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 const TEST_SECRET = 'test-session-secret-for-f1-only';
 
 function read(rel) {

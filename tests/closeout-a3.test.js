@@ -33,7 +33,7 @@ const DIVISION_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'division.htm
 const TOOLS_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'tools.html'), 'utf8');
 const TOOLS_JS = fs.readFileSync(path.join(FRONTEND, 'scripts', 'tools.js'), 'utf8');
 
-const SITE = 'https://fs-ai-5w5.pages.dev';
+const SITE = 'https://fs-ai-bd.pages.dev';
 const OG_IMAGE = SITE + '/og-image.png';
 
 function read(rel) {

@@ -55,30 +55,30 @@ describe('SEO files (sitemap / robots / canonicals)', () => {
     const xml = read('frontend/sitemap.xml');
     const locs = xml.match(/<loc>[^<]+<\/loc>/g) || [];
     assert.equal(locs.length, 60, `expected 60 <loc> entries, found ${locs.length}`);
-    assert.ok(locs.includes('<loc>https://fs-ai-5w5.pages.dev/</loc>'));
-    assert.ok(locs.includes('<loc>https://fs-ai-5w5.pages.dev/pages/article?id=25</loc>'));
-    assert.ok(locs.includes('<loc>https://fs-ai-5w5.pages.dev/pages/privacy</loc>'));
+    assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/</loc>'));
+    assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/pages/article?id=25</loc>'));
+    assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/pages/privacy</loc>'));
   });
 
   it('robots.txt allows all and names the sitemap', () => {
     const txt = read('frontend/robots.txt');
     assert.match(txt, /User-agent: \*/);
     assert.match(txt, /Allow: \//);
-    assert.match(txt, /Sitemap: https:\/\/fs-ai-5w5\.pages\.dev\/sitemap\.xml/);
+    assert.match(txt, /Sitemap: https:\/\/fs-ai-bd\.pages\.dev\/sitemap\.xml/);
   });
 
   it('homepage has canonical, OG tags and JSON-LD', () => {
     const html = read('frontend/index.html');
-    assert.match(html, /<link rel="canonical" href="https:\/\/fs-ai-5w5\.pages\.dev\/">/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/fs-ai-bd\.pages\.dev\/">/);
     assert.match(html, /<meta property="og:title"/);
-    assert.match(html, /<meta property="og:url" content="https:\/\/fs-ai-5w5\.pages\.dev\/">/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/fs-ai-bd\.pages\.dev\/">/);
     assert.match(html, /<script type="application\/ld\+json">/);
     assert.match(html, /<meta name="description" content="[^"]+">/);
   });
 
   it('article and division pages inject a per-item canonical in JS', () => {
     const article = read('frontend/pages/article.html');
-    assert.match(article, /canonical = 'https:\/\/fs-ai-5w5\.pages\.dev\/pages\/article\?id=' \+ a\.id/);
+    assert.match(article, /canonical = 'https:\/\/fs-ai-bd\.pages\.dev\/pages\/article\?id=' \+ a\.id/);
     const division = read('frontend/pages/division.html');
     assert.match(division, /canonical/);
     assert.ok(division.includes('division'), 'division page handles per-division canonical');
@@ -87,7 +87,7 @@ describe('SEO files (sitemap / robots / canonicals)', () => {
   it('privacy and terms pages exist with canonicals', () => {
     for (const page of ['frontend/pages/privacy.html', 'frontend/pages/terms.html']) {
       assert.ok(fs.existsSync(path.join(ROOT, page)), `${page} must exist`);
-      assert.match(read(page), /<link rel="canonical" href="https:\/\/fs-ai-5w5\.pages\.dev\/pages\/(privacy|terms)">/);
+      assert.match(read(page), /<link rel="canonical" href="https:\/\/fs-ai-bd\.pages\.dev\/pages\/(privacy|terms)">/);
     }
   });
 });

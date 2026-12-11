@@ -35,7 +35,7 @@ binding = "AI"
 SITE_NAME = "FS AI"
 SITE_FULL_NAME = "FAHAD SOMRAT AI"
 TAGLINE = "One Platform. Multiple Possibilities."
-PUBLIC_SITE_URL = "https://fs-ai-5w5.pages.dev"
+PUBLIC_SITE_URL = "https://fs-ai-bd.pages.dev"
 # Honest defaults — never invent traffic or revenue:
 TRAFFIC_STATUS = "Data unavailable"
 TOTAL_REVENUE_USD = "0.00"

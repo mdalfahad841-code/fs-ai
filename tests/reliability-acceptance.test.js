@@ -128,7 +128,7 @@ function setEmergencyStop(db, on) {
 
 function insertDraft(db, { id = 100, divisionId = 1, body = null, createdAt = null } = {}) {
   const now = new Date().toISOString();
-  const b = body !== null ? body : 'Electric cars are changing how we drive. A home charger adds about 40 kilometres of range per hour of charging. Related reading: https://fs-ai-5w5.pages.dev/pages/article?id=1';
+  const b = body !== null ? body : 'Electric cars are changing how we drive. A home charger adds about 40 kilometres of range per hour of charging. Related reading: https://fs-ai-bd.pages.dev/pages/article?id=1';
   // Title must share topical keywords with the linked sibling (#1, "EV
   // Charging at Home") or the evaluator's genuine-relevance check
   // refuses the internal link — "Reliability test draft" shares none.
@@ -193,7 +193,7 @@ async function seedPinterestAccount(db, { expired = false } = {}) {
 function seedPinterestPost(db, articleId = 1) {
   const r = db.prepare(
     "INSERT INTO social_posts (article_id, platform, idempotency_key, status, caption, media_url) VALUES (?, 'pinterest', ?, 'draft', ?, ?)",
-  ).run(articleId, `reliability-pin-${articleId}-${Date.now()}`, 'Test pin caption for the reliability run.', 'https://fs-ai-5w5.pages.dev/pin.jpg');
+  ).run(articleId, `reliability-pin-${articleId}-${Date.now()}`, 'Test pin caption for the reliability run.', 'https://fs-ai-bd.pages.dev/pin.jpg');
   return Number(r.lastInsertRowid);
 }
 
@@ -204,8 +204,8 @@ const PIN_INPUT = {
   content: {
     title: 'Test pin title',
     description: 'Test pin description for the reliability run.',
-    link: 'https://fs-ai-5w5.pages.dev/pages/article?id=1',
-    mediaUrl: 'https://fs-ai-5w5.pages.dev/pin.jpg',
+    link: 'https://fs-ai-bd.pages.dev/pages/article?id=1',
+    mediaUrl: 'https://fs-ai-bd.pages.dev/pin.jpg',
   },
   boardId: 'test-board-1',
 };

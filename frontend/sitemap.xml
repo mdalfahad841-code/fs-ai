@@ -1,370 +1,328 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/</loc>
+    <loc>https://fs-ai-bd.pages.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>1</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=automotive</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=automotive</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=ai-technology</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=ai-technology</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=gadgets-electronics</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=gadgets-electronics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=finance-money</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=finance-money</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=travel-lifestyle</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=travel-lifestyle</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=digital-tools</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=digital-tools</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=health-wellness</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=health-wellness</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/division?division=education-learning</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/division?division=education-learning</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=1</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=1</loc>
     <lastmod>2026-11-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=2</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=2</loc>
     <lastmod>2026-11-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=3</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=3</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=4</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=4</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=5</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=5</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=6</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=6</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=7</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=7</loc>
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=8</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=8</loc>
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=9</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=9</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=10</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=10</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=11</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=11</loc>
     <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=12</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=12</loc>
     <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=13</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=13</loc>
     <lastmod>2026-11-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=14</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=14</loc>
     <lastmod>2026-11-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=15</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=15</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=16</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=16</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=17</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=17</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=18</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=18</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=19</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=19</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=20</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=20</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=21</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=21</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=22</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=22</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=23</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=23</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=24</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=24</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=25</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/article?id=25</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=fuel-cost</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=fuel-cost</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=mileage</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=mileage</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=maintenance-planner</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=maintenance-planner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=tyre-pressure</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=tyre-pressure</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=monthly-budget</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=monthly-budget</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=savings</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=savings</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=loan-payment</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=loan-payment</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=currency-converter</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=currency-converter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=storage-converter</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=storage-converter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=internet-speed</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=internet-speed</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=data-unit</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=data-unit</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=file-size</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=file-size</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=travel-budget</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=travel-budget</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=distance-planner</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=distance-planner</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=trip-cost</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=trip-cost</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=age-calculator</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=age-calculator</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=percentage</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=percentage</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=date-calculator</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=date-calculator</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=unit-converter</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=unit-converter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/tools?tool=time-calculator</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/tools?tool=time-calculator</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/about</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/contact</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/privacy</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/privacy</loc>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/terms</loc>
+    <loc>https://fs-ai-bd.pages.dev/pages/terms</loc>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=37</loc>
-    <lastmod>2026-12-01T00:01:44.406Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=35</loc>
-    <lastmod>2026-11-29T18:00:51.853Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=39</loc>
-    <lastmod>2026-11-28T18:00:51.901Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=40</loc>
-    <lastmod>2026-11-28T00:05:54.382Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=38</loc>
-    <lastmod>2026-11-27T16:47:34.136Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=33</loc>
-    <lastmod>2026-11-24T07:18:12.198Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://fs-ai-5w5.pages.dev/pages/article?id=31</loc>
-    <lastmod>2026-11-24T07:16:57.444Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 </urlset>

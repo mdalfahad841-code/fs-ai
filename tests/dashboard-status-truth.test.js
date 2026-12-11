@@ -218,11 +218,11 @@ describe('Search Console verification file and sitemap shipped in the repo', () 
     assert.ok(sitemap.startsWith('<?xml'), 'sitemap must be XML');
     const count = (sitemap.match(/<url>/g) || []).length;
     assert.equal(count, 60, 'sitemap must list 60 URLs');
-    assert.ok(sitemap.includes('<loc>https://fs-ai-5w5.pages.dev/</loc>'));
+    assert.ok(sitemap.includes('<loc>https://fs-ai-bd.pages.dev/</loc>'));
   });
 
   it('robots.txt is served from the repo and points at the sitemap', () => {
     const robots = fs.readFileSync(path.join(FRONTEND, 'robots.txt'), 'utf8');
-    assert.ok(robots.includes('Sitemap: https://fs-ai-5w5.pages.dev/sitemap.xml'));
+    assert.ok(robots.includes('Sitemap: https://fs-ai-bd.pages.dev/sitemap.xml'));
   });
 });

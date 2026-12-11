@@ -209,7 +209,7 @@ export async function storeArticleFingerprint(env, articleId, body, dup) {
 
 /**
  * Markdown anchor texts pointing at one article id, e.g. for
- * "[Title](https://fs-ai-5w5.pages.dev/pages/article?id=12)" the
+ * "[Title](https://fs-ai-bd.pages.dev/pages/article?id=12)" the
  * anchor is "Title". A bare URL has no anchor (null) and is never
  * misleading on its own — the link target is judged separately.
  */
@@ -403,7 +403,7 @@ export async function runSeoCheckSuite(env, article, { fetchImpl } = {}) {
     [article.division_id, 'published', article.id]) || [];
   const internalLinks = siblings.map((s) => ({
     id: s.id, division_id: s.division_id, title: s.title, slug: s.slug,
-    url: `https://fs-ai-5w5.pages.dev/pages/article?id=${s.id}`,
+    url: `https://fs-ai-bd.pages.dev/pages/article?id=${s.id}`,
   }));
   const bodyLinks = (l) => body.includes(l.url) || body.includes(`id=${l.id}`) || body.includes(l.slug);
   const linkedSiblings = internalLinks.filter(bodyLinks);
@@ -645,13 +645,13 @@ export async function repairSeoFields(env, article) {
     [article.division_id, 'published', article.id]) || [];
   const internalLinks = siblings.map((s) => ({
     id: s.id, division_id: s.division_id, title: s.title, slug: s.slug,
-    url: `https://fs-ai-5w5.pages.dev/pages/article?id=${s.id}`,
+    url: `https://fs-ai-bd.pages.dev/pages/article?id=${s.id}`,
   }));
   const bodyLinks = (l) => newBody.includes(l.url) || newBody.includes(`id=${l.id}`) || newBody.includes(l.slug);
   const linkedSiblings = internalLinks.filter(bodyLinks);
   const irrelevantLinked = linkedSiblings.filter((l) => !isInternalLinkRelevant(article, l));
   // Remove unrelated Related-reading lines (the old repair's shape).
-  const relatedReadingRe = /^Related reading: \[([^\]]*)\]\((https:\/\/fs-ai-5w5\.pages\.dev\/pages\/article\?id=(\d+))\)\s*$/gm;
+  const relatedReadingRe = /^Related reading: \[([^\]]*)\]\((https:\/\/(?:fs-ai-5w5|fs-ai-bd)\.pages\.dev\/pages\/article\?id=(\d+))\)\s*$/gm;
   let removedIrrelevant = 0;
   newBody = newBody.replace(relatedReadingRe, (line, anchor, url, idStr) => {
     const target = internalLinks.find((l) => l.id === Number(idStr));
@@ -755,7 +755,7 @@ export async function runSeo(task, env) {
     [article.division_id, 'published', articleId]) || [];
   const internalLinks = siblings.map((s) => ({
     id: s.id, title: s.title, slug: s.slug,
-    url: `https://fs-ai-5w5.pages.dev/pages/article?id=${s.id}`,
+    url: `https://fs-ai-bd.pages.dev/pages/article?id=${s.id}`,
   }));
 
   return {

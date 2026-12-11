@@ -121,7 +121,7 @@ export async function fetchFeed(url, { fetchImpl = fetch, timeoutMs = RSS_FETCH_
       signal: controller.signal,
       headers: {
         Accept: 'application/rss+xml, application/xml, text/xml, */*',
-        'User-Agent': 'FS-AI-Research/1.0 (+https://fs-ai-5w5.pages.dev)',
+        'User-Agent': 'FS-AI-Research/1.0 (+https://fs-ai-bd.pages.dev)',
       },
     });
   } catch (err) {

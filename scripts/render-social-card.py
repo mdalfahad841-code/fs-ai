@@ -22,7 +22,7 @@ Usage:
 
 The produced file is what the adapters consume: Pinterest takes the
 file (base64) or its public URL; Instagram takes the public HTTPS URL
-only, so the file must be deployed to https://fs-ai-5w5.pages.dev/
+only, so the file must be deployed to https://fs-ai-bd.pages.dev/
 under social-cards/ before an Instagram post can publish.
 """
 import argparse
@@ -160,7 +160,7 @@ def render(title, platform, division_slug="", division_name="", article_id=None)
     site_font = ImageFont.truetype(regular_path, round(26 * scale))
     footer_y = height - round(64 * scale)
     draw.text((margin, footer_y), "FS AI", font=brand_font, fill=WHITE)
-    draw.text((margin, footer_y + round(40 * scale)), "fs-ai-5w5.pages.dev", font=site_font, fill=MUTED)
+    draw.text((margin, footer_y + round(40 * scale)), "fs-ai-bd.pages.dev", font=site_font, fill=MUTED)
 
     return img, {
         "platform": platform,

@@ -46,7 +46,7 @@ import { sitemapEntries, renderSitemapXml } from '../backend/services/seo.js';
 
 const execFileAsync = promisify(execFile);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_URL = 'https://fs-ai-5w5.pages.dev';
+const SITE_URL = 'https://fs-ai-bd.pages.dev';
 const LIVE_API_URL = 'https://fs-ai.mdalfahad841.workers.dev/api/articles?limit=100';
 
 function parseWranglerJson(stdout) {

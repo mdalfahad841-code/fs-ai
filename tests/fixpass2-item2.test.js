@@ -73,7 +73,7 @@ const {
 } = require('../backend/services/daily-health-report.js');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 function read(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -310,7 +310,7 @@ describe('2.3 rewriteArticleHtml for ids 1, 12, 25', () => {
       assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), 'self-referencing canonical');
       assert.ok(html.includes('<meta property="og:url" content="' + url + '">'), 'og:url');
       assert.ok(html.includes('<meta property="og:title" content="' + title + '">'), 'og:title');
-      assert.ok(html.includes('<meta property="og:image" content="https://fs-ai-5w5.pages.dev/og-image.png">'), 'og:image (shared)');
+      assert.ok(html.includes('<meta property="og:image" content="https://fs-ai-bd.pages.dev/og-image.png">'), 'og:image (shared)');
       assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'twitter card');
       assert.ok(html.includes('<meta name="twitter:title" content="' + title + '">'), 'twitter:title');
       assert.ok(html.includes('<meta property="article:published_time" content="' + date + '">'), 'article:published_time = Set B date');

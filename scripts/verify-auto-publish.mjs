@@ -53,7 +53,7 @@
  */
 'use strict';
 
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 const WORKER_API = 'https://fs-ai.mdalfahad841.workers.dev';
 const FETCH_TIMEOUT_MS = 10 * 1000;
 

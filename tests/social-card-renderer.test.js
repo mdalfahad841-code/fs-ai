@@ -52,7 +52,7 @@ describe('card specs (one size per platform)', () => {
   it('file names and public URLs are deterministic per article+platform', () => {
     assert.equal(cardFileName(5, 'pinterest'), 'article-5-pinterest.png');
     assert.equal(cardFileName(5, 'instagram'), 'article-5-instagram.jpg');
-    assert.equal(cardPublicUrl(5, 'pinterest'), 'https://fs-ai-5w5.pages.dev/social-cards/article-5-pinterest.png');
+    assert.equal(cardPublicUrl(5, 'pinterest'), 'https://fs-ai-bd.pages.dev/social-cards/article-5-pinterest.png');
   });
 });
 
@@ -64,7 +64,7 @@ describe('renderSocialCard (SVG)', () => {
     assert.ok(card.svg.includes(TITLE.replace(/'/g, '&apos;')) || card.svg.includes(TITLE), 'title must appear verbatim');
     assert.ok(card.svg.includes('AUTOMOTIVE'), 'division name must appear');
     assert.ok(card.svg.includes('FS AI'), 'brand must appear');
-    assert.ok(card.svg.includes('fs-ai-5w5.pages.dev'), 'site URL must appear');
+    assert.ok(card.svg.includes('fs-ai-bd.pages.dev'), 'site URL must appear');
     assert.ok(card.svg.includes(CARD_NAVY), 'dark-navy background must be the pin design');
     assert.ok(card.svg.includes('#2878FF'), 'automotive accent must be the live site plate colour');
     for (const claim of FORBIDDEN_ADDED_CLAIMS) {

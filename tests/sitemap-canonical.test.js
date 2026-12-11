@@ -40,7 +40,7 @@ describe('backend tool ids vs frontend tool definitions', () => {
     const seo = require('../backend/services/seo.js');
     const locs = new Set(seo.sitemapEntries().map((e) => e.loc));
     for (const id of FRONTEND_TOOL_IDS) {
-      assert.ok(locs.has(`https://fs-ai-5w5.pages.dev/pages/tools?tool=${id}`), id);
+      assert.ok(locs.has(`https://fs-ai-bd.pages.dev/pages/tools?tool=${id}`), id);
     }
   });
 });
@@ -64,7 +64,7 @@ describe('clean canonicals and internal links (no .html)', () => {
     it(`${page}: no .html in any canonical / og:url / JSON-LD url or internal href`, () => {
       const src = read(page);
       // Every absolute site URL in the file must be the clean form.
-      for (const m of src.matchAll(/https:\/\/fs-ai-5w5\.pages\.dev\/[^\s"'<>]+/g)) {
+      for (const m of src.matchAll(/https:\/\/fs-ai-bd\.pages\.dev\/[^\s"'<>]+/g)) {
         assert.ok(!m[0].includes('.html'), `${page}: ${m[0]}`);
       }
       // Every internal href must be the clean form (asset .css/.js

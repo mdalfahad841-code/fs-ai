@@ -66,7 +66,7 @@ def main():
 
     # Footer line.
     foot_font = font(FONT_REG, 30)
-    d.text((76, 540), "Free articles and free tools  ·  fs-ai-5w5.pages.dev", fill=MUTED, font=foot_font)
+    d.text((76, 540), "Free articles and free tools  ·  fs-ai-bd.pages.dev", fill=MUTED, font=foot_font)
 
     targets = [
         os.path.join(ROOT, "frontend", "og-image.png"),

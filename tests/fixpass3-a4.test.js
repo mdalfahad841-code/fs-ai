@@ -46,7 +46,7 @@ const APP_JS = fs.readFileSync(path.join(FRONTEND, 'scripts', 'app.js'), 'utf8')
 const ARTICLE_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'article.html'), 'utf8');
 const DIVISION_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'division.html'), 'utf8');
 const TOOLS_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'tools.html'), 'utf8');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 /** Fake Pages context for handleSeoRequest (same shape as the one in
  * tests/fixpass2-item2.test.js and tests/site-traffic-noscript.test.js). */
@@ -137,7 +137,7 @@ describe('A4: one "Related guides" heading in the served source', () => {
     assert.ok(body.includes('<div class="grid" id="relatedGrid"></div>'), 'empty grid kept for the page JS');
     assert.ok(body.includes('window.FSAI.relatedArticles(a)'), 'picker call kept');
     // Head rewrite still lands alongside the fix.
-    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/article?id=1">'), 'canonical');
+    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/article?id=1">'), 'canonical');
     assert.ok(body.includes('<noscript><h1>'), 'noscript article body still there');
   });
 
@@ -160,7 +160,7 @@ describe('A4: division and tool rewrites are unchanged', () => {
     assert.equal(inDivision.length, 12);
     const { html, rewritten } = seo.rewriteDivisionHtml(DIVISION_HTML, division, inDivision);
     assert.equal(rewritten, true);
-    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/division?division=automotive">'), 'canonical');
+    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/division?division=automotive">'), 'canonical');
     for (const a of inDivision) {
       assert.ok(html.includes('href="article?id=' + a.id + '">' + a.title + '</a>'), `article ${a.id} still linked`);
     }
@@ -171,7 +171,7 @@ describe('A4: division and tool rewrites are unchanged', () => {
     const tool = data.tools.find((t) => t.id === 'percentage');
     const { html, rewritten } = seo.rewriteToolHtml(TOOLS_HTML, tool);
     assert.equal(rewritten, true);
-    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/tools?tool=percentage">'), 'canonical');
+    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/tools?tool=percentage">'), 'canonical');
     assert.ok(html.includes('"@type":"WebApplication"'), 'WebApplication JSON-LD');
     assert.ok(html.includes('<noscript>' + tool.description + '</noscript>'), 'noscript description');
   });

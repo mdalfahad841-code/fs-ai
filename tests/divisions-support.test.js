@@ -145,7 +145,7 @@ describe('internal-link relevance', () => {
   });
   it('extractLinkedArticleIds finds ?id= links', () => {
     assert.deepEqual(
-      extractLinkedArticleIds('See https://fs-ai-5w5.pages.dev/pages/article?id=22 and ?id=31 too.'),
+      extractLinkedArticleIds('See https://fs-ai-bd.pages.dev/pages/article?id=22 and ?id=31 too.'),
       [22, 31]);
     assert.deepEqual(extractLinkedArticleIds('No links here.'), []);
   });

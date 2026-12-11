@@ -162,7 +162,7 @@ describe('SEO-repair snapshot quirk (live #30: revision 4501 chars, live body 46
     const { db, env } = freshEnv();
     // Description-only repair: the body is untouched, so the snapshot
     // trivially matches — but the row must still be the final body.
-    const id = insertArticle(db, { title: GOOD_TITLE, slug: 'seo-snapshot-desc', body: REPAIR_BODY + '\n\nRelated reading: [EV Charging at Home](https://fs-ai-5w5.pages.dev/pages/article?id=1)', seoTitle: GOOD_TITLE, seoDescription: 'Too short.' });
+    const id = insertArticle(db, { title: GOOD_TITLE, slug: 'seo-snapshot-desc', body: REPAIR_BODY + '\n\nRelated reading: [EV Charging at Home](https://fs-ai-bd.pages.dev/pages/article?id=1)', seoTitle: GOOD_TITLE, seoDescription: 'Too short.' });
     const r = await runSeo({ kind: 'seo', payload: { article_id: id } }, env);
     assert.equal(r.outcome, 'done');
     const live = db.prepare('SELECT body FROM articles WHERE id = ?').get(id).body;

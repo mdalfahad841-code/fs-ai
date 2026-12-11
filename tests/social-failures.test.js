@@ -128,7 +128,7 @@ function minimalPng(width, height) {
 }
 
 function pinterestContent(articleId = 1) {
-  return buildPostContent({ id: articleId, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+  return buildPostContent({ id: articleId, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
 }
 
 describe('E-Stop publish route answers 423 (WS-E M3)', () => {

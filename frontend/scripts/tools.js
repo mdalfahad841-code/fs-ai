@@ -476,7 +476,7 @@
     var toolParams = new URLSearchParams(window.location.search);
     var loadedTool = toolParams.get('tool');
     if (loadedTool && defById(loadedTool)) {
-      var toolCanonical = 'https://fs-ai-5w5.pages.dev/pages/tools?tool=' + def.id;
+      var toolCanonical = 'https://fs-ai-bd.pages.dev/pages/tools?tool=' + def.id;
       var toolDesc = (typeof meta !== 'undefined' && meta) ? meta.description : '';
       document.title = def.name + ' — FS AI';
       var descEl = document.querySelector('meta[name="description"]');

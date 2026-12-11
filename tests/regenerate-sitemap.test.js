@@ -76,7 +76,7 @@ describe('regenerate-sitemap.mjs — --from-api (no-secret live source)', () => 
       const url = `http://127.0.0.1:${server.address().port}/api/articles?limit=100`;
       const xml = await runScriptFromApi(url, []);
       const locs = locsOf(xml);
-      assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=32'),
+      assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=32'),
         'a live-only article (id 32) from the API must appear');
       assert.equal(new Set(locs).size, locs.length, 'no duplicate locs');
     } finally {
@@ -113,9 +113,9 @@ describe('regenerate-sitemap.mjs — --from-api (no-secret live source)', () => 
     assert.equal(thrown.code, 1, 'exit code must be 1');
     const xml = await runScriptFromApi(url, []);
     const locs = locsOf(xml);
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=25'),
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=25'),
       'without --require-live the script still writes the static-only sitemap');
-    assert.ok(!locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=32'),
+    assert.ok(!locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=32'),
       'and no live-only article can appear when the API is unreachable');
   });
 });
@@ -130,20 +130,20 @@ describe('regenerate-sitemap.mjs — live merge', () => {
       divisions: [{ slug: 'automotive' }],
     });
     const locs = locsOf(xml);
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=32'),
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=32'),
       'a live-only article (id 32, not in the static list) must appear');
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=1'),
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=1'),
       'the statically-listed article must still appear');
     assert.equal(new Set(locs).size, locs.length, 'no duplicate locs');
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/tools'),
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/tools'),
       'static pages (tools) must still be listed');
   });
 
   it('with no live articles the output is exactly the static generator output', () => {
     const xml = runScript({ articles: [], divisions: [] });
     const locs = locsOf(xml);
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/'), 'home must be listed');
-    assert.ok(locs.includes('https://fs-ai-5w5.pages.dev/pages/article?id=25'),
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/'), 'home must be listed');
+    assert.ok(locs.includes('https://fs-ai-bd.pages.dev/pages/article?id=25'),
       'the last statically-listed published article must be present');
     assert.equal(new Set(locs).size, locs.length, 'no duplicate locs');
   });
@@ -154,7 +154,7 @@ describe('regenerate-sitemap.mjs — live merge', () => {
       divisions: [],
     });
     const locs = locsOf(xml);
-    assert.equal(locs.filter((l) => l === 'https://fs-ai-5w5.pages.dev/pages/article?id=5').length, 1,
+    assert.equal(locs.filter((l) => l === 'https://fs-ai-bd.pages.dev/pages/article?id=5').length, 1,
       'article id 5 is in the static list and must appear exactly once');
   });
 });

@@ -239,7 +239,7 @@ describe('dispatcher preflight refresh path', () => {
     const env = { DB: makeRealD1(db), SOCIAL_TOKEN_SECRET: SECRET, PINTEREST_CLIENT_ID: 'cid', PINTEREST_CLIENT_SECRET: 'csecret' };
     await seedAccount(db, env, 'pinterest', { expiresAt: PAST, withRefresh: true });
     const row = await createPost(env, { articleId: 1, platform: 'pinterest', caption: 'x' });
-    const content = buildPostContent({ id: 1, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent({ id: 1, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = mockFetch([
       ['POST', '/oauth/token', async () => json(200, { access_token: 'fresh-access', refresh_token: 'fresh-refresh', expires_in: 2592000 })],
       ['GET', '/boards', async () => json(200, { items: [{ id: '987', name: 'Cars' }] })],
@@ -258,7 +258,7 @@ describe('dispatcher preflight refresh path', () => {
     const env = { DB: makeRealD1(db), SOCIAL_TOKEN_SECRET: SECRET };
     await seedAccount(db, env, 'pinterest', { expiresAt: PAST, withRefresh: false });
     const row = await createPost(env, { articleId: 2, platform: 'pinterest', caption: 'x' });
-    const content = buildPostContent({ id: 2, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent({ id: 2, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' }, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = mockFetch([
       ['GET', '/boards', async () => json(200, { items: [{ id: '987', name: 'Cars' }] })],
       ['POST', '/pins', async () => json(201, { id: 'pin-1' })],

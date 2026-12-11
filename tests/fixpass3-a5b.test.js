@@ -43,7 +43,7 @@ const path = require('node:path');
 const seo = require('../functions/seo-head.js');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 const APP_JS = fs.readFileSync(path.join(ROOT, 'frontend', 'scripts', 'app.js'), 'utf8');
 const ARTICLE_HTML = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'article.html'), 'utf8');
@@ -89,7 +89,7 @@ describe('A5 Step B: surviving copy rewrites with no diagnostic headers', () => 
   it('rewritten article 1: canonical + JSON-LD + noscript related links, no diagnostic headers', async () => {
     const { res, body } = await handle(PAGES_BASE + '/pages/article?id=1', ARTICLE_HTML, { kind: 'article' });
     assertNoDiagnosticHeaders(res, 'article 1');
-    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/article?id=1">'), 'canonical');
+    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/article?id=1">'), 'canonical');
     assert.ok(body.includes('"@type": "Article"') || body.includes('"@type":"Article"'), 'Article JSON-LD');
     assert.ok(body.includes('<a href="/pages/article?id=12">'), 'related link 12');
     assert.ok(body.includes('<a href="/pages/article?id=11">'), 'related link 11');
@@ -110,7 +110,7 @@ describe('A5 Step B: surviving copy rewrites with no diagnostic headers', () => 
     const { res, body } = await handle(PAGES_BASE + '/pages/division?division=automotive', DIVISION_HTML, { kind: 'division' });
     assertNoDiagnosticHeaders(res, 'division automotive');
     assert.ok(body.includes('<title>Automotive — FS AI</title>'), 'per-division title');
-    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/division?division=automotive">'), 'canonical');
+    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/division?division=automotive">'), 'canonical');
     assert.equal((body.match(/href="article\?id=\d+"/g) || []).length, 12, '12 noscript article links');
   });
 
@@ -118,7 +118,7 @@ describe('A5 Step B: surviving copy rewrites with no diagnostic headers', () => 
     const { res, body } = await handle(PAGES_BASE + '/pages/tools?tool=percentage', TOOLS_HTML, { kind: 'tool' });
     assertNoDiagnosticHeaders(res, 'tool percentage');
     assert.ok(body.includes('WebApplication'), 'WebApplication JSON-LD');
-    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/tools?tool=percentage">'), 'canonical');
+    assert.ok(body.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/tools?tool=percentage">'), 'canonical');
   });
 
   it('fallback unknown id 999: static page untouched, no diagnostic headers', async () => {

@@ -373,7 +373,7 @@ describe('A1.3 newsletter forms behind a default-OFF flag', () => {
 /* A1.4 — local og image + tags.                                       */
 /* ------------------------------------------------------------------ */
 describe('A1.4 local 1200x630 og image', () => {
-  const OG_URL = 'https://fs-ai-5w5.pages.dev/og-image.png';
+  const OG_URL = 'https://fs-ai-bd.pages.dev/og-image.png';
 
   it('the image exists at the Pages-served path and is 1200x630', () => {
     const buf = fs.readFileSync(path.join(FRONTEND, 'og-image.png'));
@@ -393,7 +393,7 @@ describe('A1.4 local 1200x630 og image', () => {
     const gen = fs.readFileSync(path.join(ROOT, 'scripts', 'make-og-image.py'), 'utf8');
     assert.ok(gen.includes('#0A1527'), 'generator uses the pin navy');
     assert.ok(gen.includes('One Platform. Multiple Possibilities.'), 'generator draws the tagline');
-    assert.ok(!/https?:\/\//.test(gen.replace(/fs-ai-5w5\.pages\.dev/g, '')), 'generator downloads nothing');
+    assert.ok(!/https?:\/\//.test(gen.replace(/fs-ai-bd\.pages\.dev/g, '')), 'generator downloads nothing');
   });
 
   it('og + twitter tags point at the local image on every tagged page', () => {

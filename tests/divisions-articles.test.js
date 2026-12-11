@@ -282,7 +282,7 @@ describe('Static SEO tags: division + article page shells', () => {
       'name="description"',
       'property="og:type" content="article"',
       'property="og:title"',
-      "canonical = 'https://fs-ai-5w5.pages.dev/pages/article?id=' + a.id",
+      "canonical = 'https://fs-ai-bd.pages.dev/pages/article?id=' + a.id",
       'setLink(\'canonical\', canonical)',
       "setMeta('og:url', canonical, 'property')",
       'mainEntityOfPage: canonical',

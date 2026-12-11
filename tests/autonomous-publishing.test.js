@@ -130,7 +130,7 @@ function enableAutoPublish(db, { sinceHoursAgo = 1 } = {}) {
 
 const DRAFT_BODY = (siblingId) =>
   'Electric cars are changing how we drive. A home charger adds about 40 kilometres of range per hour of charging. '
-  + `Related reading: https://fs-ai-5w5.pages.dev/pages/article?id=${siblingId}`;
+  + `Related reading: https://fs-ai-bd.pages.dev/pages/article?id=${siblingId}`;
 
 function insertDraft(db, { id = 100, divisionId = 1, title = 'Electric Car Charging Guide', slug = 'w3-test-draft', body = null, createdAt = null, updatedAt = null } = {}) {
   // Default id 100 (explicit): the seed occupies 1-25 and the sibling
@@ -324,7 +324,7 @@ describe('evaluateAutoPublishEligibilityPure — single-failure cases', () => {
 
   it('Health article is never auto-eligible even when fully green + disclaimer present', () => {
     const body = 'Walking every day improves health. General information only — this is not medical advice. '
-      + 'Related reading: https://fs-ai-5w5.pages.dev/pages/article?id=200';
+      + 'Related reading: https://fs-ai-bd.pages.dev/pages/article?id=200';
     const v = evaluateAutoPublishEligibilityPure(basePureInput({
       article: {
         id: 101, division: 'health-wellness', division_id: 7,
@@ -521,7 +521,7 @@ describe('autoPublishArticle', () => {
     const healthId = db.prepare('SELECT id FROM business_divisions WHERE slug = ?').get('health-wellness').id;
     const sibling = insertPublishedSibling(db, { divisionId: healthId, title: 'Walking for Health', slug: 'w3-sibling-health' });
     const body = 'Walking every day improves health. General information only — this is not medical advice. '
-      + `Related reading: https://fs-ai-5w5.pages.dev/pages/article?id=${sibling}`;
+      + `Related reading: https://fs-ai-bd.pages.dev/pages/article?id=${sibling}`;
     const id = insertDraft(db, { divisionId: healthId, title: 'Walking for Beginners', slug: 'w3-health-draft', body });
     await makeEligible(db, id);
     enableAutoPublish(db);

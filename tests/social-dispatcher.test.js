@@ -148,7 +148,7 @@ describe('dispatcher publish flow', () => {
     const { env } = await freshEnv();
     const row = await createPost(env, { articleId: 1, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 1, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const result = await dispatchPost(env, row.id, { content }, { fetchFn: pinterestOkFetch(), delayFn: async () => {} });
     assert.equal(result.ok, true);
     assert.equal(result.status, 'published');
@@ -165,7 +165,7 @@ describe('dispatcher publish flow', () => {
   it('refuses to re-publish an already-published article to the same platform', async () => {
     const { env } = await freshEnv();
     const dbArticle = { id: 3, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const first = await createPost(env, { articleId: 3, platform: 'pinterest', caption: 'x' });
     const ok = await dispatchPost(env, first.id, { content }, { fetchFn: pinterestOkFetch(), delayFn: async () => {} });
     assert.equal(ok.ok, true);
@@ -179,7 +179,7 @@ describe('dispatcher publish flow', () => {
     const { env } = await freshEnv();
     const row = await createPost(env, { articleId: 4, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 4, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     let calls = 0;
     const fetchFn = mockFetch([
       ['GET', '/boards', async () => json(200, { items: [{ id: '987', name: 'Cars' }] })],
@@ -198,7 +198,7 @@ describe('dispatcher publish flow', () => {
     const { env } = await freshEnv();
     const row = await createPost(env, { articleId: 5, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 5, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = mockFetch([
       ['GET', '/boards', async () => json(401, { message: 'invalid token' })],
     ]);
@@ -217,7 +217,7 @@ describe('dispatcher publish flow', () => {
     const { env } = await freshEnv();
     const row = await createPost(env, { articleId: 6, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 6, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = mockFetch([
       ['GET', '/boards', async () => json(200, { items: [{ id: '987', name: 'Cars' }] })],
       ['POST', '/pins', async () => json(201, { id: 'pin-ghost' })],
@@ -235,7 +235,7 @@ describe('dispatcher publish flow', () => {
     db.prepare("INSERT INTO website_settings (setting_key, setting_value, description, updated_at) VALUES ('emergency_stop', '1', 'test', datetime('now'))").run();
     const row = await createPost(env, { articleId: 7, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 7, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = pinterestOkFetch();
     const result = await dispatchPost(env, row.id, { content }, { fetchFn, delayFn: async () => {} });
     assert.equal(result.ok, false);
@@ -263,7 +263,7 @@ describe('dispatcher publish flow', () => {
     db.prepare("UPDATE social_accounts SET token_expires_at = ? WHERE platform = 'pinterest'").run(PAST);
     const row = await createPost(env, { articleId: 9, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 9, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = pinterestOkFetch();
     const result = await dispatchPost(env, row.id, { content }, { fetchFn, delayFn: async () => {} });
     assert.equal(result.ok, false);
@@ -276,7 +276,7 @@ describe('dispatcher publish flow', () => {
     db.prepare("DELETE FROM social_accounts WHERE platform = 'pinterest'").run();
     const row = await createPost(env, { articleId: 10, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 10, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = pinterestOkFetch();
     const result = await dispatchPost(env, row.id, { content }, { fetchFn, delayFn: async () => {} });
     assert.equal(result.ok, false);
@@ -294,7 +294,7 @@ describe('dispatcher publish flow', () => {
     }
     const row = await createPost(env, { articleId: 11, platform: 'pinterest', caption: 'x' });
     const dbArticle = { id: 11, title: 'T', excerpt: 'E', body: 'B', division: 'automotive' };
-    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/card.png' });
+    const content = buildPostContent(dbArticle, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/card.png' });
     const fetchFn = pinterestOkFetch();
     const result = await dispatchPost(env, row.id, { content }, { fetchFn, delayFn: async () => {} });
     assert.equal(result.ok, false);

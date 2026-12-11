@@ -87,7 +87,7 @@ describe('Pinterest adapter', () => {
       ['GET', '/pins/12345', async () => json(200, { id: '12345' })],
     ]);
     const adapter = new PinterestAdapter({ account: account('pinterest'), fetchFn });
-    const content = buildPostContent(ARTICLE, 'pinterest', { url: 'https://fs-ai-5w5.pages.dev/pin-card-1.png' });
+    const content = buildPostContent(ARTICLE, 'pinterest', { url: 'https://fs-ai-bd.pages.dev/pin-card-1.png' });
     const result = await adapter.publish({ content });
     assert.equal(result.platformPostId, '12345');
     assert.equal(result.url, 'https://www.pinterest.com/pin/12345/');
@@ -157,7 +157,7 @@ describe('Instagram adapter', () => {
 
   it('runs the two-step container flow and verifies back', async () => {
     const adapter = new InstagramAdapter({ account: account('instagram'), fetchFn: okFlow(), delayFn: async () => {} });
-    const content = buildPostContent(ARTICLE, 'instagram', { url: 'https://fs-ai-5w5.pages.dev/pin-card-1.png' });
+    const content = buildPostContent(ARTICLE, 'instagram', { url: 'https://fs-ai-bd.pages.dev/pin-card-1.png' });
     const result = await adapter.publish({ content });
     assert.equal(result.platformPostId, 'media-1');
     assert.equal((await adapter.verify('media-1')).found, true);
@@ -177,7 +177,7 @@ describe('Instagram adapter', () => {
       ['GET', '/container-9', async () => json(200, { status_code: 'ERROR' })],
     ]);
     const adapter = new InstagramAdapter({ account: account('instagram'), fetchFn, delayFn: async () => {} });
-    const content = buildPostContent(ARTICLE, 'instagram', { url: 'https://fs-ai-5w5.pages.dev/pin-card-1.png' });
+    const content = buildPostContent(ARTICLE, 'instagram', { url: 'https://fs-ai-bd.pages.dev/pin-card-1.png' });
     await assert.rejects(adapter.publish({ content }), (e) => e.code === 'PERMANENT' && e.kind === 'permanent');
   });
 

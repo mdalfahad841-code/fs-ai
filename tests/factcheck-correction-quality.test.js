@@ -421,7 +421,7 @@ describe('extractClaims — citation-aware (Fix 3)', () => {
   });
 
   it('excludes Related reading sections (appended by the SEO repair)', () => {
-    const body = `${SILA_SENTENCE_1}\n\nRelated reading: [7 Free AI Tools That Actually Save Time](https://fs-ai-5w5.pages.dev/pages/article.html?id=14)`;
+    const body = `${SILA_SENTENCE_1}\n\nRelated reading: [7 Free AI Tools That Actually Save Time](https://fs-ai-bd.pages.dev/pages/article.html?id=14)`;
     const claims = extractClaims(body);
     assert.deepEqual(claims, [SILA_SENTENCE_1]);
   });

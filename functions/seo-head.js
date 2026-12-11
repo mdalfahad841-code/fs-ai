@@ -102,8 +102,8 @@
  */
 'use strict';
 
-export const SITE_URL = 'https://fs-ai-5w5.pages.dev';
-export const OG_IMAGE_URL = 'https://fs-ai-5w5.pages.dev/og-image.png';
+export const SITE_URL = 'https://fs-ai-bd.pages.dev';
+export const OG_IMAGE_URL = 'https://fs-ai-bd.pages.dev/og-image.png';
 export const LIVE_API_URL = 'https://fs-ai.mdalfahad841.workers.dev/api/articles?limit=100';
 export const LIVE_FETCH_TIMEOUT_MS = 5000;
 /** Exact Cache-Control for every rewritten response (see header). */
@@ -947,13 +947,13 @@ export function rewriteDivisionHtml(html, division, articlesInDivision) {
     ['<title>Divisions — FS AI</title>', '<title>' + escHtml(title) + '</title>'],
     ['<meta name="description" content="' + genericDesc + '">',
       '<meta name="description" content="' + escHtml(division.description) + '">'],
-    ['<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/division">',
+    ['<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/division">',
       '<link rel="canonical" href="' + escHtml(canonical) + '">'],
     ['<meta property="og:title" content="Divisions — FS AI">',
       '<meta property="og:title" content="' + escHtml(title) + '">'],
     ['<meta property="og:description" content="' + genericDesc + '">',
       '<meta property="og:description" content="' + escHtml(division.description) + '">'],
-    ['<meta property="og:url" content="https://fs-ai-5w5.pages.dev/pages/division">',
+    ['<meta property="og:url" content="https://fs-ai-bd.pages.dev/pages/division">',
       '<meta property="og:url" content="' + escHtml(canonical) + '">'],
     ['<meta name="twitter:title" content="Divisions — FS AI">',
       '<meta name="twitter:title" content="' + escHtml(title) + '">'],
@@ -992,13 +992,13 @@ export function rewriteToolHtml(html, tool) {
     ['<title>Free Tools — FS AI</title>', '<title>' + escHtml(title) + '</title>'],
     ['<meta name="description" content="' + genericDesc + '">',
       '<meta name="description" content="' + escHtml(tool.description) + '">'],
-    ['<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/tools">',
+    ['<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/tools">',
       '<link rel="canonical" href="' + escHtml(canonical) + '">'],
     ['<meta property="og:title" content="Free Tools — FS AI">',
       '<meta property="og:title" content="' + escHtml(title) + '">'],
     ['<meta property="og:description" content="' + genericDesc + '">',
       '<meta property="og:description" content="' + escHtml(tool.description) + '">'],
-    ['<meta property="og:url" content="https://fs-ai-5w5.pages.dev/pages/tools">',
+    ['<meta property="og:url" content="https://fs-ai-bd.pages.dev/pages/tools">',
       '<meta property="og:url" content="' + escHtml(canonical) + '">'],
     ['<meta name="twitter:title" content="Free Tools — FS AI">',
       '<meta name="twitter:title" content="' + escHtml(title) + '">'],

@@ -199,7 +199,7 @@ describe('social routes', () => {
   });
 
   it('POST /api/social/posts/:id/publish publishes via the dispatcher with mocked fetch', async () => {
-    const created = await handleSocial(req('POST', '/api/social/posts', { articleId: 2, platform: 'pinterest', mediaUrl: 'https://fs-ai-5w5.pages.dev/card.png' }), env);
+    const created = await handleSocial(req('POST', '/api/social/posts', { articleId: 2, platform: 'pinterest', mediaUrl: 'https://fs-ai-bd.pages.dev/card.png' }), env);
     assert.equal(created.status, 201);
     const post = (await created.json()).post;
     globalThis.fetch = pinterestOkFetch();

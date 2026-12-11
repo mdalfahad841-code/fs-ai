@@ -67,7 +67,7 @@ import { d1All, d1First, d1Run } from '../middleware/validation.js';
 import { normalizeUrl } from './urls.js';
 import { sha256Hex } from '../utils/bodyHash.js';
 
-export const FETCH_USER_AGENT = 'FS-AI-Research/1.0 (+https://fs-ai-5w5.pages.dev)';
+export const FETCH_USER_AGENT = 'FS-AI-Research/1.0 (+https://fs-ai-bd.pages.dev)';
 export const ROBOTS_TIMEOUT_MS = 5000;
 export const PAGE_TIMEOUT_MS = 15000;
 export const MAX_PAGE_BYTES = 2_000_000;

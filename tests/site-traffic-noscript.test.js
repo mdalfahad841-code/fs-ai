@@ -55,7 +55,7 @@ const FRONTEND = path.join(ROOT, 'frontend');
 const APP_JS = fs.readFileSync(path.join(FRONTEND, 'scripts', 'app.js'), 'utf8');
 const ARTICLE_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'article.html'), 'utf8');
 const DIVISION_HTML = fs.readFileSync(path.join(FRONTEND, 'pages', 'division.html'), 'utf8');
-const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 function loadFrontend() {
   const window = { location: { pathname: '/' } };
@@ -234,7 +234,7 @@ describe('rewriteArticleHtml carries the related list in the noscript', () => {
     }
     // Head rewrite still lands alongside the related list.
     assert.ok(html.includes('<title>' + article.title + ' — FS AI</title>'), 'per-article title');
-    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-5w5.pages.dev/pages/article?id=1">'), 'canonical');
+    assert.ok(html.includes('<link rel="canonical" href="https://fs-ai-bd.pages.dev/pages/article?id=1">'), 'canonical');
   });
 
   it('article 22 (single-article division): noscript lists 25, 24, 23, none from its own division', () => {

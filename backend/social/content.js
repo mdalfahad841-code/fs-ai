@@ -20,7 +20,7 @@
 import { platformDef } from './platforms.js';
 
 export function articleUrl(articleId) {
-  return `https://fs-ai-5w5.pages.dev/pages/article?id=${articleId}`;
+  return `https://fs-ai-bd.pages.dev/pages/article?id=${articleId}`;
 }
 
 export function hashtagsFor(divisionSlug, title, max = 6) {

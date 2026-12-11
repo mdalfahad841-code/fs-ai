@@ -81,7 +81,7 @@ import { d1All, d1First } from '../middleware/validation.js';
 import { bodyHash } from '../utils/bodyHash.js';
 
 /** Public site base URL (no base-URL constant exists in backend/services/urls.js — that module only normalises URLs for comparison). */
-export const PAGES_BASE = 'https://fs-ai-5w5.pages.dev';
+export const PAGES_BASE = 'https://fs-ai-bd.pages.dev';
 
 /** Public repo the sitemap-refresh workflow runs in. */
 export const GITHUB_REPO = 'mdalfahad841-code/fs-ai';

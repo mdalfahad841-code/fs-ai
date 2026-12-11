@@ -42,7 +42,7 @@ const { FRONTEND_TOOL_IDS } = require('../backend/routes/tools.js');
 const seo = require('../backend/services/seo.js');
 
 const ROOT = path.join(__dirname, '..');
-const SITE = 'https://fs-ai-5w5.pages.dev';
+const SITE = 'https://fs-ai-bd.pages.dev';
 const CLEAN_ARTICLE = (id) => `${SITE}/pages/article?id=${id}`;
 
 function read(rel) {
@@ -74,7 +74,7 @@ describe('article page: no wrong static canonical, clean JS-injected canonical',
 
   it('injects the canonical in the clean per-article form (id, no .html)', () => {
     assert.ok(ARTICLE_HTML.includes(
-      "canonical = 'https://fs-ai-5w5.pages.dev/pages/article?id=' + a.id"),
+      "canonical = 'https://fs-ai-bd.pages.dev/pages/article?id=' + a.id"),
       'canonical must be the clean /pages/article?id=<id> form');
     assert.ok(!ARTICLE_HTML.includes('article.html?id='),
       'no redirecting .html article URL anywhere on the article page');
