@@ -562,7 +562,7 @@ export function parseStaticData(appJsText) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Article lookup — static first, live only for ids the bundle lacks.  */
+/* Article lookup — live (D1) wins, static bundle is the fallback.  */
 /* ------------------------------------------------------------------ */
 
 /** Mirror of app.js mapLiveArticle: a live /api/articles row mapped to
@@ -599,25 +599,37 @@ export function mapLiveArticle(row, divisions) {
   };
   if (typeof row.slug === 'string' && row.slug) a.slug = row.slug;
   if (typeof row.disclaimer === 'string' && row.disclaimer) a.disclaimer = row.disclaimer;
+  if (typeof row.seo_title === 'string' && row.seo_title) a.seoTitle = row.seo_title;
+  if (typeof row.seo_description === 'string' && row.seo_description) a.seoDescription = row.seo_description;
   return a;
 }
 
-/** Find an article by id the way the page does: the static bundle
- * first (static wins for shared ids), then — only for ids the bundle
- * lacks — the live rows. A live row without a valid date is never
- * used (the head needs a real datePublished). Returns null when the
- * id is not a published article anywhere. */
+/** Find an article by id the way the page does (precedence fixed
+ * 2026-12-12): the LIVE (D1) row wins for shared ids so dashboard
+ * edits surface in the crawler head/noscript too; the static bundle
+ * is the fallback when the live list is unavailable or lacks the id.
+ * Static `category` + original publish `date` are preserved on a
+ * shared id (live rows carry no category name; an edit must not
+ * renumber topics). A live row without a valid date is never used
+ * for a live-only id (the head needs a real datePublished); for a
+ * shared id the static date covers it. Returns null when the id is
+ * not a published article anywhere. */
 export function findArticle(staticData, liveRows, rawId) {
   const id = Number(rawId);
   if (!id || !Number.isFinite(id)) return null;
-  const fromStatic = staticData.articles.find((a) => a.id === id);
-  if (fromStatic) return fromStatic;
-  if (!Array.isArray(liveRows)) return null;
-  for (const row of liveRows) {
-    const mapped = mapLiveArticle(row, staticData.divisions);
-    if (mapped && mapped.id === id && isValidDate(mapped.date)) return mapped;
+  const fromStatic = staticData.articles.find((a) => a.id === id) || null;
+  if (Array.isArray(liveRows)) {
+    for (const row of liveRows) {
+      const mapped = mapLiveArticle(row, staticData.divisions);
+      if (mapped && mapped.id === id) {
+        if (fromStatic) {
+          return { ...fromStatic, ...mapped, category: fromStatic.category || mapped.category, date: fromStatic.date || mapped.date };
+        }
+        if (isValidDate(mapped.date)) return mapped;
+      }
+    }
   }
-  return null;
+  return fromStatic;
 }
 
 function divisionSlugForName(divisions, name) {
@@ -676,20 +688,28 @@ function linkedArticleIds(body) {
 }
 
 /**
- * The merged published list the picker reads: the static bundle
- * first (static wins for shared ids), plus mapped live rows for ids
- * the bundle lacks. Draft rows are dropped by mapLiveArticle, and a
- * live row without a valid date is dropped too (same rule as
- * findArticle) — the picker never sees either. Pure.
+ * The merged published list the picker reads (precedence fixed
+ * 2026-12-12): live (D1) rows win for shared ids, replaced in place
+ * so order/numbering hold, with static category + publish date
+ * preserved; mapped live rows for ids the bundle lacks are added.
+ * Draft rows are dropped by mapLiveArticle, and a live-only row
+ * without a valid date is dropped too — the picker never sees
+ * either. Pure: the static list is never mutated.
  */
 export function mergeArticles(staticArticles, liveRows, divisions) {
   const list = Array.isArray(staticArticles) ? staticArticles.slice() : [];
-  const seen = new Set(list.map((a) => a.id));
+  const indexById = new Map(list.map((a, i) => [a.id, i]));
+  const seen = new Set();
   if (Array.isArray(liveRows)) {
     for (const row of liveRows) {
       const mapped = mapLiveArticle(row, divisions);
-      if (mapped && isValidDate(mapped.date) && !seen.has(mapped.id)) {
-        seen.add(mapped.id);
+      if (!mapped || seen.has(mapped.id)) continue;
+      seen.add(mapped.id);
+      if (indexById.has(mapped.id)) {
+        const seed = list[indexById.get(mapped.id)];
+        list[indexById.get(mapped.id)] = { ...seed, ...mapped, category: seed.category || mapped.category, date: seed.date || mapped.date };
+      } else if (isValidDate(mapped.date)) {
+        indexById.set(mapped.id, list.length);
         list.push(mapped);
       }
     }
@@ -1123,22 +1143,21 @@ export async function handleSeoRequest(context, kind, deps = {}) {
     let out = null;
     if (kind === 'article') {
       const rawId = url.searchParams.get('id');
-      let article = findArticle(staticData, null, rawId);
+      // Live (D1) content wins for shared ids too (2026-12-12), so
+      // the live list is fetched for every article request; on ANY
+      // fetch failure liveRows stays null and the static bundle is
+      // served exactly as before.
       let liveRows = null;
-      if (!article) {
-        // Only an id the static bundle lacks justifies a live fetch.
+      try {
         const fetchLiveArticles = (deps && deps.fetchLiveArticles) || defaultFetchLiveArticles;
         liveRows = await fetchLiveArticles(context);
-        article = findArticle(staticData, liveRows, rawId);
+      } catch {
+        liveRows = null;
       }
+      const article = findArticle(staticData, liveRows, rawId);
       if (!article) return passthrough(res, html);
       // The related list merges the static bundle with the live rows
-      // already fetched above (null for a static id — the live fetch
-      // must never run for an id the bundle already has, suite 2.7).
-      // A newly auto-published article therefore joins the noscript
-      // related list only when it is itself the requested article,
-      // or at the next deploy — the same static-only precedent as the
-      // division noscript list.
+      // fetched above (live wins for shared ids, in place).
       const allArticles = mergeArticles(staticData.articles, liveRows, staticData.divisions);
       out = rewriteArticleHtml(html, article, staticData.divisions, allArticles);
     } else if (kind === 'division') {

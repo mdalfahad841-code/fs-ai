@@ -72,6 +72,10 @@ function makeContext(url, nextHtml) {
 }
 
 async function handle(url, html, deps = {}) {
+  // Offline/deterministic: no live rows unless a test injects them
+  // (2026-12-12 live-wins precedence would otherwise pull the real
+  // D1 list into these static-bundle assertions).
+  if (!deps.fetchLiveArticles) deps = { ...deps, fetchLiveArticles: async () => [] };
   const ctx = makeContext(url, html);
   const res = await seo.handleSeoRequest(ctx, deps.kind || 'article', deps);
   return { res, body: await res.text() };

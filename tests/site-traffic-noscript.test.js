@@ -16,7 +16,7 @@
 //   2. Client/Function picker agreement on the real bundle: for
 //      every article 1-25 both pickers return the same ids.
 //      Article 1 -> [12, 11, 10]; article 22 -> [25, 24, 23].
-//   3. mergeArticles: static wins, draft rows dropped, live rows
+//   3. mergeArticles: live wins (2026-12-12), draft rows dropped, live rows
 //      without a valid date dropped, live-only published rows added.
 //   4. rewriteArticleHtml: the noscript carries the related list
 //      (links only, in order — A4, Fix Pass 3, 2026-11-23: the
@@ -190,7 +190,7 @@ describe('client picker and Function picker agree on the real bundle', () => {
   });
 });
 
-describe('mergeArticles (static wins, drafts never leak)', () => {
+describe('mergeArticles (live wins, drafts never leak)', () => {
   const data = seo.parseStaticData(APP_JS);
   const liveRows = [
     { id: 1, title: 'CHANGED LIVE TITLE', division: 'automotive', division_name: 'Automotive', excerpt: 'x', body: '<p>x</p>', published_at: '2026-11-01', publishedAt: '2026-11-01', status: 'published' },
@@ -199,10 +199,12 @@ describe('mergeArticles (static wins, drafts never leak)', () => {
     { id: 35, title: 'No Date Guide', division: 'automotive', division_name: 'Automotive', excerpt: 'x', body: '<p>x</p>', published_at: '', publishedAt: '', status: 'published' },
   ];
 
-  it('static wins for a shared id; live-only published rows are added; drafts and dateless rows are dropped', () => {
+  it('live wins for a shared id in place; live-only published rows are added; drafts and dateless rows are dropped', () => {
     const merged = seo.mergeArticles(data.articles, liveRows, data.divisions);
     assert.equal(merged.length, 26, '25 static + live-only 34');
-    assert.equal(merged.find((a) => a.id === 1).title, data.articles.find((a) => a.id === 1).title, 'static title kept for id 1');
+    assert.equal(merged.find((a) => a.id === 1).title, 'CHANGED LIVE TITLE', 'live title wins for id 1');
+    assert.equal(merged[0].id, 1, 'shared id replaced in place: order holds');
+    assert.equal(merged.find((a) => a.id === 1).category, data.articles.find((a) => a.id === 1).category, 'static category preserved');
     assert.ok(merged.some((a) => a.id === 34 && a.title === 'A Newly Published Guide'), 'live-only 34 added');
     assert.ok(!merged.some((a) => a.id === 28), 'draft 28 dropped');
     assert.ok(!merged.some((a) => a.id === 35), 'dateless 35 dropped');
@@ -313,10 +315,10 @@ describe('handleSeoRequest end to end (related list)', () => {
     assert.ok(!body.includes('Draft body text.'), 'draft body absent');
   });
 
-  it('the live fetch still never runs for a static id, and the related list still renders', async () => {
+  it('live fetch failure for a static id falls back to the bundle, related list still renders', async () => {
     const { res, body } = await handle(PAGES_BASE + '/pages/article?id=1', ARTICLE_HTML, {
       kind: 'article',
-      fetchLiveArticles: async () => { throw new Error('live fetch must not run for a static id'); },
+      fetchLiveArticles: async () => { throw new Error('network down'); },
     });
     assert.equal(res.headers.get('x-seo-head'), null, 'A5 Step B: no diagnostic header');
     assert.deepEqual(noscriptRelatedIds(body), [12, 11, 10]);

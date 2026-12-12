@@ -4,14 +4,12 @@
 // never a re-implementation of the merge. The loader fetches the live
 // published list from the Worker and merges it over the static bundle.
 //
-// Merge rule under test (verified against the live endpoint 2026-11-23):
-// the D1 rows for the existing 25 do NOT match the static bundle
-// (different excerpts, different published dates, punctuation variants in
-// 10 bodies), so for ids present in both the STATIC object is kept exactly
-// as-is — live rows only ADD ids the bundle does not have. Static-only
-// ids are kept. That is what makes the merge byte-identical on the
-// existing 25; a D1 correction to an already-published article does NOT
-// surface through this loader (known limitation, recorded in app.js).
+// Merge rule under test (precedence fixed 2026-12-12): for ids present
+// in both, the LIVE (D1) row wins — dashboard edits surface immediately
+// — replaced in place so count/order/numbering hold, with static
+// category + publish date preserved. Live-only ids are added;
+// static-only ids are kept; any fetch failure falls back to the static
+// bundle exactly.
 //
 // Run: node --test tests/live-articles.test.js (or: npm test)
 'use strict';
@@ -155,18 +153,40 @@ describe('live loader: fetch behaviour', () => {
   });
 });
 
-describe('live loader: merge rule (static wins for shared ids)', () => {
-  it('live rows for existing ids do NOT overwrite the static objects', async () => {
+describe('live loader: merge rule (live wins for shared ids)', () => {
+  it('live rows for existing ids DO overwrite excerpt/body/title (dashboard edit surfaces)', async () => {
     const { FSAI } = loadApp({ fetchImpl: fetchOk([LIVE_ROW_ID_1]) });
     const before = FSAI.articleById(1);
-    const beforeFields = { title: before.title, excerpt: before.excerpt, body: before.body, date: before.date };
-    assert.equal(await FSAI.liveReady, false, 'nothing new, so nothing merged');
+    const beforeIndex = FSAI.ARTICLES.indexOf(before);
+    assert.equal(await FSAI.liveReady, true, 'a shared-id update counts as merged');
+    assert.equal(FSAI.ARTICLES.length, 25, 'count unchanged');
+    const after = FSAI.articleById(1);
+    assert.equal(FSAI.ARTICLES.indexOf(after), beforeIndex, 'replaced in place: order/numbering hold');
+    assert.equal(after.title, LIVE_ROW_ID_1.title, 'live title wins');
+    assert.equal(after.excerpt, LIVE_ROW_ID_1.excerpt, 'live excerpt wins');
+    assert.equal(after.body, LIVE_ROW_ID_1.body, 'live body wins');
+    assert.equal(after.category, before.category, 'static category preserved (live row has none)');
+    assert.equal(after.date, before.date, 'original publish date preserved');
+  });
+
+  it('regression 2026-12-12: edited article #9 renders the NEW excerpt/body, not the seed', async () => {
+    const edited9 = {
+      id: 9, slug: 'how-to-diagnose-common-engine-noises',
+      title: 'How to Diagnose Common Engine Noises',
+      excerpt: 'Knocks, squeals, rattles and hisses — what they usually mean, and when to stop driving.',
+      body: '## Introduction\n\nNEW EDITED BODY for article nine.',
+      division: 'automotive', division_name: 'Automotive',
+      publishedAt: '2026-11-05', published_at: '2026-11-05', status: 'published',
+      seo_title: 'Engine Noises: What Knocks and Squeals Mean',
+      seo_description: 'Knocks, squeals, rattles and hisses — what they usually mean, and when to stop driving.',
+    };
+    const { FSAI } = loadApp({ fetchImpl: fetchOk([edited9]) });
+    assert.equal(await FSAI.liveReady, true);
+    const a9 = FSAI.articleById(9);
+    assert.equal(a9.excerpt, edited9.excerpt);
+    assert.ok(a9.body.includes('NEW EDITED BODY'), 'API body wins over seed body');
+    assert.equal(a9.seoTitle, edited9.seo_title);
     assert.equal(FSAI.ARTICLES.length, 25);
-    assert.strictEqual(FSAI.articleById(1), before, 'the shared-id object must be the identical static object');
-    assert.deepEqual(
-      { title: before.title, excerpt: before.excerpt, body: before.body, date: before.date },
-      beforeFields,
-    );
   });
 
   it('a live-only article is added and found by id, division and counts', async () => {
@@ -190,7 +210,7 @@ describe('live loader: merge rule (static wins for shared ids)', () => {
 
   it('static-only ids are kept when the live list is partial or empty', async () => {
     const partial = loadApp({ fetchImpl: fetchOk([LIVE_ROW_ID_1]) });
-    assert.equal(await partial.FSAI.liveReady, false);
+    assert.equal(await partial.FSAI.liveReady, true, 'shared-id live update merged');
     assert.equal(partial.FSAI.ARTICLES.length, 25);
     assert.ok(partial.FSAI.articleById(25), 'static-only id 25 must survive a partial live list');
     const empty = loadApp({ fetchImpl: fetchOk([]) });

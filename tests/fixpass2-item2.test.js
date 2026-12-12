@@ -26,7 +26,7 @@
 //        (generic tags, 200, original headers)
 //   2.7  handler: draft id 28 is NEVER exposed (generic tags, no draft
 //        title/body); a live-only published id 34 IS served; static
-//        wins for a shared id; a live row without a valid date is never
+//        wins for a shared id (2026-12-12); a live row without a valid date is never
 //        used
 //   2.8  handler: data-source errors -> static fallback, still 200
 //        (app.js unreadable / unparseable, live fetch throws)
@@ -501,9 +501,9 @@ describe('2.6 handleSeoRequest: unknown ids and bare URLs fall back to the stati
 });
 
 /* ------------------------------------------------------------------ */
-/* 2.7 — drafts never exposed; live-only articles; static wins.       */
+/* 2.7 — drafts never exposed; live-only articles; live wins.         */
 /* ------------------------------------------------------------------ */
-describe('2.7 handleSeoRequest: drafts never exposed, live-only ids, static wins', () => {
+describe('2.7 handleSeoRequest: drafts never exposed, live-only ids, live wins', () => {
   // A live API that returns one published article (34) and one draft
   // (28) — the shape GET /api/articles returns (published rows only
   // in production; the draft row here proves the handler never uses
@@ -544,16 +544,22 @@ describe('2.7 handleSeoRequest: drafts never exposed, live-only ids, static wins
     assert.equal(body, ARTICLE_HTML);
   });
 
-  it('static wins: a live row for id 1 with a different title does not override the bundle', async () => {
-    const changed = [{ ...liveRows[0], id: 1, title: 'CHANGED LIVE TITLE', published_at: '2026-11-01', publishedAt: '2026-11-01' }];
+  it('live wins: a live row for id 1 overrides the bundle in the served head', async () => {
+    const changed = [{ ...liveRows[0], id: 1, title: 'CHANGED LIVE TITLE', excerpt: 'Changed live excerpt.', body: '<p>Changed live body.</p>', published_at: '2026-11-01', publishedAt: '2026-11-01' }];
     const { body } = await handle(PAGES_BASE + '/pages/article?id=1', ARTICLE_HTML, {
       kind: 'article',
-      // The live fetch must never even be called for an id the static
-      // bundle already has — prove it by throwing if it is.
-      fetchLiveArticles: async () => { throw new Error('live fetch must not run for a static id'); },
+      fetchLiveArticles: async () => changed,
     });
-    assert.ok(body.includes('<title>EV Charging at Home: A Complete Beginner\'s Guide — FS AI</title>'), 'static title kept');
-    assert.ok(!body.includes('CHANGED LIVE TITLE'));
+    assert.ok(body.includes('<title>CHANGED LIVE TITLE — FS AI</title>'), 'live title served');
+    assert.ok(body.includes('Changed live body.'), 'live body in noscript');
+  });
+
+  it('live fetch failure for a static id falls back to the bundle exactly', async () => {
+    const { body } = await handle(PAGES_BASE + '/pages/article?id=1', ARTICLE_HTML, {
+      kind: 'article',
+      fetchLiveArticles: async () => { throw new Error('network down'); },
+    });
+    assert.ok(body.includes('<title>EV Charging at Home: A Complete Beginner\'s Guide — FS AI</title>'), 'static title kept on failure');
   });
 
   it('mapLiveArticle mirrors the frontend mapping (division_name, slug, disclaimer)', () => {

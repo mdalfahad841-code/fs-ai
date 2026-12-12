@@ -560,29 +560,30 @@
     return isMarkdownBody(cleaned) ? renderMarkdownBody(cleaned) : sanitizeArticleHtml(cleaned);
   }
 
-  /* Live articles (Phase 2, 2026-11-22): the public pages read the live
-     published list from the Worker (GET /api/articles, published-only,
-     D1-backed) and merge it over the static bundle, so a newly
-     auto-published article appears without a manual deploy.
-     Merge rule — VERIFIED against the live endpoint 2026-11-23: the D1
-     rows for the existing 25 do NOT match the static bundle (different
-     excerpts, different published dates, punctuation variants in 10
-     bodies). The static bundle is the displayed, verified content, and
-     existing URLs must keep the same content — so for ids present in
-     both, the static object is kept EXACTLY as-is. Live rows only ADD
-     ids the bundle does not have. Static-only ids are kept, so a partial
-     or empty live response can never delete an article. This makes the
-     merge byte-identical on the existing 25; a D1 correction to an
-     already-published article does NOT surface through this loader
-     (known limitation — it would need a static-bundle timestamp to
-     compare against, which does not exist yet).
+  /* Live articles (Phase 2, 2026-11-22; precedence fixed 2026-12-12):
+     the public pages read the live published list from the Worker
+     (GET /api/articles, published-only, D1-backed) and merge it over
+     the static bundle, so a newly auto-published article appears
+     without a manual deploy AND a dashboard edit to an existing
+     article surfaces immediately. Merge rule: for ids present in
+     both, the LIVE (D1) row wins for title/division/excerpt/body/
+     slug/disclaimer/SEO — the static bundle is only an offline /
+     API-failure fallback. The replacement happens IN PLACE at the
+     static article's index, so article count, list order and
+     per-division topic numbering are unchanged. Two static-only
+     fields are preserved on a shared id: `category` (the live row
+     carries only category_id, no name) and `date` (the original
+     publish date; an edit must not renumber topics). Static-only
+     ids are kept, so a partial or empty live response can never
+     delete an article. Pages render only after liveReady settles
+     (bounded by the 5 s timeout), so no stale static body is shown
+     when the API answers.
      Field mapping: the live row carries `division` (slug) and
-     `division_name`; the frontend carries `division` (name). The live
-     row has no `category` (the D1 table holds only category_id), so a
-     new article's category is ''. publishedAt (or published_at) is
-     normalised to a YYYY-MM-DD date. The body is rendered by the exact
-     same code path as a static article's body — there is no second
-     renderer. On ANY failure the static bundle is used exactly as today.
+     `division_name`; the frontend carries `division` (name).
+     publishedAt (or published_at) is normalised to a YYYY-MM-DD
+     date. The body is rendered by the exact same code path as a
+     static article's body — there is no second renderer. On ANY
+     failure the static bundle is used exactly as today.
      In-memory only: nothing is persisted, so there is no stale data
      across visits. */
   var LIVE_API_URL = 'https://fs-ai.mdalfahad841.workers.dev/api/articles?limit=100';
@@ -613,22 +614,37 @@
     };
     if (typeof row.slug === 'string' && row.slug) a.slug = row.slug;
     if (typeof row.disclaimer === 'string' && row.disclaimer) a.disclaimer = row.disclaimer;
+    if (typeof row.seo_title === 'string' && row.seo_title) a.seoTitle = row.seo_title;
+    if (typeof row.seo_description === 'string' && row.seo_description) a.seoDescription = row.seo_description;
     return a;
   }
 
   function mergeLiveArticles(staticList, liveRows) {
-    var byId = {};
+    var indexById = {};
     var i;
-    for (i = 0; i < staticList.length; i += 1) byId[staticList[i].id] = staticList[i];
+    for (i = 0; i < staticList.length; i += 1) indexById[staticList[i].id] = i;
     var merged = staticList.slice();
     var added = [];
+    var seen = {};
     var rows = Array.isArray(liveRows) ? liveRows : [];
     for (i = 0; i < rows.length; i += 1) {
       var mapped = mapLiveArticle(rows[i]);
-      if (!mapped) continue;
-      if (byId[mapped.id]) continue; /* shared id: static wins, kept exactly */
-      byId[mapped.id] = mapped;
-      added.push(mapped);
+      if (!mapped || seen[mapped.id]) continue;
+      seen[mapped.id] = true;
+      if (Object.prototype.hasOwnProperty.call(indexById, mapped.id)) {
+        /* Shared id: live (D1) content wins, replaced in place so
+           order/numbering hold; static category + publish date kept. */
+        var seed = staticList[indexById[mapped.id]];
+        var replacement = {};
+        var k;
+        for (k in seed) replacement[k] = seed[k];
+        for (k in mapped) replacement[k] = mapped[k];
+        replacement.category = seed.category || mapped.category;
+        replacement.date = seed.date || mapped.date;
+        merged[indexById[mapped.id]] = replacement;
+      } else {
+        added.push(mapped);
+      }
     }
     added.sort(function (a, b) { return a.id - b.id; });
     for (i = 0; i < added.length; i += 1) merged.push(added[i]);
@@ -637,7 +653,11 @@
 
   function applyLiveArticles(liveRows) {
     var merged = mergeLiveArticles(ARTICLES, liveRows);
-    if (merged.length === ARTICLES.length) return false; /* nothing new */
+    var changed = merged.length !== ARTICLES.length;
+    for (var j = 0; !changed && j < merged.length; j += 1) {
+      if (merged[j] !== ARTICLES[j]) changed = true; /* shared-id live replacement */
+    }
+    if (!changed) return false; /* nothing new or updated */
     /* Replace the array contents IN PLACE: window.FSAI.ARTICLES and every
        closure over ARTICLES keep pointing at the same array object. */
     ARTICLES.length = 0;
