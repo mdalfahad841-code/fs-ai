@@ -136,8 +136,11 @@ const okFetch = async () => new Response('', { status: 200 });
 const deadFetch = async (url) => new Response('', { status: String(url).includes('dead') ? 404 : 200 });
 
 describe('helpers', () => {
-  it('titleKeywords drops stopwords and short words', () => {
-    assert.deepEqual(titleKeywords('EV Charging at Home: A Complete Beginner\'s Guide'), ['charging', 'home', 'complete', 'beginner', 'guide']);
+  it('titleKeywords drops stopwords and short words, keeps topical ai/ev', () => {
+    // 'ev'/'ai' are the topic itself (2026-12-12 allowlist); other
+    // short words ('at', 'a') and stopwords still drop.
+    assert.deepEqual(titleKeywords('EV Charging at Home: A Complete Beginner\'s Guide'), ['ev', 'charging', 'home', 'complete', 'beginner', 'guide']);
+    assert.deepEqual(titleKeywords('What Is AI? A Plain-English Guide'), ['ai', 'plain', 'english', 'guide']);
   });
 
   it('shingles produce 5-word windows', () => {

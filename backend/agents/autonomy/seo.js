@@ -82,9 +82,64 @@ const STOPWORDS = new Set([
   'there', 'here', 'should', 'would', 'could', 'much', 'many', 'most', 'some',
 ]);
 
+// Two-letter tokens that ARE the topic (2026-12-12): 'ai' and 'ev'
+// were dropped by the >= 3 length filter, so "What Is AI?" and
+// "7 Free AI Tools" shared no keyword and their genuinely relevant
+// link failed internal-links mechanically. Only these named topical
+// tokens pass the length filter — other short words stay dropped.
+const TOPICAL_SHORT_TOKENS = new Set(['ai', 'ev']);
+
 export function titleKeywords(title) {
   return String(title || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/).filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+    .split(/\s+/)
+    .filter((w) => (w.length >= 3 || TOPICAL_SHORT_TOKENS.has(w)) && !STOPWORDS.has(w));
+}
+
+/**
+ * Light suffix stemming for title-keyword COMPARISON only
+ * (2026-12-12): "saves" vs "save" and "buying" vs "buy" are the same
+ * topic, but exact matching failed genuinely relevant links
+ * (#3 -> #6, #16 -> #15) on morphology alone. Strips one common
+ * suffix (ies/ing/ed/est/er/es/s) plus a trailing silent 'e', so
+ * both sides normalise to the same stem: saves/save/saving -> sav,
+ * buying/buy -> buy, charging/charges/charger -> charg. Deliberately
+ * NOT a synonym map and NOT applied to generic-word filtering
+ * (callers filter generic words on the raw token first): titles with
+ * zero topical overlap still share no stem and still fail (#9-type
+ * honest fail preserved). Short tokens (ai, ev) pass through intact.
+ */
+export function stemKeyword(word) {
+  let w = String(word || '').toLowerCase();
+  if (w.length <= 3) return w;
+  const undouble = (s) => (s.length >= 3 && s[s.length - 1] === s[s.length - 2]
+    && !'aeiou'.includes(s[s.length - 1]) ? s.slice(0, -1) : s);
+  // Up to two suffix passes so stacked forms meet their base:
+  // numbers -> number -> numb, matters -> matter -> matt.
+  for (let pass = 0; pass < 2; pass += 1) {
+    const before = w;
+    if (w.length > 4 && w.endsWith('ies')) {
+      w = `${w.slice(0, -3)}y`; // batteries -> battery
+    } else if (w.length > 5 && w.endsWith('ing')) {
+      w = undouble(w.slice(0, -3)); // buying -> buy, saving -> sav, running -> run
+    } else if (w.length > 4 && w.endsWith('ed')) {
+      w = undouble(w.slice(0, -2)); // saved -> sav, stopped -> stop
+    } else if (w.length > 6 && w.endsWith('est')) {
+      w = undouble(w.slice(0, -3)); // fastest -> fast, biggest -> big
+    } else if (w.length > 5 && w.endsWith('er')) {
+      w = w.slice(0, -2); // charger -> charg, faster -> fast, driver -> driv
+    } else if (/(?:sses|xes|zes|ches|shes)$/.test(w)) {
+      w = w.slice(0, -2); // watches -> watch
+    } else if (w.length > 3 && w.endsWith('s') && !/(?:ss|us|is)$/.test(w)) {
+      w = w.slice(0, -1); // saves -> save, cars -> car
+    }
+    if (w === before || w.length <= 3) break;
+  }
+  // Trailing silent e: save -> sav, charge -> charg, drive -> driv,
+  // so the base form meets its -ing/-ed/-er forms above.
+  if (w.length > 3 && w.endsWith('e') && !'aeiou'.includes(w[w.length - 2])) {
+    w = w.slice(0, -1);
+  }
+  return w;
 }
 
 export function shingles(text, n = 5) {
@@ -258,8 +313,10 @@ export function isMisleadingAnchor(anchor, targetTitle) {
   const t = String(targetTitle || '').trim();
   if (!a) return true;
   if (t && (t.toLowerCase() === a.toLowerCase() || t.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(t.toLowerCase()))) return false;
-  const anchorKeywords = titleKeywords(a);
-  const titleKeywordsSet = new Set(titleKeywords(t));
+  // Stemmed comparison, same as internal-link relevance: an anchor
+  // saying "saving" honestly names a target titled "Save".
+  const anchorKeywords = titleKeywords(a).map(stemKeyword);
+  const titleKeywordsSet = new Set(titleKeywords(t).map(stemKeyword));
   return !anchorKeywords.some((k) => titleKeywordsSet.has(k));
 }
 
@@ -395,7 +452,11 @@ export async function runSeoCheckSuite(env, article, { fetchImpl } = {}) {
   // 5. Keyword relevance: title keywords present in the body.
   const keywords = titleKeywords(article.title);
   const bodyLower = plainBody.toLowerCase();
-  const present = keywords.filter((k) => bodyLower.includes(k));
+  // Short topical tokens (ai/ev) need a word-boundary match —
+  // substring would find 'ai' inside "said" and 'ev' inside "every".
+  const present = keywords.filter((k) => (TOPICAL_SHORT_TOKENS.has(k)
+    ? new RegExp(`\\b${k}\\b`).test(bodyLower)
+    : bodyLower.includes(k)));
   const coverage = keywords.length ? present.length / keywords.length : 0;
   push('keyword-relevance', coverage >= 0.5, 'needs-review',
     keywords.length ? `${present.length}/${keywords.length} title keywords appear in the body (${Math.round(coverage * 100)}%).` : 'No keywords could be derived from the title.');

@@ -31,7 +31,7 @@
  *
  * Pure data + pure helpers only — no I/O, no D1, no LLM.
  */
-import { titleKeywords } from '../agents/autonomy/seo.js';
+import { titleKeywords, stemKeyword } from '../agents/autonomy/seo.js';
 
 export const DIVISION_CONFIG = [
   {
@@ -194,13 +194,22 @@ const GENERIC_KEYWORDS = new Set([
  * words like "guide" do not count). A same-division link with no
  * topical overlap is NOT relevant and must never
  * satisfy the internal-links check.
+ *
+ * Comparison is stemmed (seo.js stemKeyword, 2026-12-12) so
+ * morphology alone — saves/save, buying/buy — no longer fails a
+ * genuinely relevant link, and titleKeywords keeps the topical
+ * short tokens ai/ev. Generic words are filtered on the RAW token
+ * before stemming, so stemming can never resurrect "guide"/"best"
+ * into a topical match; zero topical overlap still fails.
  */
 export function isInternalLinkRelevant(article, linkedArticle) {
   if (!article || !linkedArticle) return false;
   if (Number(article.division_id) !== Number(linkedArticle.division_id)) return false;
-  const mine = new Set(titleKeywords(article.title).filter((k) => !GENERIC_KEYWORDS.has(k)));
-  const theirs = titleKeywords(linkedArticle.title).filter((k) => !GENERIC_KEYWORDS.has(k));
-  return theirs.some((k) => mine.has(k));
+  const topicalStems = (title) => titleKeywords(title)
+    .filter((k) => !GENERIC_KEYWORDS.has(k))
+    .map(stemKeyword);
+  const mine = new Set(topicalStems(article.title));
+  return topicalStems(linkedArticle.title).some((k) => mine.has(k));
 }
 
 // ---------------------------------------------------------------------------
