@@ -33,8 +33,10 @@
 <script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
+<link rel="stylesheet" href="../styles/hybrid.css">
 </head>
 <body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="siteHeader" data-active="Divisions"></div>
 <main id="main">
@@ -63,6 +65,7 @@
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
 <script src="../scripts/animations.js"></script>
+<script src="../scripts/hybrid-pages.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   /* Phase 2: wait for the live merge so a newly published article is

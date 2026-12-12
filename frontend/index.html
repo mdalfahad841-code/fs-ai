@@ -32,10 +32,46 @@
 <script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="styles/themes.css">
 <link rel="stylesheet" href="styles/ui-styles.css">
+<link rel="stylesheet" href="styles/hybrid.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="siteHeader" data-active="Home"></div>
+
+<!-- Hybrid upgrade 2026-12-12 (owner-approved): 3D showcase hero on
+     top, existing fast content below. Static premium fallback renders
+     instantly; Three.js + scene lazy-load after first paint and only
+     when WebGL/reduced-motion/data-saver allow (hybrid-hero.js).
+     Hero wording below is byte-identical (rule A1.6). -->
+<section class="showcase" id="showcase" aria-label="FS AI studio showcase">
+  <div class="showcase-track">
+    <div class="showcase-stage">
+      <div class="showcase-plan" aria-hidden="true"><div class="showcase-room"></div></div>
+      <canvas id="showcaseScene" role="img" aria-label="3D FS AI studio room that folds up from an ink floor plan. Scroll to tour the eight divisions from morning to night."></canvas>
+      <div class="showcase-copy">
+        <p class="showcase-kicker">The FS AI studio</p>
+        <p class="showcase-title brush">FS AI</p>
+        <svg class="brush-line" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 140 9, 200 5 S 285 4, 298 6" fill="none" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/></svg>
+        <p class="showcase-tagline">One Platform. Multiple Possibilities.</p>
+        <p class="showcase-sub">Eight divisions of free, practical guides — built into one small studio. Scroll, and the room tours you from morning to night.</p>
+        <span class="scroll-hint">Scroll to tour <span class="arrow" aria-hidden="true">↓</span></span>
+      </div>
+      <div class="showcase-card" id="showcaseCard" aria-live="polite">
+        <p class="time">Morning · The FS AI studio</p>
+        <h2>Eight divisions, one small studio</h2>
+        <ul><li><b>One Platform. Multiple Possibilities.</b><span>Free, practical guides across eight divisions. Scroll, and the room folds up from its ink plan and tours you from morning to night.</span></li></ul>
+        <div class="cta-row"><a class="cta" href="#divisions">Explore divisions</a></div>
+      </div>
+      <div class="showcase-controls">
+        <button id="showcaseSkip" type="button">Skip intro</button>
+        <button class="showcase-progress" id="showcaseProgress" type="button" aria-label="Tour progress. Tap to go to the next stop.">
+          <span id="showcaseLabel">1 / 6 · Morning</span>
+          <span class="track"><span class="fill" id="showcaseFill"></span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <main id="main" class="home">
   <section class="hero" aria-label="Introduction">
@@ -172,5 +208,6 @@
 <script src="scripts/animations.js"></script>
 <script src="scripts/tools.js"></script>
 <script src="scripts/newsletter.js"></script>
+<script src="scripts/hybrid-hero.js"></script>
 </body>
 </html>
