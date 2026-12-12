@@ -208,6 +208,27 @@ export async function storeArticleFingerprint(env, articleId, body, dup) {
 }
 
 /**
+ * True when the body links to one specific article — EXACT id match.
+ * The old substring test (body.includes(`id=${l.id}`), and likewise
+ * includes(l.url) where the url ends ?id=N) matched id=11 for id=1,
+ * falsely counting article #1 as linked whenever #11/#10/#12 was
+ * (durable bug since 2026-11-28; blocked #12's gate). Ids are parsed
+ * with extractLinkedArticleIds ([?&]id=(\d+), so /pages/article?id=N
+ * relative and absolute both count, extra digits never bleed into a
+ * shorter id). A slug link still counts, but only as a whole token —
+ * a longer slug merely containing this slug does not.
+ */
+export function bodyLinksToArticle(body, link) {
+  const text = String(body || '');
+  if (!link) return false;
+  if (extractLinkedArticleIds(text).includes(Number(link.id))) return true;
+  const slug = String(link.slug || '');
+  if (!slug) return false;
+  const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![a-z0-9-])${escaped}(?![a-z0-9-])`, 'i').test(text);
+}
+
+/**
  * Markdown anchor texts pointing at one article id, e.g. for
  * "[Title](https://fs-ai-bd.pages.dev/pages/article?id=12)" the
  * anchor is "Title". A bare URL has no anchor (null) and is never
@@ -405,7 +426,7 @@ export async function runSeoCheckSuite(env, article, { fetchImpl } = {}) {
     id: s.id, division_id: s.division_id, title: s.title, slug: s.slug,
     url: `https://fs-ai-bd.pages.dev/pages/article?id=${s.id}`,
   }));
-  const bodyLinks = (l) => body.includes(l.url) || body.includes(`id=${l.id}`) || body.includes(l.slug);
+  const bodyLinks = (l) => bodyLinksToArticle(body, l);
   const linkedSiblings = internalLinks.filter(bodyLinks);
   const linkedIds = new Set(extractLinkedArticleIds(body));
   const selfLinked = linkedIds.has(Number(article.id));
@@ -647,7 +668,7 @@ export async function repairSeoFields(env, article) {
     id: s.id, division_id: s.division_id, title: s.title, slug: s.slug,
     url: `https://fs-ai-bd.pages.dev/pages/article?id=${s.id}`,
   }));
-  const bodyLinks = (l) => newBody.includes(l.url) || newBody.includes(`id=${l.id}`) || newBody.includes(l.slug);
+  const bodyLinks = (l) => bodyLinksToArticle(newBody, l);
   const linkedSiblings = internalLinks.filter(bodyLinks);
   const irrelevantLinked = linkedSiblings.filter((l) => !isInternalLinkRelevant(article, l));
   // Remove unrelated Related-reading lines (the old repair's shape).
