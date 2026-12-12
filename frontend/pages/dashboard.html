@@ -186,6 +186,8 @@
                  the API still allows (it is not a transition). -->
             <div class="field"><label for="articleStatus">Status</label><select id="articleStatus"><option value="draft">Draft</option><option value="pending_approval">Pending approval</option><option value="approved">Approved</option><option value="published" disabled>Published</option></select></div>
             <div class="field form-span"><label for="articleExcerpt">Excerpt</label><textarea id="articleExcerpt" rows="2"></textarea></div>
+            <div class="field form-span"><label for="articleSeoTitle">SEO title</label><input id="articleSeoTitle" type="text" maxlength="200" placeholder="30–60 characters works best for search"><small class="muted" id="articleSeoTitleCount" aria-live="polite">0 characters (aim for 30–60)</small></div>
+            <div class="field form-span"><label for="articleSeoDescription">SEO description</label><textarea id="articleSeoDescription" rows="2" maxlength="300" placeholder="120–160 characters works best for search"></textarea><small class="muted" id="articleSeoDescriptionCount" aria-live="polite">0 characters (aim for 120–160)</small></div>
             <div class="field form-span"><label for="articleBody">Body (HTML)</label><textarea id="articleBody" rows="6"></textarea></div>
             <div class="form-span"><button class="btn btn-primary" type="submit">Save article</button>
             <button class="btn btn-outline" type="button" id="articleFormCancel">Cancel edit</button></div>

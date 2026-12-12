@@ -284,7 +284,19 @@
     }).catch(function () { setText('articleFormStatus', 'Could not reach the FS AI server.'); });
   }
 
+  function updateSeoCounts() {
+    var t = el('articleSeoTitle');
+    var d = el('articleSeoDescription');
+    setText('articleSeoTitleCount', (t ? t.value.length : 0) + ' characters (aim for 30–60)');
+    setText('articleSeoDescriptionCount', (d ? d.value.length : 0) + ' characters (aim for 120–160)');
+  }
+
   function bindContent() {
+    ['articleSeoTitle', 'articleSeoDescription'].forEach(function (id) {
+      var n = el(id);
+      if (n && !n.__seoCountBound) { n.__seoCountBound = true; n.addEventListener('input', updateSeoCounts); }
+    });
+    updateSeoCounts();
     // Override confirm/cancel (Fix Pass 2 item 1): bound once — the
     // flag guards against double-binding if bindContent ever runs
     // again. (A plain var, not element.dataset: the fake-DOM test
@@ -409,6 +421,9 @@
             set('articleTitle', a.title);
             set('articleDivision', a.division || '');
             set('articleExcerpt', a.excerpt);
+            set('articleSeoTitle', a.seo_title);
+            set('articleSeoDescription', a.seo_description);
+            updateSeoCounts();
             set('articleBody', a.body);
             set('articleStatus', a.status || 'draft');
             setText('articleFormStatus', 'Editing "' + (a.title || '') + '". Saving stores a revision first.');
@@ -428,6 +443,8 @@
           title: el('articleTitle').value.trim(),
           division: el('articleDivision').value.trim(),
           excerpt: el('articleExcerpt').value.trim(),
+          seo_title: el('articleSeoTitle') ? el('articleSeoTitle').value.trim() : '',
+          seo_description: el('articleSeoDescription') ? el('articleSeoDescription').value.trim() : '',
           body: el('articleBody').value,
           status: el('articleStatus').value,
         };
@@ -437,7 +454,7 @@
         }
         var done = function (r) {
           setText('articleFormStatus', r.ok ? (editingArticleId ? 'Article updated.' : 'Article created as ' + body.status + '.') : apiError(r));
-          if (r.ok) { editingArticleId = null; form.reset(); var t = el('articleFormTitle'); if (t) t.textContent = 'New article'; loadArticles(); }
+          if (r.ok) { editingArticleId = null; form.reset(); updateSeoCounts(); var t = el('articleFormTitle'); if (t) t.textContent = 'New article'; loadArticles(); }
         };
         if (editingArticleId) {
           api('/api/admin/articles/' + editingArticleId, { method: 'PUT', body: body }).then(done)
@@ -454,6 +471,7 @@
         editingArticleId = null;
         var form = el('articleForm');
         if (form) form.reset();
+        updateSeoCounts();
         var t = el('articleFormTitle');
         if (t) t.textContent = 'New article';
         setText('articleFormStatus', '');
