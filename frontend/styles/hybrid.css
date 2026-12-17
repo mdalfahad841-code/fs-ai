@@ -9,52 +9,55 @@
 .brush{font-family:"Kaushan Script","Brush Script MT","Segoe Script",cursive;font-weight:400}
 .brush-line{display:block;width:min(300px,70%);height:10px;margin:2px 0 10px}
 
-/* ---------- Homepage 3D showcase (condensed scroll tour) ---------- */
-.showcase{position:relative;background:var(--paper);color:var(--ink)}
+/* ---------- Homepage 3D showcase: dark cinematic neon room ----------
+   Restyled 2026-12-17 (owner reference): night studio, neon zone
+   signs, warm lamp. Static fallback below is the same mood in pure
+   CSS — visible instantly, and the whole experience if WebGL /
+   reduced motion / slow connection means the lazy scene never loads.
+   Hero wording is untouched (rule A1.6); only visuals changed. */
+.showcase{position:relative;background:#16233d;color:#fdf6e3}
 .showcase-track{position:relative;height:340vh}
-.showcase-stage{position:sticky;top:64px;height:calc(100svh - 64px);min-height:560px;overflow:hidden;background:linear-gradient(180deg,#f3ead2,#e9e0cb 55%,#ddd0ae);transition:background .4s}
-.showcase[data-phase="night"] .showcase-stage{background:linear-gradient(180deg,#101c2e,#16283f 60%,#0d1626);color:var(--cream)}
-.showcase canvas#showcaseScene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
+.showcase-stage{position:sticky;top:64px;height:calc(100svh - 64px);min-height:560px;overflow:hidden;background:radial-gradient(ellipse 75% 60% at 72% 38%,rgba(47,212,255,.30),transparent 65%),radial-gradient(ellipse 60% 50% at 30% 78%,rgba(255,77,157,.24),transparent 65%),radial-gradient(ellipse 55% 45% at 58% 66%,rgba(255,180,94,.30),transparent 70%),linear-gradient(180deg,#1a2c4e,#16233d 60%,#101b30)}
+.showcase canvas#showcaseScene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease;cursor:grab}
+.showcase canvas#showcaseScene:active{cursor:grabbing}
 .showcase.is-3d canvas#showcaseScene{opacity:1}
-/* Static premium fallback: ink floor-plan grid + cream card. Visible
-   instantly, and remains the whole experience if WebGL / reduced
-   motion / slow connection means the lazy scene never loads. */
 .showcase-plan{position:absolute;inset:0;background:
-  repeating-linear-gradient(0deg,rgba(22,40,63,.14) 0 1px,transparent 1px 44px),
-  repeating-linear-gradient(90deg,rgba(22,40,63,.14) 0 1px,transparent 1px 44px),
-  radial-gradient(ellipse 70% 55% at 68% 62%,rgba(201,138,45,.28),transparent 70%)}
+  radial-gradient(circle at 76% 30%,rgba(127,184,255,.65) 0 9%,rgba(127,184,255,.22) 16%,transparent 30%),
+  repeating-linear-gradient(90deg,rgba(127,184,255,.12) 0 1px,transparent 1px 92px),
+  linear-gradient(180deg,transparent 62%,rgba(154,108,60,.6) 62.2%,rgba(110,76,42,.95))}
 .showcase.is-3d .showcase-plan{opacity:0;transition:opacity .8s}
-.showcase-room{position:absolute;right:6%;bottom:12%;width:min(46vw,560px);aspect-ratio:10/7;border:3px solid var(--ink);border-radius:6px;background:rgba(253,246,227,.55);box-shadow:18px 18px 0 rgba(22,40,63,.16)}
-.showcase-room::before{content:"";position:absolute;inset:12% 8% auto auto;width:34%;height:38%;border:2px solid var(--ink);background:rgba(191,224,242,.7)}
-.showcase-room::after{content:"";position:absolute;left:10%;bottom:14%;width:42%;height:16%;border:2px solid var(--ink);background:rgba(201,138,45,.35)}
-.showcase-copy{position:absolute;z-index:3;left:max(24px,6vw);top:12svh;max-width:min(560px,86vw);pointer-events:none}
+.showcase-room{position:absolute;right:7%;top:14%;width:min(30vw,300px);aspect-ratio:1;border:3px solid rgba(201,138,45,.85);border-radius:50%;background:radial-gradient(circle at 68% 30%,#f4ecd2 0 7%,transparent 8%),linear-gradient(180deg,#24406e,#1a2c4a 78%);box-shadow:0 0 80px 18px rgba(127,184,255,.5),inset 0 0 60px rgba(16,32,64,.7)}
+.showcase-room::before{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;background:rgba(201,138,45,.7)}
+.showcase-room::after{content:"";position:absolute;top:50%;left:0;height:3px;width:100%;background:rgba(201,138,45,.7)}
+.showcase-copy{position:absolute;z-index:3;left:max(24px,6vw);top:12svh;max-width:min(560px,86vw);pointer-events:none;text-shadow:0 2px 22px rgba(0,0,0,.75)}
 .showcase-copy a,.showcase-copy button{pointer-events:auto}
-.showcase-kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--amber-dark);margin:0 0 6px}
-.showcase[data-phase="night"] .showcase-kicker{color:#e8b45e}
-.showcase-title{font-size:clamp(72px,15vw,132px);line-height:.95;margin:0;color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.5)}
-.showcase[data-phase="night"] .showcase-title{color:var(--cream);text-shadow:none}
-.showcase-tagline{font-size:clamp(19px,2.6vw,27px);font-weight:700;margin:0 0 8px}
-.showcase-sub{font-size:16px;line-height:1.55;max-width:44ch;margin:0 0 16px}
-.showcase-card{position:absolute;z-index:3;right:max(24px,5vw);bottom:11svh;width:min(400px,86vw);background:rgba(253,246,227,.94);color:var(--ink);border:1px solid rgba(22,40,63,.18);border-radius:18px;padding:20px 22px;box-shadow:0 24px 50px -24px rgba(22,40,63,.45);transition:opacity .35s ease,transform .35s ease}
+.showcase-kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700;color:#2fd4ff;margin:0 0 6px;text-shadow:0 0 14px rgba(47,212,255,.8)}
+.showcase-title{font-size:clamp(72px,15vw,132px);line-height:.95;margin:0;color:#fdf6e3;text-shadow:0 0 34px rgba(255,77,157,.7),0 3px 18px rgba(0,0,0,.65),0 2px 0 rgba(0,0,0,.6)}
+.showcase-tagline{font-size:clamp(19px,2.6vw,27px);font-weight:700;margin:0 0 8px;color:#fdf6e3;text-shadow:0 2px 14px rgba(0,0,0,.8),0 1px 3px rgba(0,0,0,.9)}
+.showcase-sub{font-size:16px;line-height:1.55;max-width:44ch;margin:0 0 16px;color:#eef4ff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9)}
+.showcase-card{position:absolute;z-index:3;right:max(24px,5vw);bottom:11svh;width:min(400px,86vw);background:rgba(10,16,30,.84);color:#fdf6e3;border:1px solid rgba(127,184,255,.32);border-radius:18px;padding:20px 22px;box-shadow:0 24px 50px -24px rgba(0,0,0,.85),0 0 34px -8px rgba(47,212,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s ease,transform .35s ease}
 .showcase-card.is-swapping{opacity:0;transform:translateY(10px)}
-.showcase-card .time{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-dark);margin:0 0 6px}
-.showcase-card h2{margin:0 0 10px;font-size:26px;line-height:1.15;color:var(--ink)}
+.showcase-card .time{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#2fd4ff;margin:0 0 6px;text-shadow:0 0 12px rgba(47,212,255,.7)}
+.showcase-card h2{margin:0 0 10px;font-size:26px;line-height:1.15;color:#fdf6e3}
 .showcase-card ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
-.showcase-card li b{display:block;font-size:16px}
-.showcase-card li span{font-size:14px;line-height:1.5;color:#3d4c61}
+.showcase-card li b{display:block;font-size:16px;color:#ffd9a0}
+.showcase-card li span{font-size:14px;line-height:1.5;color:#c4d2e8}
 .showcase-card .cta-row{display:flex;gap:10px;flex-wrap:wrap}
-.showcase .cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--cream);font-size:15px;font-weight:700;text-decoration:none}
-.showcase .cta.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:10px 16px}
-.showcase .cta:hover{background:var(--ink-2);text-decoration:none}
-.showcase-controls{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:10px;align-items:center;width:min(680px,92vw)}
-.showcase-controls button{font:inherit;font-size:13px;font-weight:700;min-height:44px;border:1px solid rgba(22,40,63,.35);background:rgba(252,247,235,.94);color:var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.showcase .cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 18px;border-radius:999px;background:#ff4d9d;color:#fff;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 0 24px -4px rgba(255,77,157,.75)}
+.showcase .cta.alt{background:transparent;color:#fdf6e3;border:2px solid rgba(253,246,227,.6);padding:10px 16px;box-shadow:none}
+.showcase .cta:hover{background:#ff6cae;text-decoration:none}
+.showcase-controls{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(860px,94vw)}
+.showcase-zones{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.showcase-controls .showcase-zones button{min-width:44px;padding:10px 8px;font-size:12px;letter-spacing:.06em}
+.showcase-controls .showcase-zones button.is-active{background:#ff4d9d;border-color:#ff4d9d;color:#fff;box-shadow:0 0 16px -2px rgba(255,77,157,.85)}
+.showcase-controls button{font:inherit;font-size:13px;font-weight:700;min-height:44px;border:1px solid rgba(127,184,255,.4);background:rgba(10,16,30,.8);color:#fdf6e3;border-radius:999px;padding:10px 16px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .showcase-progress{flex:1;display:flex;flex-direction:column;gap:5px;padding:9px 16px!important;border-radius:18px!important;text-align:left}
-.showcase-progress .track{display:block;height:6px;border-radius:99px;background:rgba(22,40,63,.18);overflow:hidden}
-.showcase-progress .fill{display:block;height:100%;width:16.6%;border-radius:99px;background:var(--amber);transition:width .35s ease}
-.scroll-hint{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.showcase-progress .track{display:block;height:6px;border-radius:99px;background:rgba(127,184,255,.22);overflow:hidden}
+.showcase-progress .fill{display:block;height:100%;width:16.6%;border-radius:99px;background:linear-gradient(90deg,#2fd4ff,#ff4d9d);box-shadow:0 0 12px rgba(255,77,157,.8);transition:width .35s ease}
+.scroll-hint{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px;color:#ffd9a0}
 .scroll-hint .arrow{animation:showcaseBob 1.8s ease-in-out infinite}
 @keyframes showcaseBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-.showcase a:focus-visible,.showcase button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.showcase a:focus-visible,.showcase button:focus-visible{outline:3px solid #2fd4ff;outline-offset:3px}
 
 /* ---------- Synced premium layer below the showcase ---------- */
 .home .section-head h2,.section-head h2{position:relative}
@@ -85,9 +88,10 @@
 /* ---------- Responsive: 390 / 834 / 1440 / 1920 ---------- */
 @media (max-width:900px){
   .showcase-track{height:300vh}
+  .showcase-controls .showcase-zones button{min-width:38px;padding:10px 4px}
   .showcase-copy{top:9svh}
-  .showcase-room{right:5%;bottom:30%;width:72vw;opacity:.65}
-  .showcase-card{left:16px;right:16px;width:auto;bottom:92px;padding:16px 18px}
+  .showcase-room{right:5%;top:10%;width:46vw;opacity:.8}
+  .showcase-card{left:16px;right:16px;width:auto;bottom:158px;padding:16px 18px}
   .showcase-card h2{font-size:22px}
   .showcase-sub{display:none}
   .article-full{font-size:17px}

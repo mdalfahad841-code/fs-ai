@@ -1,0 +1,22 @@
+/* FS AI homepage motion layer (2026-12-17, owner order: apply the
+   installed motion libraries). Homepage ONLY — this file is linked
+   from index.html alone, so article/division pages pay 0 bytes.
+   Initial hidden states exist only under html.fs-motion, a class an
+   inline head script adds when motion is welcome (no reduced-motion,
+   no data-saver, no 2G) and removes again after 2.5 s if
+   home-motion.js never confirms it is running — content can never
+   stay hidden. Anime.js then animates inline styles to the final
+   state; Ola counts the hero numbers up. */
+html.fs-motion .showcase-copy > *,
+html.fs-motion .showcase-card,
+html.fs-motion .showcase-controls > * {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+html.fs-motion .showcase-copy .brush-line { transform-origin: left center; }
+html.fs-motion .scroll-hint .arrow { display: inline-block; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  html.fs-motion .showcase-copy > *,
+  html.fs-motion .showcase-card,
+  html.fs-motion .showcase-controls > * { opacity: 1 !important; }
+}

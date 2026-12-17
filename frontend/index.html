@@ -33,6 +33,12 @@
 <link rel="stylesheet" href="styles/themes.css">
 <link rel="stylesheet" href="styles/ui-styles.css">
 <link rel="stylesheet" href="styles/hybrid.css">
+<link rel="stylesheet" href="styles/home-motion.css">
+<!-- Homepage motion gate (2026-12-17): only when motion is welcome
+     (no reduced-motion / data-saver / 2G) may home-motion.css hold
+     the entrance initial states; the class self-removes in 2.5 s
+     unless home-motion.js confirms it is running. -->
+<script>try{var __fsMotionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')));if(__fsMotionOK){document.documentElement.classList.add('fs-motion');setTimeout(function(){if(!window.__fsMotionReady)document.documentElement.classList.remove('fs-motion');},2500);}}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -47,7 +53,7 @@
   <div class="showcase-track">
     <div class="showcase-stage">
       <div class="showcase-plan" aria-hidden="true"><div class="showcase-room"></div></div>
-      <canvas id="showcaseScene" role="img" aria-label="3D FS AI studio room that folds up from an ink floor plan. Scroll to tour the eight divisions from morning to night."></canvas>
+      <canvas id="showcaseScene" role="img" aria-label="3D FS AI night studio: a dark neon room with eight labeled division zones. The camera tours by itself; scroll, drag to orbit, or tap a zone to fly to it."></canvas>
       <div class="showcase-copy">
         <p class="showcase-kicker">The FS AI studio</p>
         <p class="showcase-title brush">FS AI</p>
@@ -57,15 +63,25 @@
         <span class="scroll-hint">Scroll to tour <span class="arrow" aria-hidden="true">↓</span></span>
       </div>
       <div class="showcase-card" id="showcaseCard" aria-live="polite">
-        <p class="time">Morning · The FS AI studio</p>
+        <p class="time">Room 01 · Live — The FS AI studio</p>
         <h2>Eight divisions, one small studio</h2>
         <ul><li><b>One Platform. Multiple Possibilities.</b><span>Free, practical guides across eight divisions. Scroll, and the room folds up from its ink plan and tours you from morning to night.</span></li></ul>
         <div class="cta-row"><a class="cta" href="#divisions">Explore divisions</a></div>
       </div>
       <div class="showcase-controls">
+        <div class="showcase-zones" role="group" aria-label="Fly to a division zone">
+          <button type="button" data-zone="0" aria-label="Zone 01: Automotive">01</button>
+          <button type="button" data-zone="1" aria-label="Zone 02: AI and Technology">02</button>
+          <button type="button" data-zone="2" aria-label="Zone 03: Gadgets and Electronics">03</button>
+          <button type="button" data-zone="3" aria-label="Zone 04: Finance and Money Education">04</button>
+          <button type="button" data-zone="4" aria-label="Zone 05: Travel and Lifestyle">05</button>
+          <button type="button" data-zone="5" aria-label="Zone 06: Digital Tools and Utilities">06</button>
+          <button type="button" data-zone="6" aria-label="Zone 07: Health and Wellness">07</button>
+          <button type="button" data-zone="7" aria-label="Zone 08: Education and Learning">08</button>
+        </div>
         <button id="showcaseSkip" type="button">Skip intro</button>
         <button class="showcase-progress" id="showcaseProgress" type="button" aria-label="Tour progress. Tap to go to the next stop.">
-          <span id="showcaseLabel">1 / 6 · Morning</span>
+          <span id="showcaseLabel">1 / 6 · Room 01</span>
           <span class="track"><span class="fill" id="showcaseFill"></span></span>
         </button>
       </div>
@@ -209,5 +225,8 @@
 <script src="scripts/tools.js"></script>
 <script src="scripts/newsletter.js"></script>
 <script src="scripts/hybrid-hero.js"></script>
+<script defer src="assets/anime.umd.min.js"></script>
+<script defer src="assets/ola.min.js"></script>
+<script defer src="scripts/home-motion.js"></script>
 </body>
 </html>
