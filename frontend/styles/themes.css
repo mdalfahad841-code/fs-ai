@@ -1,38 +1,25 @@
-/* FS AI — themes. Dark is the default (see main.css :root).
-   Light theme is applied with <html data-theme="light"> and stored in localStorage.
-   Unslop run 2026-11-20: the light ramp is warm paper, matching the dark
-   warm ramp — paper, ink, index numbers. */
+/* FS AI — themes. P-B (2026-12-18): light is the default (design
+   pack light-first); dark is the navy ramp in main.css :root.
+   <html data-theme="light"> = light, no attribute = dark. The saved
+   choice in localStorage wins; with no saved choice the site opens
+   light (navigation.js + the pre-paint snippet in every <head>).
+   Pack tokens: page #f4f7fb, warm white #f8fafc, ink #17243a,
+   blue #2678df / deep #1264c5, line #e5eaf1, success #13845a.
+   AA fixes: pack muted #718096 is 3.74:1 on #f4f7fb (fails AA for
+   small text) -> #5b6779 (5.34:1); success #13845a is 4.37:1 on
+   #f4f7fb -> #0f7350 for text use. */
 :root[data-theme="light"] {
-  --bg: #f7f4ee; --surface: #fdfbf7; --surface-2: #efe9df;
-  --text: #1f1b16; --text-secondary: #5e554a; --text-muted: #7b7266;
-  --blue: #1c5fd6; --blue-fill: #1c5fd6; --blue-fill-hover: #174fb4;
-  --border: rgba(31, 27, 22, 0.10); --border-strong: rgba(31, 27, 22, 0.18);
-  --shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
-  --success: #16a34a; --danger-text: #dc2626;
+  --bg: #f4f7fb; --surface: #ffffff; --surface-2: #eef2f7;
+  --text: #17243a; --text-secondary: #44536a; --text-muted: #5b6779; --muted: #5b6779;
+  --blue: #1264c5; --blue-fill: #1264c5; --blue-fill-hover: #0f549f;
+  --border: #e5eaf1; --border-strong: #cbd6e4;
+  --shadow: 0 8px 24px -14px rgba(20, 35, 59, .18);
+  --success: #0f7350; --danger-text: #b42318;
 }
-:root[data-theme="light"] .site-header { background: rgba(247, 244, 238, 0.94); }
-:root[data-theme="light"] .hero {
-  background: radial-gradient(720px 420px at 82% 18%, rgba(28, 95, 214, .10), rgba(28, 95, 214, 0) 70%), linear-gradient(180deg, #efe9df, #f7f4ee);
-}
-/* Marcelo light theme: the blue glow is softer on paper. */
-:root[data-theme="light"] .card { box-shadow: var(--shadow), 0 16px 40px -24px rgba(28, 95, 214, .35); }
-:root[data-theme="light"] .hero p.lead { color: var(--text-secondary); }
-:root[data-theme="light"] .card p { color: var(--text-secondary); }
-:root[data-theme="light"] .site-footer { background: #efe9df; }
-:root[data-theme="light"] .footer-grid a { color: var(--text-secondary); }
-:root[data-theme="light"] .footer-accounts a:hover { box-shadow: 0 6px 18px -8px rgba(28, 95, 214, .35); }
-:root[data-theme="light"] .newsletter { background: var(--surface); }
+:root[data-theme="light"] .site-header { background: #ffffff; }
+:root[data-theme="light"] .card { box-shadow: var(--shadow); }
+:root[data-theme="light"] .site-footer { background: var(--navy); }
+:root[data-theme="light"] .footer-grid a { color: #d9e7f8; }
 :root[data-theme="light"] .article-body p { color: var(--text-secondary); }
 :root[data-theme="light"] .card h3 a { color: var(--text); }
-
-/* Marcelo "Expensive Trick" reel run 2026-12-05 — light theme:
-   the hero orbit is white strokes on the dark navy hero, so on
-   paper it needs dark strokes and a blue cloud; the rail total
-   needs a darker orange for small text on paper; the black pill
-   CTA keeps its dark fill on paper. The hero itself stays paper
-   (the override above) — the dark navy hero is the dark theme. */
-:root[data-theme="light"] .orbit-ring { stroke: rgba(31, 27, 22, .16); }
-:root[data-theme="light"] .orbit-cloud { fill: rgba(28, 95, 214, .14); }
-:root[data-theme="light"] .orbit-dot { fill: #1f1b16; }
-:root[data-theme="light"] .rail-total strong { color: #b8430a; }
-:root[data-theme="light"] .hero-ctas .btn-outline { background: #0b1220; border-color: #0b1220; color: #fff; }
+:root[data-theme="light"] .rail-total strong { color: var(--blue); }

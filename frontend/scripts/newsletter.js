@@ -122,6 +122,11 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!NEWSLETTER_ENABLED) return;
+    /* P-A (2026-12-18): the homepage section ships hidden while the
+       newsletter is disabled, so no pending-confirmation copy is
+       visible. Enabling the flag restores the section and forms. */
+    var section = document.getElementById('newsletterSection');
+    if (section) section.hidden = false;
     renderNewsletterForms();
   });
 })();

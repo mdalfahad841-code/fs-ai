@@ -402,8 +402,12 @@
           });
           return;
         }
-        if (action === 'publish') { publishArticle(id); return; }
+        if (action === 'publish') {
+          if (window.confirm && !window.confirm('Publish article #' + id + ' now? It goes live on the site if the publish gate passes.')) return;
+          publishArticle(id); return;
+        }
         if (action === 'unpublish') {
+          if (window.confirm && !window.confirm('Unpublish article #' + id + '? It will be removed from the live site.')) return;
           api('/api/admin/articles/' + id + '/unpublish', { method: 'POST' }).then(function (r) {
             setText('articleFormStatus', r.ok ? 'Article unpublished.' : apiError(r));
             if (r.ok) loadArticles();
@@ -506,6 +510,7 @@
         var id = btn.getAttribute('data-id');
         if (btn.getAttribute('data-division-action') === 'toggle') {
           var next = btn.getAttribute('data-active') === '1' ? 0 : 1;
+          if (!next && window.confirm && !window.confirm('Deactivate this division? Its page will be hidden until reactivated.')) return;
           api('/api/admin/divisions/' + id, { method: 'PUT', body: { is_active: next } }).then(function (r) {
             setText('divisionFormStatus', r.ok ? 'Division ' + (next ? 'activated.' : 'deactivated.') : apiError(r));
             if (r.ok) loadDivisions();
@@ -647,6 +652,7 @@
         var id = btn.getAttribute('data-id');
         var action = btn.getAttribute('data-agent-action');
         if (action === 'logs') { loadAgentLogs(id); return; }
+        if ((action === 'disable' || action === 'pause') && window.confirm && !window.confirm(action === 'disable' ? 'Disable agent ' + id + '? It will stop running until resumed.' : 'Pause agent ' + id + '?')) return;
         api('/api/agents/' + encodeURIComponent(id) + '/' + action, { method: 'POST' }).then(function (r) {
           setText('agentStatus', r.ok ? 'Agent ' + id + ': ' + action + ' done.' : apiError(r) + (r.status === 423 ? ' (Emergency Stop is ON.)' : ''));
           if (r.ok) loadAgents();
@@ -733,6 +739,7 @@
         var btn = e.target.closest('[data-subscriber-unsubscribe]');
         if (!btn) return;
         var id = btn.getAttribute('data-subscriber-unsubscribe');
+        if (window.confirm && !window.confirm('Unsubscribe this subscriber?')) return;
         api('/api/admin/subscribers/' + id + '/unsubscribe', { method: 'POST' }).then(function (r) {
           setText('subscriberStatus', r.ok ? 'Subscriber unsubscribed.' : apiError(r));
           if (r.ok) loadSubscribers();

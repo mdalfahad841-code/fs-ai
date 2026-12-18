@@ -46,7 +46,8 @@ describe('dashboard.html gating', () => {
     assert.ok(DASHBOARD_HTML.includes('Forgot password?'), 'must contain a "Forgot password?" link');
     assert.match(DASHBOARD_HTML, /<a href="owner-setup">Forgot password\?<\/a>/);
     assert.ok(!DASHBOARD_HTML.includes('demo@fs-ai.local'), 'must not prefill the demo email');
-    assert.ok(DASHBOARD_HTML.includes('placeholder="mdalfahad841@gmail.com"'), 'email field must hint the owner email');
+    assert.ok(DASHBOARD_HTML.includes('placeholder="you@example.com"'), 'email field must use a generic placeholder (P-A: owner email must not ship in public HTML)');
+    assert.ok(!DASHBOARD_HTML.includes('@gmail.com'), 'dashboard HTML must not expose any Gmail address (P-A)');
     assert.ok(DASHBOARD_HTML.includes('placeholder="Your owner password"'), 'password field must hint the owner password');
     assert.ok(DASHBOARD_HTML.includes('>Sign in</button>'), 'submit button must read "Sign in"');
   });

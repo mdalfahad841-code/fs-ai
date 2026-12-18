@@ -14,8 +14,8 @@
     /* Theme-aware labels: the old hard-coded platinum (#E9EFF7) was 1.16:1
        — effectively invisible — on the light theme's white card. */
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var labelColor = light ? '#1a2233' : '#E9EFF7';
-    var captionColor = light ? '#5a6a80' : '#8995A7';
+    var labelColor = light ? '#17243a' : '#f8fafc';
+    var captionColor = light ? '#5b6779' : '#a8b3c5';
     canvas.width = cssW * dpr; canvas.height = cssH * dpr;
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, cssW, cssH);
@@ -25,8 +25,8 @@
     /* Unslop run 2026-11-20: one accent only — the largest bar (the thing
        that matters) gets the brand blue; every other bar is a neutral step
        of the ramp, so the chart has a hierarchy. Labels are muted mono. */
-    var accent = '#2878FF';
-    var neutralBar = light ? '#c9c2b2' : '#3a352f';
+    var accent = '#2678df';
+    var neutralBar = light ? '#cbd6e4' : '#33455f';
     ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
     /* Narrow screens (e.g. 320px phones): the fixed 150px label gutter
        clipped long division names on the left and the caption on the

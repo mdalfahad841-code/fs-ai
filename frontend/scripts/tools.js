@@ -6,7 +6,28 @@
   var F = window.FSAI;
 
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : NaN; }
-  function money(n) { return '$' + n.toFixed(2); }
+  /* P-A (2026-12-18): currency selector for the six money tools.
+     Default BDT; the visitor's choice persists in localStorage
+     (fsai-currency) and every money tool respects it. This only picks
+     the symbol shown - amounts are whatever the visitor enters, and
+     no exchange rate is ever fetched or invented. */
+  var CURRENCIES = { BDT: '\u09F3', USD: '$', EUR: '\u20AC', GBP: '\u00A3' };
+  var MONEY_TOOLS = ['fuel-cost', 'monthly-budget', 'savings', 'loan-payment', 'travel-budget', 'trip-cost'];
+  var currentCurrency = 'BDT';
+  try {
+    var savedCurrency = window.localStorage && window.localStorage.getItem('fsai-currency');
+    if (savedCurrency && CURRENCIES[savedCurrency]) currentCurrency = savedCurrency;
+  } catch (e) { /* storage unavailable - keep the BDT default */ }
+  function setCurrency(code) {
+    if (!CURRENCIES[code]) return currentCurrency;
+    currentCurrency = code;
+    try { if (window.localStorage) window.localStorage.setItem('fsai-currency', code); } catch (e) {}
+    return currentCurrency;
+  }
+  function money(n, code) {
+    var symbol = CURRENCIES[code] || CURRENCIES[currentCurrency];
+    return symbol + n.toFixed(2);
+  }
   function fmt(n, d) { return Number(n).toFixed(d == null ? 2 : d); }
   function err(msg) { return { error: msg }; }
   function ok(lines, note) { return { lines: lines, note: note || '' }; }
@@ -27,12 +48,12 @@
     { id: 'fuel-cost', name: 'Fuel Cost', inputs: [
         { id: 'distance', label: 'Distance (km)', type: 'number', def: 100, min: 0 },
         { id: 'consumption', label: 'Consumption (litres per 100 km)', type: 'number', def: 8, min: 0 },
-        { id: 'price', label: 'Fuel price (per litre)', type: 'number', def: 1.2, min: 0 } ],
+        { id: 'price', label: 'Fuel price (per litre)', type: 'number', def: 120, min: 0 } ],
       calc: function (v) {
         var e = positive(v.distance, 'Distance') || positive(v.consumption, 'Consumption') || positive(v.price, 'Fuel price'); if (e) return e;
         var litres = v.distance * v.consumption / 100, cost = litres * v.price;
         if (!isFinite(litres) || !isFinite(cost)) return err('Result is too large to calculate.');
-        return ok(['Fuel needed: ' + fmt(litres) + ' litres', 'Total fuel cost: ' + money(cost)],
+        return ok(['Fuel needed: ' + fmt(litres) + ' litres', 'Total fuel cost: ' + money(cost, v.currency)],
           'Formula: litres = distance × consumption ÷ 100; cost = litres × price.');
       } },
     { id: 'mileage', name: 'Mileage', inputs: [
@@ -86,7 +107,7 @@
         { id: 'income', label: 'Monthly income (after tax)', type: 'number', def: 1000, min: 0 } ],
       calc: function (v) {
         var e = positive(v.income, 'Monthly income'); if (e) return e;
-        return ok(['Needs (50%): ' + money(v.income * 0.5), 'Wants (30%): ' + money(v.income * 0.3), 'Savings (20%): ' + money(v.income * 0.2)],
+        return ok(['Needs (50%): ' + money(v.income * 0.5, v.currency), 'Wants (30%): ' + money(v.income * 0.3, v.currency), 'Savings (20%): ' + money(v.income * 0.2, v.currency)],
           'The 50/30/20 rule: 50% needs, 30% wants, 20% savings.');
       } },
     { id: 'savings', name: 'Savings', inputs: [
@@ -99,7 +120,7 @@
         var r = v.rate / 100 / 12, n = Math.round(v.years * 12);
         var fv = r === 0 ? v.monthly * n : v.monthly * ((Math.pow(1 + r, n) - 1) / r);
         if (!isFinite(fv)) return err('Result is too large to calculate.');
-        return ok(['Total deposits: ' + money(v.monthly * n), 'Future value: ' + money(fv), 'Interest earned: ' + money(fv - v.monthly * n)],
+        return ok(['Total deposits: ' + money(v.monthly * n, v.currency), 'Future value: ' + money(fv, v.currency), 'Interest earned: ' + money(fv - v.monthly * n, v.currency)],
           'Monthly compounding: future value = deposit × ((1 + r)^n − 1) ÷ r, where r is the monthly rate.');
       } },
     { id: 'loan-payment', name: 'Loan Payment Estimator', inputs: [
@@ -112,14 +133,14 @@
         var n = Math.round(v.years * 12), i = v.rate / 100 / 12;
         var m = i === 0 ? v.amount / n : v.amount * i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1);
         if (!isFinite(m)) return err('Result is too large to calculate.');
-        return ok(['Monthly payment: ' + money(m), 'Total paid: ' + money(m * n), 'Total interest: ' + money(m * n - v.amount)],
+        return ok(['Monthly payment: ' + money(m, v.currency), 'Total paid: ' + money(m * n, v.currency), 'Total interest: ' + money(m * n - v.amount, v.currency)],
           'Standard loan formula with monthly compounding. This is an estimate — your lender\'s exact terms may differ.');
       } },
     { id: 'currency-converter', name: 'Currency Converter', inputs: [
         { id: 'amount', label: 'Amount', type: 'number', def: 100, min: 0 },
         { id: 'rate', label: 'Exchange rate (1 unit of your currency = ? units of the other)', type: 'number', def: 1, min: 0 },
-        { id: 'from', label: 'From currency (code, e.g. USD)', type: 'text', def: 'USD' },
-        { id: 'to', label: 'To currency (code, e.g. BDT)', type: 'text', def: 'BDT' } ],
+        { id: 'from', label: 'From currency (code, e.g. BDT)', type: 'text', def: 'BDT' },
+        { id: 'to', label: 'To currency (code, e.g. USD)', type: 'text', def: 'USD' } ],
       calc: function (v) {
         var e = positive(v.amount, 'Amount') || positive(v.rate, 'Exchange rate'); if (e) return e;
         if (!v.from || !v.to) return err('Enter both currency codes.');
@@ -187,7 +208,7 @@
         if (isNaN(v.daily) || v.daily < 0 || isNaN(v.transport) || v.transport < 0) return err('Enter valid amounts (0 or more).');
         var total = v.daily * v.days + v.transport;
         if (!isFinite(total)) return err('Result is too large to calculate.');
-        return ok(['Daily costs: ' + money(v.daily * v.days), 'Transport: ' + money(v.transport), 'Total trip budget: ' + money(total)],
+        return ok(['Daily costs: ' + money(v.daily * v.days, v.currency), 'Transport: ' + money(v.transport, v.currency), 'Total trip budget: ' + money(total, v.currency)],
           'Total = daily cost × days + transport. Add a 10% buffer for unexpected costs.');
       } },
     { id: 'distance-planner', name: 'Distance Planner', inputs: [
@@ -219,7 +240,7 @@
         if (vals.some(function (x) { return isNaN(x) || x < 0; })) return err('Enter valid amounts (0 or more) for every field.');
         var total = v.fuel + v.tolls + v.food * v.days + v.stay * v.nights;
         if (!isFinite(total)) return err('Result is too large to calculate.');
-        return ok(['Fuel: ' + money(v.fuel), 'Tolls and parking: ' + money(v.tolls), 'Food: ' + money(v.food * v.days), 'Stays: ' + money(v.stay * v.nights), 'Total trip cost: ' + money(total)],
+        return ok(['Fuel: ' + money(v.fuel, v.currency), 'Tolls and parking: ' + money(v.tolls, v.currency), 'Food: ' + money(v.food * v.days, v.currency), 'Stays: ' + money(v.stay * v.nights, v.currency), 'Total trip cost: ' + money(total, v.currency)],
           'Total = fuel + tolls + (food × days) + (stay × nights).');
       } },
     { id: 'age-calculator', name: 'Age Calculator', inputs: [
@@ -369,9 +390,32 @@
 
   function defById(id) { return DEFS.find(function (d) { return d.id === id; }) || DEFS[0]; }
   window.FSAI.TOOL_DEFS = DEFS;
+  window.FSAI.CURRENCIES = CURRENCIES;
+  window.FSAI.MONEY_TOOLS = MONEY_TOOLS;
+  window.FSAI.getCurrency = function () { return currentCurrency; };
+  window.FSAI.setCurrency = setCurrency;
 
   function buildForm(def, form) {
     form.innerHTML = '';
+    if (MONEY_TOOLS.indexOf(def.id) !== -1) {
+      var cWrap = document.createElement('div');
+      cWrap.className = 'field';
+      var cLabel = document.createElement('label');
+      cLabel.setAttribute('for', 'tool-currency');
+      cLabel.textContent = 'Currency';
+      cWrap.appendChild(cLabel);
+      var cSel = document.createElement('select');
+      Object.keys(CURRENCIES).forEach(function (code) {
+        var opt = document.createElement('option');
+        opt.value = code; opt.textContent = code + ' (' + CURRENCIES[code] + ')'; cSel.appendChild(opt);
+      });
+      cSel.value = currentCurrency;
+      cSel.id = 'tool-currency';
+      cSel.name = 'currency';
+      cSel.addEventListener('change', function () { setCurrency(cSel.value); });
+      cWrap.appendChild(cSel);
+      form.appendChild(cWrap);
+    }
     def.inputs.forEach(function (inp) {
       var wrap = document.createElement('div');
       wrap.className = 'field';
@@ -440,6 +484,8 @@
           sel.value = inp.def;
         });
       }
+      var cSel2 = form.querySelector('#tool-currency');
+      if (cSel2) cSel2.value = currentCurrency;
       var out = document.getElementById('toolResult');
       if (out) out.innerHTML = '<p class="muted">Enter values and press Calculate.</p>';
     });
@@ -452,6 +498,8 @@
       if (!el) return;
       vals[inp.id] = inp.type === 'number' ? num(el.value) : el.value;
     });
+    var cEl = form.querySelector('#tool-currency');
+    if (cEl) vals.currency = setCurrency(cEl.value);
     return vals;
   }
 
@@ -561,13 +609,65 @@
         }
       });
     }
+    /* P-C tools directory (mockup 05): search + category filter over
+       all 20 real tools. Cards open the workspace below; the chip
+       list stays in sync with the same filter. Every card is a real
+       DEFS tool — nothing nonfunctional is ever shown. */
+    var directory = document.getElementById('toolDirectory');
+    if (directory) {
+      var searchEl = document.getElementById('toolSearch');
+      var categoryEl = document.getElementById('toolCategory');
+      var countEl = document.getElementById('toolResultsCount');
+      var cats = F.toolCategories ? F.toolCategories(F.TOOLS) : [];
+      if (categoryEl && cats.length) {
+        categoryEl.innerHTML = '<option value="">All tools</option>' + cats.map(function (c) {
+          return '<option value="' + F.esc(c) + '">' + F.esc(c) + '</option>';
+        }).join('');
+      }
+      var renderDirectory = function () {
+        var query = searchEl ? searchEl.value : '';
+        var category = categoryEl ? categoryEl.value : '';
+        var matches = F.filterTools
+          ? F.filterTools(F.TOOLS, { query: query, category: category })
+          : F.TOOLS.slice();
+        /* Only tools with a real calculator definition get a card. */
+        matches = matches.filter(function (t) { return !!defById(t.id); });
+        directory.innerHTML = matches.length ? matches.map(function (t) {
+          return '<article class="card tool-card"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
+            '<a class="btn btn-outline" href="?tool=' + t.id + '" data-open-tool="' + t.id + '">Open tool →</a></article>';
+        }).join('') : '<p>No tools match your search. Try a different word, or choose All tools.</p>';
+        if (countEl) countEl.textContent = 'Showing ' + matches.length + ' of ' + F.TOOLS.length + ' tools.';
+        if (list && list.querySelectorAll) {
+          var visible = {};
+          matches.forEach(function (t) { visible[t.id] = true; });
+          list.querySelectorAll('button').forEach(function (b) {
+            b.hidden = !visible[b.getAttribute('data-tool')];
+          });
+        }
+      };
+      if (searchEl && searchEl.addEventListener) searchEl.addEventListener('input', renderDirectory);
+      if (categoryEl && categoryEl.addEventListener) categoryEl.addEventListener('change', renderDirectory);
+      if (directory.addEventListener) {
+        directory.addEventListener('click', function (e) {
+          var link = e.target && e.target.closest ? e.target.closest('[data-open-tool]') : null;
+          if (!link) return;
+          e.preventDefault();
+          showTool(link.getAttribute('data-open-tool'));
+          var workspace = document.getElementById('toolWorkspace');
+          if (workspace && workspace.scrollIntoView) {
+            try { workspace.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { workspace.scrollIntoView(); }
+          }
+        });
+      }
+      renderDirectory();
+    }
     var params = new URLSearchParams(window.location.search);
     var wanted = params.get('tool');
     if (document.getElementById('toolForm')) showTool(wanted && defById(wanted) ? wanted : DEFS[0].id);
     var grid = document.getElementById('toolGridHome');
     if (grid) {
       grid.innerHTML = F.TOOLS.slice(0, 8).map(function (t) {
-        return '<article class="card tool-card reveal visible"><h3>' + F.esc(t.name) + '</h3><p class="card-tag">' + F.esc(t.category) + '</p><p>' + F.esc(t.description) + '</p>' +
+        return '<article class="card tool-card reveal visible"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
           '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a></article>';
       }).join('');
     }

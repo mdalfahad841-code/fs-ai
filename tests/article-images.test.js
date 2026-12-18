@@ -71,7 +71,7 @@ describe('article cards carry the picture', () => {
     for (const a of F.ARTICLES) {
       const card = F.articleCard(a);
       assert.ok(
-        card.includes('<img class="card-img" src="/images/articles/article-' + a.id + '.jpg" alt="" loading="lazy" width="1600">'),
+        card.includes('<img class="card-img" src="/images/articles/article-' + a.id + '.jpg" alt="" loading="lazy" decoding="async" width="1600">'),
         'card ' + a.id,
       );
       assert.ok(card.indexOf('card-img') < card.indexOf('card-tag'), 'card ' + a.id + ': image comes before the tag');

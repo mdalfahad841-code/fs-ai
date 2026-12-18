@@ -9,7 +9,7 @@
   var root = document.getElementById('showcase');
   if (!root) return;
   var stops = [
-    { time: 'Room 01 · Live — The FS AI studio', title: 'Eight divisions, one small studio', items: [['One Platform. Multiple Possibilities.', 'Free, practical guides across eight divisions. Scroll, and the room folds up from its ink plan and tours you from morning to night.']], cta: ['Explore divisions', '#divisions'] },
+    { time: 'Room 01 · Live — The FS AI studio', title: 'Eight divisions, one small studio', items: [['Free guides, one studio', 'Practical guides across eight divisions. Watch the room tour, drag to look around, or tap a zone to fly to it.']], cta: ['Explore divisions', '#divisions'] },
     { time: 'Zones 01–02 · Live', title: 'Start with the machines', items: [['Automotive', 'Plain-language car care and maintenance checklists you can follow step by step.'], ['AI & Technology', 'What AI tools actually do, explained simply — no hype, just how they help.']], cta: ['Read Automotive', 'pages/division?division=automotive'] },
     { time: 'Zones 03–04 · Live', title: 'Gear and money, made clear', items: [['Gadgets & Electronics', 'Everyday devices explained — what to check, what matters, what to skip.'], ['Finance & Money Education', 'Budgeting and money basics in simple words, for learning — not financial advice.']], cta: ['Read Finance & Money', 'pages/division?division=finance-money'] },
     { time: 'Zones 05–06 · Live', title: 'See the world, use the tools', items: [['Travel & Lifestyle', 'Practical travel and everyday-living guides, written to be used, not skimmed.'], ['Digital Tools & Utilities', 'Free online tools and utilities, explained in short, clear steps.']], cta: ['Use free tools', 'pages/tools'] },
@@ -101,40 +101,23 @@
   zoneBtns.forEach(function (b) {
     b.addEventListener('click', function () { renderZone(parseInt(b.getAttribute('data-zone'), 10)); });
   });
-  var lastProgress = null;
-  function onScroll() {
-    var track = root.querySelector('.showcase-track');
-    var r = track.getBoundingClientRect();
-    var total = Math.max(1, track.offsetHeight - window.innerHeight);
-    var p = Math.min(1, Math.max(0, -r.top / total));
-    window.__fsaiShowcase.progress = p;
-    /* Real scroll input wins over auto tour and zone focus. The
-       first call only records where the page loaded. */
-    if (lastProgress !== null && Math.abs(p - lastProgress) > 0.0005) {
-      window.__fsaiShowcase.mode = 'scroll';
-      window.__fsaiShowcase.lastInteract = performance.now();
-      render(Math.min(stops.length - 1, Math.floor(p * stops.length)));
-    }
-    lastProgress = p;
-  }
-  var ticking = false;
-  window.addEventListener('scroll', function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(function () { onScroll(); ticking = false; }); }
-  }, { passive: true });
-  onScroll();
-  render(Math.min(stops.length - 1, Math.floor(window.__fsaiShowcase.progress * stops.length)));
+  render(0);
 
   var skip = document.getElementById('showcaseSkip');
   if (skip) skip.addEventListener('click', function () {
-    var t = document.getElementById('main');
+    var t = document.getElementById('featured') || document.getElementById('main');
     if (t) t.scrollIntoView({ behavior: 'smooth' });
   });
   var prog = document.getElementById('showcaseProgress');
   if (prog) prog.addEventListener('click', function () {
-    var track = root.querySelector('.showcase-track');
-    var total = track.offsetHeight - window.innerHeight;
-    var next = Math.min(stops.length - 1, current + 1);
-    window.scrollTo({ top: track.offsetTop + total * (next / stops.length) + 4, behavior: 'smooth' });
+    /* Compact section: the progress button steps the tour to the
+       next stop; the scene glides there, then the auto tour resumes
+       after idle (hybrid-scene.js arbitration). */
+    var next = (current + 1) % stops.length;
+    window.__fsaiShowcase.progress = next / (stops.length - 1);
+    window.__fsaiShowcase.mode = 'scroll';
+    window.__fsaiShowcase.lastInteract = performance.now();
+    render(next);
   });
 
   /* Lazy 3D: after first paint, on idle, only when worthwhile. */

@@ -2,19 +2,12 @@
 (function () {
   'use strict';
 
-  /* Theme resolution: the saved choice wins; with no saved choice the
-     OS preference decides; otherwise dark (the default). The pre-paint
-     snippet in <head> (index.html, pages/*.html) implements the same
-     resolution — keep the two in sync. */
-  function resolveTheme(saved, prefersLight) {
-    if (saved === 'light') return 'light';
-    if (saved === 'dark') return 'dark';
-    return prefersLight ? 'light' : 'dark';
-  }
-  function systemPrefersLight() {
-    try {
-      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-    } catch (e) { return false; }
+  /* Theme resolution (P-B, 2026-12-18): light-first design. The saved
+     choice wins; with no saved choice the site opens light. The
+     pre-paint snippet in <head> (index.html, pages/*.html) implements
+     the same resolution — keep the two in sync. */
+  function resolveTheme(saved) {
+    return saved === 'dark' ? 'dark' : 'light';
   }
   function readSaved() {
     try { return localStorage.getItem('fsai-theme'); } catch (e) { return null; }
@@ -69,7 +62,12 @@
       var p = stripHtml(path);
       var h = stripHtml(href);
       if ((p === '/' || p.endsWith('/index')) && (h === '/' || h === '../' || h === 'index' || h.endsWith('/index'))) a.classList.add('active');
-      if (p.indexOf('/division') !== -1 && h.indexOf('division') !== -1) a.classList.add('active');
+      /* P-C: only the open division's own link is active — the old
+         substring match lit up all 8 category links at once. */
+      if (p.indexOf('/division') !== -1 && h.indexOf('division?division=') !== -1) {
+        var slug = new URLSearchParams(window.location.search || '').get('division');
+        if (slug && h.indexOf('division=' + slug) !== -1) a.classList.add('active');
+      }
       if (p.indexOf('/tools') !== -1 && h.indexOf('tools') !== -1) a.classList.add('active');
       if (p.indexOf('/dashboard') !== -1 && h.indexOf('dashboard') !== -1) a.classList.add('active');
     });
@@ -95,7 +93,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     /* Apply the saved/system theme (the <head> snippet already did
        this before first paint; re-applying is idempotent). */
-    applyTheme(resolveTheme(readSaved(), systemPrefersLight()));
+    applyTheme(resolveTheme(readSaved()));
     highlightActiveNav();
     observeHeaderForNav();
   });

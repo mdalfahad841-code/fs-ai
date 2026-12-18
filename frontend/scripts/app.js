@@ -21,6 +21,11 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    bookmark: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    wrench: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
     /* Footer social brand marks (icons-only footer, owner order
        2026-11-27): same 1.5-stroke line language as the rest of the
        set — YouTube / Instagram are the Feather glyphs, Pinterest is a
@@ -225,8 +230,7 @@
     name: 'FS AI', fullName: 'FAHAD SOMRAT AI', tagline: 'One Platform. Multiple Possibilities.',
     hero: 'EXPLORE MORE. KNOW MORE. DO MORE.',
     founder: 'Fahad Somrat',
-    revenue: '$0.00', traffic: 'Data unavailable',
-    contactEmail: 'mdalfahad841@gmail.com'
+    revenue: '$0.00', traffic: 'Data unavailable'
   };
 
   function divisionById(id) { return DIVISIONS.find(function (d) { return d.id === id; }) || null; }
@@ -704,6 +708,159 @@
     });
   })();
 
+
+  /* P-C (2026-12-18): article + division + tools helpers. Pure and
+     honest: featured = newest real article, no popularity signal is
+     invented anywhere (there is no view-count data to rank by). */
+  function sortOldestFirst(a, b) {
+    var d = String(a.date).localeCompare(String(b.date));
+    return d !== 0 ? d : a.id - b.id;
+  }
+  /* Prev/next in the site sequence: the article's own division in
+     topic order (date ascending, ties by id — the same order
+     divisionTopicNo numbers). Ends return null, never a wrap-around
+     link dressed as "next". */
+  function prevNextArticle(current, list) {
+    var items = Array.isArray(list) ? list : ARTICLES;
+    if (!current) return { prev: null, next: null };
+    var same = items.filter(function (x) { return x && x.division === current.division; }).sort(sortOldestFirst);
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].id === current.id) {
+        return { prev: same[i - 1] || null, next: same[i + 1] || null };
+      }
+    }
+    return { prev: null, next: null };
+  }
+  function divisionCategories(list) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (a) {
+      if (a && a.category && !seen[a.category]) { seen[a.category] = true; out.push(a.category); }
+    });
+    return out.sort(function (x, y) { return x.localeCompare(y); });
+  }
+  /* Search-within-category + category filter + sort for a division
+     list. Query matches title/excerpt/category (case-insensitive).
+     Sort: 'newest' (default) / 'oldest' / 'title'. Input never
+     mutated. */
+  function filterDivisionArticles(list, opts) {
+    var o = opts || {};
+    var q = String(o.query || '').trim().toLowerCase();
+    var cat = o.category || '';
+    var out = (Array.isArray(list) ? list : []).filter(function (a) {
+      if (!a) return false;
+      if (cat && a.category !== cat) return false;
+      if (!q) return true;
+      return (a.title + ' ' + (a.excerpt || '') + ' ' + (a.category || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    if (o.sort === 'oldest') out.sort(sortOldestFirst);
+    else if (o.sort === 'title') out.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    else out.sort(sortLatestFirst);
+    return out;
+  }
+  function toolCategories(list) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(list) ? list : TOOLS).forEach(function (t) {
+      if (t && t.category && !seen[t.category]) { seen[t.category] = true; out.push(t.category); }
+    });
+    return out;
+  }
+  /* Tools directory search + category filter over the real TOOLS
+     metadata (name/description/category). Only real, working tools
+     exist in TOOLS, so a filtered card can never be nonfunctional. */
+  function filterTools(list, opts) {
+    var o = opts || {};
+    var q = String(o.query || '').trim().toLowerCase();
+    var cat = o.category || '';
+    return (Array.isArray(list) ? list : TOOLS).filter(function (t) {
+      if (!t) return false;
+      if (cat && t.category !== cat) return false;
+      if (!q) return true;
+      return (t.name + ' ' + (t.description || '') + ' ' + (t.category || '')).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  /* P-B (2026-12-18): reading time from the real body word count
+     (200 wpm, minimum 1). No body -> no claim (empty string). */
+  function readingTime(a) {
+    var body = a && typeof a.body === 'string' ? a.body : '';
+    var words = body.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (!words) return '';
+    return Math.max(1, Math.round(words / 200)) + ' min read';
+  }
+
+  /* P-B saved articles: localStorage only (no account, nothing leaves
+     the device). Stored as a JSON array of article ids under
+     'fsai-saved'. Every access is guarded — private mode / quota /
+     corrupt JSON all degrade to "nothing saved", never an error. */
+  var SAVED_KEY = 'fsai-saved';
+  function savedIds() {
+    try {
+      var raw = localStorage.getItem(SAVED_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.map(Number).filter(function (n) { return isFinite(n) && n > 0; });
+    } catch (e) { return []; }
+  }
+  function isSaved(id) { return savedIds().indexOf(Number(id)) !== -1; }
+  function toggleSaved(id) {
+    var n = Number(id);
+    var list = savedIds();
+    var i = list.indexOf(n);
+    if (i === -1) list.push(n); else list.splice(i, 1);
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) {}
+    return i === -1;
+  }
+  function saveButton(a) {
+    var saved = isSaved(a.id);
+    return '<button type="button" class="save-btn" data-save-id="' + a.id + '" aria-pressed="' + (saved ? 'true' : 'false') +
+      '" aria-label="' + (saved ? 'Remove from saved: ' : 'Save for later: ') + esc(a.title) + '">' +
+      svgIcon('bookmark') + '<span>' + (saved ? 'Saved' : 'Save') + '</span></button>';
+  }
+  function syncSaveButtons() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    var ids = savedIds();
+    document.querySelectorAll('[data-save-id]').forEach(function (btn) {
+      var saved = ids.indexOf(Number(btn.getAttribute('data-save-id'))) !== -1;
+      btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      var label = btn.querySelector ? btn.querySelector('span') : null;
+      if (label) label.textContent = saved ? 'Saved' : 'Save';
+    });
+    document.querySelectorAll('.saved-count').forEach(function (badge) {
+      badge.textContent = String(ids.length);
+      if (ids.length) badge.removeAttribute('hidden'); else badge.setAttribute('hidden', '');
+    });
+  }
+  function renderSaved(root) {
+    if (!root) return;
+    var ids = savedIds();
+    var items = ids.map(function (id) { return articleById(id); }).filter(Boolean);
+    if (!items.length) {
+      root.innerHTML = '<p class="muted">No saved guides yet. Tap Save on any guide and it will wait for you here, on this device.</p>';
+      return;
+    }
+    root.innerHTML = items.map(articleCard).join('');
+    fixArticleLinks(root);
+    refreshReveal();
+  }
+  /* Delegated save clicks: cards render late and re-render, so bind
+     once on document (same pattern as the theme toggle). */
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (e) {
+      var target = (e && e.target) || null;
+      if (!target || typeof target.closest !== 'function') return;
+      var btn = target.closest('[data-save-id]');
+      if (!btn) return;
+      toggleSaved(btn.getAttribute('data-save-id'));
+      syncSaveButtons();
+      var savedGrid = document.getElementById('savedGrid');
+      if (savedGrid) renderSaved(savedGrid);
+      syncSaveButtons();
+    });
+  }
+
+
   window.FSAI = {
     SITE: SITE, DIVISIONS: DIVISIONS, ARTICLES: ARTICLES, TOOLS: TOOLS, AGENTS: AGENTS, ACCOUNTS: ACCOUNTS,
     DISCLAIMER: GENERAL_DISCLAIMER,
@@ -711,7 +868,10 @@
     articleImage: articleImage,
     relatedArticles: relatedArticles,
     seriesForArticle: seriesForArticle, renderSeriesNav: renderSeriesNav,
-    countsByDivision: countsByDivision, formatDate: formatDate, esc: esc, stripDraftBanner: stripDraftBanner,
+    countsByDivision: countsByDivision, formatDate: formatDate, esc: esc, readingTime: readingTime,
+    savedIds: savedIds, isSaved: isSaved, toggleSaved: toggleSaved, renderSaved: renderSaved, syncSaveButtons: syncSaveButtons, stripDraftBanner: stripDraftBanner,
+    saveButton: saveButton, prevNextArticle: prevNextArticle, divisionCategories: divisionCategories,
+    filterDivisionArticles: filterDivisionArticles, toolCategories: toolCategories, filterTools: filterTools,
     renderBody: renderBody, isMarkdownBody: isMarkdownBody, renderMarkdownBody: renderMarkdownBody,
     sanitizeArticleHtml: sanitizeArticleHtml,
     liveReady: liveReady, mapLiveArticle: mapLiveArticle, mergeLiveArticles: mergeLiveArticles, applyLiveArticles: applyLiveArticles
@@ -719,25 +879,52 @@
 
   /* Shared rendering: header, footer, division grid, article cards, tools grid. */
   function renderHeader(active) {
-    // Phase 3, Priority 8: internal links use the clean route form
-    // (no ".html") — the canonical form. Home is "/" from the root
-    // and "../" from a sub-page.
-    var nav = [
-      ['/', 'Home'], ['pages/division', 'Divisions'], ['pages/tools', 'Tools']
-    ];
-    /* Pages live one level deeper; fix relative links when on a sub-page. */
+    /* P-B header (design pack): logo, 8 category links, search pill,
+       theme toggle, hamburger (panel at <=1180px). Internal links use
+       the clean route form (no ".html"). */
     var inPages = window.location.pathname.indexOf('/pages/') !== -1;
     var prefix = inPages ? '../' : '';
-    var links = nav.map(function (n) {
-      var href = n[0] === '/' ? '/' : (n[0].indexOf('pages/') === 0 ? (inPages ? n[0].replace('pages/', '') : n[0]) : prefix + n[0]);
-      var cls = (active === n[1]) ? ' class="active" aria-current="page"' : '';
-      return '<a href="' + href + '"' + cls + '>' + n[1] + '</a>';
-    }).join('');
+    var catHref = function (d) { return (inPages ? '' : 'pages/') + 'division?division=' + d.id; };
+    var navLabel = { 'ai-technology': 'AI & Tech', 'gadgets-electronics': 'Gadgets', 'finance-money': 'Finance', 'travel-lifestyle': 'Travel', 'health-wellness': 'Health', 'education-learning': 'Education' };
+    var links = DIVISIONS.map(function (d) {
+      return '<a href="' + catHref(d) + '">' + esc(navLabel[d.id] || d.short) + '</a>';
+    }).join('') + '<a href="' + (inPages ? 'tools' : 'pages/tools') + '"' +
+      (active === 'Tools' ? ' class="active" aria-current="page"' : '') + '>Tools</a>';
     return '<header class="site-header"><div class="wrap header-inner">' +
-      '<a class="brand" href="' + (prefix || '/') + '"><span class="brand-mark">FS</span><span class="brand-text"><strong>FS AI</strong><small>Fahad Somrat AI</small></span></a>' +
-      '<nav class="main-nav" aria-label="Main navigation">' + links + '</nav>' +
-      '<div class="header-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light and dark theme">' + svgIcon('sun', 'icon-sun') + svgIcon('moon', 'icon-moon') + '</button>' +
-      '<button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">' + svgIcon('menu') + '</button></div></div></header>';
+      '<a class="brand" href="' + (prefix || '/') + '" aria-label="FS AI home"><span class="brand-mark">FS</span><span class="brand-text"><strong>AI</strong><small>Fahad Somrat AI</small></span></a>' +
+      '<nav class="main-nav" aria-label="Categories">' + links + '</nav>' +
+      '<div class="header-actions">' +
+      '<div class="header-search" id="headerSearch">' +
+      '<button class="header-search-toggle" id="headerSearchToggle" type="button" aria-label="Open search" aria-expanded="false">' + svgIcon('search') + '</button>' +
+      '<form class="header-search-form" role="search" action="' + (prefix || '/') + '" method="get">' + svgIcon('search') +
+      '<label for="headerSearchInput" class="visually-hidden">Search guides, categories and tools</label>' +
+      '<input id="headerSearchInput" name="q" type="search" placeholder="Search guides..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="headerSearchResults" aria-autocomplete="list">' +
+      '</form>' +
+      '<div class="header-search-results" id="headerSearchResults" role="listbox" aria-label="Search results" hidden></div>' +
+      '</div>' +
+      '<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light and dark theme">' + svgIcon('sun', 'icon-sun') + svgIcon('moon', 'icon-moon') + '</button>' +
+      '<button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">' + svgIcon('menu') + '</button>' +
+      '</div></div></header>';
+  }
+
+  /* P-B mobile bottom nav (design pack): Home / Categories / Tools /
+     Saved. Saved is real — localStorage ids, count badge, list on the
+     homepage #saved section. Shown only at <=768px (main.css). */
+  function bottomNav(prefix, inPages) {
+    var path = (window.location && window.location.pathname) || '/';
+    var home = path === '/' || /\/index(\.html)?$/.test(path);
+    var item = function (href, icon, label, isActive, extra) {
+      return '<a href="' + href + '"' + (isActive ? ' class="active" aria-current="page"' : '') + '>' +
+        svgIcon(icon) + '<span>' + label + '</span>' + (extra || '') + '</a>';
+    };
+    var count = savedIds().length;
+    var badge = '<span class="saved-count"' + (count ? '' : ' hidden') + '>' + count + '</span>';
+    return '<nav class="bottom-nav" aria-label="Mobile">' +
+      item(prefix || '/', 'home', 'Home', home) +
+      item(inPages ? 'division' : 'pages/division', 'grid', 'Categories', path.indexOf('/division') !== -1) +
+      item(inPages ? 'tools' : 'pages/tools', 'wrench', 'Tools', path.indexOf('/tools') !== -1) +
+      item((prefix || '/') + '#saved', 'bookmark', 'Saved', false, badge) +
+      '</nav>';
   }
 
   function renderFooter() {
@@ -765,7 +952,8 @@
       '<p><a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div>' +
       '<div><h3>Accounts</h3><p class="footer-accounts">' + links + '</p></div>' +
       '<div><h3>On this site</h3><p>Articles: ' + ARTICLES.length + ' · Divisions: ' + DIVISIONS.length + ' · Tools: ' + TOOLS.length + '</p></div>' +
-      '</div><div class="wrap footer-bottom"><p>© 2026 FS AI — Fahad Somrat. All content is free to read. A product of FS AI © 2026. <a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div></footer>';
+      '</div><div class="wrap footer-bottom"><p>© 2026 FS AI — Fahad Somrat. All content is free to read. A product of FS AI © 2026. <a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div></footer>' +
+      bottomNav(prefix, inPages);
   }
 
   function articleCard(a) {
@@ -775,12 +963,16 @@
        production every rendered article is in ARTICLES, so it never runs. */
     var topicNo = divisionTopicNo(a);
     var noText = topicNo ? 'Topic ' + topicNo : articleNo(a.id);
-    return '<article class="card article-card reveal"><img class="card-img" src="' + articleImage(a) + '" alt="" loading="lazy" width="1600">' +
-      '<div class="card-tag">' + esc(a.division) + ' · ' + esc(a.category) + '</div>' +
+    var rt = readingTime(a);
+    return '<article class="card article-card reveal"><img class="card-img" src="' + articleImage(a) + '" alt="" loading="lazy" decoding="async" width="1600">' +
+      '<div class="card-tag">' + esc(a.division) + (a.category ? ' · ' + esc(a.category) : '') + '</div>' +
       '<h3><a href="pages/article?id=' + a.id + '">' + esc(a.title) + '</a></h3>' +
-      '<p>' + esc(a.excerpt) + '</p><time datetime="' + a.date + '">' + formatDate(a.date) + '</time> ' +
-      '<span class="article-no">' + noText + '</span> ' +
-      '<a class="read-more" href="pages/article?id=' + a.id + '">Read article →</a></article>';
+      '<p>' + esc(a.excerpt) + '</p>' +
+      '<div class="article-meta-row"><time datetime="' + a.date + '">' + formatDate(a.date) + '</time>' +
+      (rt ? '<span class="article-no">' + rt + '</span>' : '') +
+      '<span class="article-no">' + noText + '</span></div>' +
+      '<div class="card-actions"><a class="read-more" href="pages/article?id=' + a.id + '">Read article →</a>' +
+      saveButton(a) + '</div></article>';
   }
   /* articleCard links are written from the site root; fix them when rendered on a sub-page. */
   function fixArticleLinks(root) {
@@ -800,9 +992,12 @@
 
   function renderDivisions(root) {
     if (!root) return;
-    root.innerHTML = DIVISIONS.map(function (d) {
-      return '<article class="card division-card reveal">' + divisionPlate(d) +
-        '<div class="div-body"><h3>' + esc(d.name) + '</h3>' +
+    root.innerHTML = DIVISIONS.map(function (d, i) {
+      var no = String(i + 1).padStart(2, '0');
+      return '<article class="card division-card reveal"><div class="div-body">' +
+        '<div class="div-card-top"><span class="div-card-no">' + no + '</span>' +
+        '<span class="div-icon" style="color:' + d.color + '">' + svgIcon(d.icon) + '</span></div>' +
+        '<h3>' + esc(d.name) + '</h3>' +
         '<p class="div-tagline">' + esc(d.tagline) + '</p><p>' + esc(d.description) + '</p>' +
         '<p class="div-count">' + d.articleCount + ' article' + (d.articleCount === 1 ? '' : 's') + '</p>' +
         '<a class="btn btn-outline" href="pages/division?division=' + d.id + '">Explore ' + esc(d.short) + ' →</a></div></article>';
@@ -822,7 +1017,7 @@
   function renderTools(root) {
     if (!root) return;
     root.innerHTML = TOOLS.map(function (t) {
-      return '<article class="card tool-card reveal"><h3>' + esc(t.name) + '</h3><p class="card-tag">' + esc(t.category) + '</p><p>' + esc(t.description) + '</p>' +
+      return '<article class="card tool-card reveal"><p class="card-tag">' + esc(t.category) + '</p><h3>' + esc(t.name) + '</h3><p>' + esc(t.description) + '</p>' +
         '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a></article>';
     }).join('');
     fixArticleLinks(root);
@@ -843,8 +1038,10 @@
       '<div class="hero-preview-body"><p class="card-tag">' + esc(latest.division) + ' · ' + esc(latest.category) + '</p>' +
       '<h3><a href="pages/article?id=' + latest.id + '">' + esc(latest.title) + '</a></h3>' +
       '<p>' + esc(latest.excerpt) + '</p>' +
-      '<p class="hero-preview-meta"><time datetime="' + latest.date + '">' + formatDate(latest.date) + '</time></p>' +
-      '<a class="read-more" href="pages/article?id=' + latest.id + '">Read article →</a></div></article>';
+      '<p class="hero-preview-meta"><time datetime="' + latest.date + '">' + formatDate(latest.date) + '</time>' +
+      (readingTime(latest) ? ' · ' + readingTime(latest) : '') + '</p>' +
+      '<div class="card-actions"><a class="read-more" href="pages/article?id=' + latest.id + '">Read article →</a>' +
+      saveButton(latest) + '</div></div></article>';
   }
 
   window.FSAI.renderHeader = renderHeader;
@@ -910,14 +1107,40 @@
     if (hp) renderHeroPreview(hp);
     var dg = document.getElementById('divisionGrid');
     if (dg) renderDivisions(dg);
+    /* P-B homepage sections: Featured = the latest guide from each of
+       Automotive, AI & Technology and Finance & Money (real articles,
+       no popularity claim); Latest = newest 6; More guides = the next
+       6 after Latest, excluding Featured. Other pages keep the full
+       list render. */
+    var isHome = window.location.pathname === '/' || /\/index(\.html)?$/.test(window.location.pathname);
+    var sorted = ARTICLES.slice().sort(sortLatestFirst);
+    var featured = [];
+    if (isHome) {
+      ['Automotive', 'AI & Technology', 'Finance & Money'].forEach(function (name) {
+        var pick = sorted.find(function (a) { return a.division === name; });
+        if (pick) featured.push(pick);
+      });
+      var fg = document.getElementById('featuredGrid');
+      if (fg) renderArticles(fg, featured);
+    }
     var ag = document.getElementById('articleGrid');
-    if (ag) renderArticles(ag);
+    if (ag) renderArticles(ag, isHome ? sorted.slice(0, 6) : undefined);
+    if (isHome) {
+      var shown = {};
+      featured.concat(sorted.slice(0, 6)).forEach(function (a) { shown[a.id] = true; });
+      var more = sorted.filter(function (a) { return !shown[a.id]; }).slice(0, 6);
+      var mg = document.getElementById('moreGrid');
+      if (mg) renderArticles(mg, more);
+      var sg = document.getElementById('savedGrid');
+      if (sg) renderSaved(sg);
+    }
     var tg = document.getElementById('toolGrid');
     if (tg) renderTools(tg);
     var y = document.getElementById('year');
     if (y) y.textContent = '2026';
     renderDerivedCounts();
     refreshReveal();
+    syncSaveButtons();
   }
   document.addEventListener('DOMContentLoaded', function () {
     renderDerivedCounts();

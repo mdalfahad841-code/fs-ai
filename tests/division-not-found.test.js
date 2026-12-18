@@ -197,7 +197,7 @@ describe('frontend-data path: shipped division.html rendered', () => {
     await new Promise((r) => setImmediate(r)); // Phase 2: flush the liveReady microtask (see above)
     assert.equal(document.title, 'Automotive — FS AI');
     assert.match(els.divisionTitle.textContent, /Automotive/);
-    assert.equal(els.divisionArticlesHeading.textContent, 'Articles in Automotive');
+    assert.equal(els.divisionArticlesHeading.textContent, 'Latest guides'); // P-C mockup 03 heading (was 'Articles in Automotive')
     assert.match(els.divisionArticles.innerHTML, /EV Charging at Home/);
     assert.match(els.divisionArticles.innerHTML, /article\?id=1/, 'clean article link — no .html, per the 2026-11-20 indexing fix');
     assert.equal(els.divisionGrid.style.display, 'none', 'full grid stays hidden for a single division');

@@ -179,7 +179,7 @@ describe('themes and phone safety', () => {
   it('light-theme overrides exist for the quiet layer and the paper ramp', () => {
     const lightRules = CSS.match(/:root\[data-theme="light"\]/g) || [];
     assert.ok(lightRules.length >= 2, 'expected light-theme overrides in ui-styles.css, found ' + lightRules.length);
-    assert.ok(THEMES.includes('#f7f4ee'), 'light theme must use the warm paper ramp');
+    assert.ok(THEMES.includes('#f4f7fb'), 'light theme must use the P-B design-pack page colour');
   });
 
   it('no layout rule applies below desktop widths', () => {
@@ -210,13 +210,12 @@ describe('round 2 — illustration plates (2026-11-20)', () => {
     assert.equal(new Set(colors).size, 8, 'division colours must be distinct, found: ' + colors.join(', '));
   });
 
-  it('division cards open with a flat-colour plate carrying the scene and the index number', () => {
-    assert.match(APP, /divisionPlate\(d\)/);
+  it('division cards are numbered with an icon (P-B design pack); plates stay on hero/banner', () => {
+    assert.match(APP, /class="div-card-no"/);
+    assert.match(APP, /class="div-icon"/);
     assert.match(APP, /class="div-plate/);
     assert.match(APP, /div-plate-no/);
-    assert.match(APP, /divisionNo\(d\.id\)/);
-    assert.doesNotMatch(APP, /div-icon/, 'the tiny icon tile must stay replaced by the plate');
-    assert.doesNotMatch(APP, /div-dot/, 'the 8px dot must stay replaced by the plate');
+    assert.doesNotMatch(APP, /div-dot/, 'the 8px dot stays removed');
   });
 
   it('hero preview carries a tall cover plate with the latest guide number', () => {

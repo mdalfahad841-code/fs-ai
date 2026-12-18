@@ -30,10 +30,10 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
-<link rel="stylesheet" href="../styles/hybrid.css">
+<link rel="stylesheet" href="../styles/hybrid-pages.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -41,12 +41,34 @@
 <main id="main">
   <section class="section">
     <div class="wrap">
-      <div id="divisionBanner"></div>
+      <nav class="breadcrumb" id="divisionBreadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><span aria-current="page">Divisions</span></nav>
+      <p class="page-kicker" id="divisionKicker" hidden></p>
       <h1 id="divisionTitle" class="reveal-cine">All divisions</h1>
-      <p class="lead" id="divisionIntro">Eight divisions, one platform. Choose a division to see its articles.</p>
+      <p class="lead page-lead" id="divisionIntro">Eight divisions, one platform. Choose a division to see its articles.</p>
+      <div id="divisionBanner"></div>
+      <div id="divisionControls" hidden>
+        <div class="list-controls">
+          <div class="control-field grow">
+            <label for="divisionSearch">Search in this division</label>
+            <input type="search" id="divisionSearch" placeholder="Search guides…" autocomplete="off">
+          </div>
+          <div class="control-field">
+            <label for="divisionSort">Sort guides</label>
+            <select id="divisionSort">
+              <option value="newest" selected>Sort: Latest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="title">Sort: Title A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="category-filters" id="divisionCategories" role="group" aria-label="Filter by category"></div>
+      </div>
+      <div id="divisionFeatured"></div>
       <div class="grid" id="divisionGrid"><p class="muted grid-loading">Loading divisions…</p><noscript><ul class="clean"><li><a href="division?division=automotive">Automotive</a></li><li><a href="division?division=ai-technology">AI &amp; Technology</a></li><li><a href="division?division=gadgets-electronics">Gadgets &amp; Electronics</a></li><li><a href="division?division=finance-money">Finance &amp; Money</a></li><li><a href="division?division=travel-lifestyle">Travel &amp; Lifestyle</a></li><li><a href="division?division=digital-tools">Digital Tools</a></li><li><a href="division?division=health-wellness">Health &amp; Wellness</a></li><li><a href="division?division=education-learning">Education &amp; Learning</a></li></ul></noscript></div>
-      <h2 id="divisionArticlesHeading" style="margin-top:40px;">Articles</h2>
+      <h2 id="divisionArticlesHeading" class="section-title">Articles</h2>
+      <p class="results-count" id="divisionResultsCount" role="status" aria-live="polite"></p>
       <div class="grid" id="divisionArticles"><p class="muted grid-loading">Loading articles…</p></div>
+      <div id="divisionRelated"></div>
       <p class="muted" id="divisionBackLinks"><a href="../">← Back to home</a></p>
     </div>
   </section>
@@ -54,7 +76,8 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
-<script src="../scripts/animations.js"></script>
+<script src="../scripts/search.js"></script>
+<script defer src="../scripts/animations.js"></script>
 <script src="../scripts/hybrid-pages.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -81,6 +104,10 @@ document.addEventListener('DOMContentLoaded', function () {
     intro.textContent = 'There is no division called "' + state.slug + '". Please check the spelling, or browse all divisions.';
     heading.style.display = 'none';
     grid.innerHTML = '';
+    ['divisionControls', 'divisionFeatured', 'divisionRelated', 'divisionKicker', 'divisionResultsCount'].forEach(function (bid) {
+      var bel = document.getElementById(bid);
+      if (bel) bel.hidden = true;
+    });
     if (all) all.style.display = 'none';
     if (back) back.innerHTML = '<a href="division">← Browse all divisions</a> · <a href="../">← Back to home</a>';
     return;
@@ -126,16 +153,103 @@ document.addEventListener('DOMContentLoaded', function () {
     var banner = document.getElementById('divisionBanner');
     if (banner) banner.innerHTML = window.FSAI.divisionPlate(div, null, 'div-plate--banner', 'xMaxYMid meet');
     intro.textContent = div.description;
-    heading.textContent = 'Articles in ' + div.name;
+    heading.textContent = 'Latest guides';
+    /* P-C (mockup 03): breadcrumb + kicker, featured = the newest
+       real guide (no invented ranking), search-within-division,
+       category filters, sort. Helpers are feature-detected so an
+       older cached app.js still lists every guide. */
+    var crumbsEl = document.getElementById('divisionBreadcrumb');
+    if (crumbsEl) crumbsEl.innerHTML = '<a href="../">Home</a><span aria-hidden="true">/</span><a href="division">Divisions</a><span aria-hidden="true">/</span><span aria-current="page">' + window.FSAI.esc(div.name) + '</span>';
+    var kickerEl = document.getElementById('divisionKicker');
+    if (kickerEl) { kickerEl.textContent = div.name; kickerEl.hidden = false; }
     var list = window.FSAI.articlesByDivision(div.name);
-    if (list.length) {
-      grid.innerHTML = list.map(function (a) {
-        return '<article class="card article-card"><div class="card-tag">' + window.FSAI.esc(a.category) + '</div>' +
-          '<h3><a href="article?id=' + a.id + '">' + window.FSAI.esc(a.title) + '</a></h3>' +
-          '<p>' + window.FSAI.esc(a.excerpt) + '</p><time datetime="' + a.date + '">' + window.FSAI.formatDate(a.date) + '</time> <span class="article-no">Topic ' + window.FSAI.divisionTopicNo(a) + '</span></article>';
-      }).join('');
-    } else {
-      grid.innerHTML = '<p>No articles in this division yet.</p>';
+    var byNewest = function (x, y) { return x.date !== y.date ? (x.date < y.date ? 1 : -1) : y.id - x.id; };
+    var featured = list.length ? list.slice().sort(byNewest)[0] : null;
+    function cardHtml(a) {
+      var art = window.FSAI.readingTime ? window.FSAI.readingTime(a) : '';
+      return '<article class="card article-card"><img class="card-img" src="' + window.FSAI.articleImage(a) + '" alt="" loading="lazy" decoding="async" width="1600">' +
+        '<div class="card-tag">' + window.FSAI.esc(a.category) + (art ? ' · ' + art : '') + '</div>' +
+        '<h3><a href="article?id=' + a.id + '">' + window.FSAI.esc(a.title) + '</a></h3>' +
+        '<p>' + window.FSAI.esc(a.excerpt) + '</p><time datetime="' + a.date + '">' + window.FSAI.formatDate(a.date) + '</time> <span class="article-no">Topic ' + window.FSAI.divisionTopicNo(a) + '</span>' +
+        '<div class="card-actions"><a class="read-more" href="article?id=' + a.id + '">Read guide →</a>' +
+        (window.FSAI.saveButton ? window.FSAI.saveButton(a) : '') + '</div></article>';
+    }
+    var featuredEl = document.getElementById('divisionFeatured');
+    function renderFeatured(show) {
+      if (!featuredEl) return;
+      if (!show || !featured) { featuredEl.innerHTML = ''; return; }
+      var frt = window.FSAI.readingTime ? window.FSAI.readingTime(featured) : '';
+      featuredEl.innerHTML = '<h2 class="section-title">Featured in ' + window.FSAI.esc(div.name) + '</h2>' +
+        '<article class="card featured-card"><img class="card-img" src="' + window.FSAI.articleImage(featured) + '" alt="" loading="lazy" decoding="async" width="1600">' +
+        '<div class="featured-body"><div class="card-tag">' + window.FSAI.esc(featured.category) + (frt ? ' · ' + frt.toUpperCase() : '') + '</div>' +
+        '<h3><a href="article?id=' + featured.id + '">' + window.FSAI.esc(featured.title) + '</a></h3>' +
+        '<p>' + window.FSAI.esc(featured.excerpt) + '</p>' +
+        '<div class="card-actions"><a class="read-more" href="article?id=' + featured.id + '">Read guide →</a>' +
+        (window.FSAI.saveButton ? window.FSAI.saveButton(featured) : '') + '</div></div></article>';
+    }
+    var controlsEl = document.getElementById('divisionControls');
+    var searchEl = document.getElementById('divisionSearch');
+    var sortEl = document.getElementById('divisionSort');
+    var catsEl = document.getElementById('divisionCategories');
+    var countEl = document.getElementById('divisionResultsCount');
+    var activeCategory = '';
+    function applyFilters() {
+      var query = searchEl ? searchEl.value : '';
+      var sort = sortEl ? sortEl.value : 'newest';
+      var isDefault = !String(query || '').trim() && !activeCategory && sort === 'newest';
+      var matches = window.FSAI.filterDivisionArticles
+        ? window.FSAI.filterDivisionArticles(list, { query: query, category: activeCategory, sort: sort })
+        : list.slice().sort(byNewest);
+      /* Default view: featured wide card + the rest as latest, so no
+         guide is shown twice. Any search/filter/sort shows every
+         match in the grid and hides the featured card. */
+      renderFeatured(isDefault && list.length > 1);
+      var shown = isDefault && list.length > 1
+        ? matches.filter(function (a) { return !featured || a.id !== featured.id; })
+        : matches;
+      if (!list.length) {
+        grid.innerHTML = '<p>No articles in this division yet.</p>';
+      } else if (!shown.length) {
+        grid.innerHTML = '<p>No guides match your search. Try a different word, or clear the category filter.</p>';
+      } else {
+        grid.innerHTML = shown.map(cardHtml).join('');
+      }
+      if (countEl) {
+        countEl.textContent = list.length
+          ? 'Showing ' + matches.length + ' of ' + list.length + ' guide' + (list.length === 1 ? '' : 's') + ' in ' + div.name + '.'
+          : '';
+      }
+    }
+    if (controlsEl && list.length) controlsEl.hidden = false;
+    if (catsEl && window.FSAI.divisionCategories) {
+      var cats = window.FSAI.divisionCategories(list);
+      if (cats.length > 1) {
+        catsEl.innerHTML = [''].concat(cats).map(function (c) {
+          return '<button type="button" class="filter-chip" data-category="' + window.FSAI.esc(c) + '" aria-pressed="' + (c === '' ? 'true' : 'false') + '">' + (c === '' ? 'All categories' : window.FSAI.esc(c)) + '</button>';
+        }).join('');
+        if (catsEl.querySelectorAll) {
+          catsEl.querySelectorAll('[data-category]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              activeCategory = chip.getAttribute('data-category') || '';
+              catsEl.querySelectorAll('[data-category]').forEach(function (other) {
+                other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+              });
+              applyFilters();
+            });
+          });
+        }
+      }
+    }
+    if (searchEl && searchEl.addEventListener) searchEl.addEventListener('input', applyFilters);
+    if (sortEl && sortEl.addEventListener) sortEl.addEventListener('change', applyFilters);
+    applyFilters();
+    /* Related content: the other divisions, honestly labelled. */
+    var relatedEl = document.getElementById('divisionRelated');
+    if (relatedEl && window.FSAI.DIVISIONS) {
+      relatedEl.innerHTML = '<h2 class="section-title">More divisions</h2><ul class="related-divisions">' +
+        window.FSAI.DIVISIONS.filter(function (d) { return d.id !== div.id; }).map(function (d) {
+          return '<li><a href="division?division=' + d.id + '">' + window.FSAI.esc(d.name) + '</a></li>';
+        }).join('') + '<li><a href="tools">Free tools</a></li></ul>';
     }
     /* Hide the full grid when a single division is open, keep the choice visible. */
     if (all) all.style.display = 'none';

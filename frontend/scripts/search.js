@@ -1,4 +1,9 @@
-/* FS AI — full-text search over article titles, excerpts, divisions and categories. */
+/* FS AI — search over articles, divisions (categories) and tools.
+   P-B (2026-12-18): the homepage hero search and the header search
+   (every page) share this file. Results are grouped Articles /
+   Categories / Tools using searchArticles/searchDivisions/searchTools.
+   Empty, loading and error states are explicit; the header dropdown
+   is keyboard accessible (arrows + Enter + Esc). */
 (function () {
   'use strict';
   function searchArticles(query) {
@@ -28,12 +33,29 @@
   window.FSAI.searchDivisions = searchDivisions;
   window.FSAI.searchTools = searchTools;
 
-  /* A1.5/A1.6a (2026-11-23): the "Type to search all N articles."
-     hint lives directly under the search box (#searchCount), derived
-     from the merged list at runtime — never from hard-coded copy.
-     refreshSearchHint only rewrites the hint while the box is empty,
-     so it never clobbers a live "N results for …" count; app.js
-     calls it from renderDerivedCounts after the live merge. */
+  /* Grouped search: capped per group so the dropdown stays scannable.
+     The hero results section shows the same groups, wider caps. */
+  function searchAll(query, caps) {
+    caps = caps || {};
+    return {
+      articles: searchArticles(query).slice(0, caps.articles || 5),
+      divisions: searchDivisions(query).slice(0, caps.divisions || 4),
+      tools: searchTools(query).slice(0, caps.tools || 4),
+      totalArticles: searchArticles(query).length
+    };
+  }
+  window.FSAI.searchAll = searchAll;
+
+  function inPages() { return window.location.pathname.indexOf('/pages/') !== -1; }
+  function fixLinks(root) {
+    if (!inPages() || !root || !root.querySelectorAll) return;
+    root.querySelectorAll('a[href^="pages/"]').forEach(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/^pages\//, ''));
+    });
+  }
+
+  /* A1.5/A1.6a: the hint under the hero search box derives from the
+     merged list at runtime — never hard-coded copy. */
   function searchHint() {
     return 'Type to search all ' + window.FSAI.ARTICLES.length + ' articles.';
   }
@@ -47,6 +69,123 @@
   window.FSAI.refreshSearchHint = refreshSearchHint;
   window.FSAI.searchHint = searchHint;
 
+  function groupedHtml(groups, q) {
+    var F = window.FSAI;
+    var html = '';
+    if (groups.articles.length) {
+      html += '<p class="search-group-title">Articles</p>' + groups.articles.map(function (a) {
+        return '<a class="search-result" role="option" href="pages/article?id=' + a.id + '"><strong>' +
+          F.esc(a.title) + '</strong><span>' + F.esc(a.division) + (a.category ? ' · ' + F.esc(a.category) : '') + '</span></a>';
+      }).join('');
+    }
+    if (groups.divisions.length) {
+      html += '<p class="search-group-title">Categories</p>' + groups.divisions.map(function (d) {
+        return '<a class="search-result" role="option" href="pages/division?division=' + d.id + '"><strong>' +
+          F.esc(d.name) + '</strong><span>' + F.esc(d.tagline) + '</span></a>';
+      }).join('');
+    }
+    if (groups.tools.length) {
+      html += '<p class="search-group-title">Tools</p>' + groups.tools.map(function (t) {
+        return '<a class="search-result" role="option" href="pages/tools?tool=' + t.id + '"><strong>' +
+          F.esc(t.name) + '</strong><span>' + F.esc(t.category) + ' · ' + F.esc(t.description) + '</span></a>';
+      }).join('');
+    }
+    if (!html) {
+      html = '<p class="search-state">No matches for "' + F.esc(q) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>';
+    }
+    return html;
+  }
+
+  /* ---------- Header search dropdown (delegated: header renders late) ---------- */
+  var activeIndex = -1;
+  function headerEls() {
+    return {
+      wrap: document.getElementById('headerSearch'),
+      input: document.getElementById('headerSearchInput'),
+      box: document.getElementById('headerSearchResults'),
+      toggle: document.getElementById('headerSearchToggle')
+    };
+  }
+  function closeHeaderSearch() {
+    var els = headerEls();
+    if (els.box) els.box.hidden = true;
+    if (els.input) { els.input.setAttribute('aria-expanded', 'false'); els.input.removeAttribute('aria-activedescendant'); }
+    if (els.wrap) els.wrap.classList.remove('open');
+    if (els.toggle) els.toggle.setAttribute('aria-expanded', 'false');
+    activeIndex = -1;
+  }
+  function renderHeaderSearch() {
+    var els = headerEls();
+    if (!els.input || !els.box) return;
+    var q = els.input.value.trim();
+    els.box.hidden = false;
+    els.input.setAttribute('aria-expanded', 'true');
+    activeIndex = -1;
+    if (!q) {
+      els.box.innerHTML = '<p class="search-state">Type to search guides, categories and tools.</p>';
+      return;
+    }
+    els.box.innerHTML = '<p class="search-state" role="status">Searching…</p>';
+    /* Local data is instant; the tick lets the loading state paint and
+       keeps typing responsive. A failure shows the error state. */
+    setTimeout(function () {
+      try {
+        if (els.input.value.trim() !== q) return;
+        els.box.innerHTML = groupedHtml(searchAll(q), q);
+        fixLinks(els.box);
+        els.box.querySelectorAll('.search-result').forEach(function (a, i) { a.id = 'headerSearchOption' + i; });
+      } catch (e) {
+        els.box.innerHTML = '<p class="search-state" role="alert">Search is unavailable right now. Browse the categories below instead.</p>';
+      }
+    }, 30);
+  }
+  function moveActive(delta) {
+    var els = headerEls();
+    if (!els.box || els.box.hidden) { renderHeaderSearch(); return; }
+    var items = els.box.querySelectorAll('.search-result');
+    if (!items.length) return;
+    activeIndex = (activeIndex + delta + items.length) % items.length;
+    items.forEach(function (a, i) { a.classList.toggle('is-active', i === activeIndex); });
+    if (els.input && items[activeIndex].id) els.input.setAttribute('aria-activedescendant', items[activeIndex].id);
+    if (items[activeIndex].scrollIntoView) items[activeIndex].scrollIntoView({ block: 'nearest' });
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'headerSearchInput') renderHeaderSearch();
+    });
+    document.addEventListener('focusin', function (e) {
+      if (e.target && e.target.id === 'headerSearchInput' && e.target.value.trim()) renderHeaderSearch();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e.target || e.target.id !== 'headerSearchInput') return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+      else if (e.key === 'Escape') { closeHeaderSearch(); e.target.blur(); }
+      else if (e.key === 'Enter') {
+        var els = headerEls();
+        var items = els.box ? els.box.querySelectorAll('.search-result') : [];
+        var pick = items[activeIndex] || items[0];
+        if (pick) { e.preventDefault(); window.location.href = pick.getAttribute('href'); }
+        /* No pick: let the form submit to the homepage ?q= search. */
+      }
+    });
+    document.addEventListener('click', function (e) {
+      var target = (e && e.target) || null;
+      if (!target || typeof target.closest !== 'function') return;
+      var els = headerEls();
+      if (target.closest('#headerSearchToggle')) {
+        var open = els.wrap && els.wrap.classList.toggle('open');
+        if (els.toggle) els.toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && els.input) { els.input.focus(); renderHeaderSearch(); }
+        else closeHeaderSearch();
+        return;
+      }
+      if (els.wrap && !els.wrap.contains(target)) closeHeaderSearch();
+    });
+  }
+
+  /* ---------- Homepage hero search ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     var input = document.getElementById('siteSearch');
     var results = document.getElementById('searchResults');
@@ -54,37 +193,31 @@
     if (!input || !results) return;
     function run() {
       var q = input.value;
-      var hits = searchArticles(q);
       if (!q.trim()) {
         if (count) count.textContent = searchHint();
         results.innerHTML = '';
         return;
       }
-      if (count) count.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for "' + q.trim() + '"';
-      if (!hits.length) {
-        results.innerHTML = '<p>No articles match "' + window.FSAI.esc(q.trim()) + '". Try a division name such as Automotive, or a word like budget, EV or workout.</p>';
-        return;
-      }
-      results.innerHTML = hits.map(function (a) {
-        return '<article class="card article-card"><div class="card-tag">' + window.FSAI.esc(a.division) + ' · ' + window.FSAI.esc(a.category) + '</div>' +
-          '<h3><a href="pages/article?id=' + a.id + '">' + window.FSAI.esc(a.title) + '</a></h3>' +
-          '<p>' + window.FSAI.esc(a.excerpt) + '</p><time datetime="' + a.date + '">' + window.FSAI.formatDate(a.date) + '</time></article>';
-      }).join('');
-      if (window.location.pathname.indexOf('/pages/') !== -1) {
-        results.querySelectorAll('a[href^="pages/"]').forEach(function (a) {
-          a.setAttribute('href', a.getAttribute('href').replace(/^pages\//, ''));
-        });
+      try {
+        var groups = searchAll(q, { articles: 12, divisions: 8, tools: 8 });
+        var total = groups.articles.length + groups.divisions.length + groups.tools.length;
+        if (count) count.textContent = groups.totalArticles + ' article result' + (groups.totalArticles === 1 ? '' : 's') + ' for "' + q.trim() + '"';
+        results.innerHTML = '<div class="card search-results-card"><h2>Search results</h2>' +
+          (total ? groupedHtml(groups, q.trim())
+                 : '<p class="search-state">No matches for "' + window.FSAI.esc(q.trim()) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>') +
+          '</div>';
+        fixLinks(results);
+      } catch (e) {
+        if (count) count.textContent = 'Search is unavailable right now.';
+        results.innerHTML = '<p class="search-state" role="alert">Search is unavailable right now. Browse the categories below instead.</p>';
       }
     }
     input.addEventListener('input', run);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); run(); results.scrollIntoView({ behavior: 'smooth' }); }
+      if (e.key === 'Escape') { input.value = ''; run(); }
     });
-    /* Show the derived hint under the box on load, before any typing. */
     run();
-    /* Pre-fill from ?q= when arriving from another page's search box.
-       Phase 2: wait for the live merge so a preset query can match a
-       newly published article too. */
     var params = new URLSearchParams(window.location.search);
     var preset = params.get('q');
     if (preset) {

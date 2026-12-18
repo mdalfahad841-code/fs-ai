@@ -269,13 +269,13 @@ describe('3.1 the binding race (regression)', () => {
     assert.equal(t.store['fsai-theme'], undefined, 'nothing persisted');
   });
 
-  it('NEW code: the same late render + click switches to light', () => {
+  it('NEW code: the same late render + click switches to dark (P-B light-first default)', () => {
     const t = makeNavSandbox(NAV_JS, {});
     t.fireDomReady();
     const late = t.renderHeaderLate();
     t.click(late.themeBtn);
-    assert.equal(t.theme(), 'light', 'delegated click must set data-theme=light');
-    assert.equal(t.store['fsai-theme'], 'light', 'choice persisted');
+    assert.equal(t.theme(), null, 'delegated click must switch light -> dark');
+    assert.equal(t.store['fsai-theme'], 'dark', 'choice persisted');
     assert.ok(t.events.includes('fsai:theme-change'), 'theme-change event dispatched');
   });
 
@@ -291,18 +291,17 @@ describe('3.1 the binding race (regression)', () => {
 /* 3.2 — toggle behaviour.                                             */
 /* ------------------------------------------------------------------ */
 describe('3.2 toggle switches dark <-> light and persists', () => {
-  it('click toggles to light, click again back to dark, state persisted each time', () => {
+  it('click toggles to dark, click again back to light, state persisted each time', () => {
     const t = makeNavSandbox(NAV_JS, {});
     t.fireDomReady();
     const late = t.renderHeaderLate();
-    t.click(late.themeBtn);
-    assert.equal(t.theme(), 'light');
-    assert.equal(t.store['fsai-theme'], 'light');
+    assert.equal(t.theme(), 'light', 'P-B: light-first default');
     t.click(late.themeBtn);
     assert.equal(t.theme(), null, 'dark is the absence of the attribute');
     assert.equal(t.store['fsai-theme'], 'dark');
     t.click(late.themeBtn);
     assert.equal(t.theme(), 'light');
+    assert.equal(t.store['fsai-theme'], 'light');
   });
 
   it('a click on the icon inside the button still toggles (closest, not target)', () => {
@@ -310,7 +309,7 @@ describe('3.2 toggle switches dark <-> light and persists', () => {
     t.fireDomReady();
     const late = t.renderHeaderLate();
     t.click(late.sun);
-    assert.equal(t.theme(), 'light', 'svg child click must reach the button via closest');
+    assert.equal(t.theme(), null, 'svg child click must reach the button via closest');
   });
 
   it('the toggle works on a re-rendered header (delegation survives innerHTML replacement)', () => {
@@ -318,19 +317,19 @@ describe('3.2 toggle switches dark <-> light and persists', () => {
     t.fireDomReady();
     const first = t.renderHeaderLate();
     t.click(first.themeBtn);
-    assert.equal(t.theme(), 'light');
+    assert.equal(t.theme(), null);
     // app.js re-renders the header: fresh button, same id.
     const second = t.renderHeaderLate();
     assert.notEqual(second.themeBtn, first.themeBtn, 'harness really replaced the button');
     t.click(second.themeBtn);
-    assert.equal(t.theme(), null, 'fresh button must toggle back without rebinding');
+    assert.equal(t.theme(), 'light', 'fresh button must toggle back without rebinding');
   });
 });
 
 /* ------------------------------------------------------------------ */
 /* 3.3 — saved choice / system preference on load.                     */
 /* ------------------------------------------------------------------ */
-describe('3.3 saved choice wins, else system preference, else dark', () => {
+describe('3.3 saved choice wins, else light (P-B light-first)', () => {
   it("saved 'light' applies on load", () => {
     const t = makeNavSandbox(NAV_JS, { saved: 'light' });
     t.fireDomReady();
@@ -349,10 +348,10 @@ describe('3.3 saved choice wins, else system preference, else dark', () => {
     assert.equal(t.theme(), 'light');
   });
 
-  it('no saved choice + system prefers dark -> dark (default)', () => {
+  it('no saved choice + system prefers dark -> light (P-B light-first default)', () => {
     const t = makeNavSandbox(NAV_JS, { prefersLight: false });
     t.fireDomReady();
-    assert.equal(t.theme(), null);
+    assert.equal(t.theme(), 'light');
   });
 
   it("saved 'light' beats a dark system preference", () => {
@@ -461,6 +460,6 @@ describe('3.6 pre-paint theme snippet in <head>', () => {
     assert.equal(runSnippet('light', false), 'light', "saved light wins");
     assert.equal(runSnippet('dark', true), null, "saved dark beats system light");
     assert.equal(runSnippet(null, true), 'light', 'no saved choice + system light -> light');
-    assert.equal(runSnippet(null, false), null, 'no saved choice + system dark -> dark');
+    assert.equal(runSnippet(null, false), 'light', 'no saved choice -> light (P-B light-first)');
   });
 });

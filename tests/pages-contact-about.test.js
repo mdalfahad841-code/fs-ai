@@ -52,9 +52,9 @@ describe('Contact / About / 404 pages', () => {
     assert.ok(html.includes('free articles'), 'generic articles wording');
   });
 
-  it('contact.html exists with the owner email and real social links only', () => {
+  it('contact.html exists with real social links only and no exposed owner email (P-A)', () => {
     const html = read('frontend/pages/contact.html');
-    assert.ok(html.includes('mailto:mdalfahad841@gmail.com'));
+    assert.ok(!html.includes('@gmail.com'), 'contact page must not expose the owner Gmail (P-A)');
     assert.ok(html.includes('https://github.com/mdalfahad841-code/fs-ai'));
     assert.ok(html.includes('https://www.youtube.com/@FSAI-e5f'));
     assert.ok(html.includes('https://www.pinterest.com/watchwithf/'));

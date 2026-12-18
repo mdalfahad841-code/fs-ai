@@ -28,12 +28,13 @@
 <link rel="stylesheet" href="styles/main.css">
 <link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/animations.css">
-<!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<!-- Theme before first paint: saved choice wins, else light (P-B light-first; see navigation.js). -->
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="styles/themes.css">
 <link rel="stylesheet" href="styles/ui-styles.css">
 <link rel="stylesheet" href="styles/hybrid.css">
 <link rel="stylesheet" href="styles/home-motion.css">
+<link rel="stylesheet" href="styles/home.css">
 <!-- Homepage motion gate (2026-12-17): only when motion is welcome
      (no reduced-motion / data-saver / 2G) may home-motion.css hold
      the entrance initial states; the class self-removes in 2.5 s
@@ -44,121 +45,108 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="siteHeader" data-active="Home"></div>
 
-<!-- Hybrid upgrade 2026-12-12 (owner-approved): 3D showcase hero on
-     top, existing fast content below. Static premium fallback renders
-     instantly; Three.js + scene lazy-load after first paint and only
-     when WebGL/reduced-motion/data-saver allow (hybrid-hero.js).
-     Hero wording below is byte-identical (rule A1.6). -->
-<section class="showcase" id="showcase" aria-label="FS AI studio showcase">
-  <div class="showcase-track">
-    <div class="showcase-stage">
-      <div class="showcase-plan" aria-hidden="true"><div class="showcase-room"></div></div>
-      <canvas id="showcaseScene" role="img" aria-label="3D FS AI night studio: a dark neon room with eight labeled division zones. The camera tours by itself; scroll, drag to orbit, or tap a zone to fly to it."></canvas>
-      <div class="showcase-copy">
-        <p class="showcase-kicker">The FS AI studio</p>
-        <p class="showcase-title brush">FS AI</p>
-        <svg class="brush-line" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 140 9, 200 5 S 285 4, 298 6" fill="none" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/></svg>
-        <p class="showcase-tagline">One Platform. Multiple Possibilities.</p>
-        <p class="showcase-sub">Eight divisions of free, practical guides — built into one small studio. Scroll, and the room tours you from morning to night.</p>
-        <span class="scroll-hint">Scroll to tour <span class="arrow" aria-hidden="true">↓</span></span>
-      </div>
-      <div class="showcase-card" id="showcaseCard" aria-live="polite">
-        <p class="time">Room 01 · Live — The FS AI studio</p>
-        <h2>Eight divisions, one small studio</h2>
-        <ul><li><b>One Platform. Multiple Possibilities.</b><span>Free, practical guides across eight divisions. Scroll, and the room folds up from its ink plan and tours you from morning to night.</span></li></ul>
-        <div class="cta-row"><a class="cta" href="#divisions">Explore divisions</a></div>
-      </div>
-      <div class="showcase-controls">
-        <div class="showcase-zones" role="group" aria-label="Fly to a division zone">
-          <button type="button" data-zone="0" aria-label="Zone 01: Automotive">01</button>
-          <button type="button" data-zone="1" aria-label="Zone 02: AI and Technology">02</button>
-          <button type="button" data-zone="2" aria-label="Zone 03: Gadgets and Electronics">03</button>
-          <button type="button" data-zone="3" aria-label="Zone 04: Finance and Money Education">04</button>
-          <button type="button" data-zone="4" aria-label="Zone 05: Travel and Lifestyle">05</button>
-          <button type="button" data-zone="5" aria-label="Zone 06: Digital Tools and Utilities">06</button>
-          <button type="button" data-zone="6" aria-label="Zone 07: Health and Wellness">07</button>
-          <button type="button" data-zone="7" aria-label="Zone 08: Education and Learning">08</button>
-        </div>
-        <button id="showcaseSkip" type="button">Skip intro</button>
-        <button class="showcase-progress" id="showcaseProgress" type="button" aria-label="Tour progress. Tap to go to the next stop.">
-          <span id="showcaseLabel">1 / 6 · Room 01</span>
-          <span class="track"><span class="fill" id="showcaseFill"></span></span>
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
 <main id="main" class="home">
+  <!-- P-B hero (2026-12-18): search-first navy panel from the design
+       pack, with the EXISTING hero wording byte-identical (rule A1.6)
+       and a single tagline (in the lead) + single Explore CTA. -->
   <section class="hero" aria-label="Introduction">
-    <!-- Marcelo "Expensive Trick" reel run 2026-12-05 (concept 1,
-         Live 3D hero): glowing cloud + concentric orbit rings, pure
-         CSS/SVG — no real 3D, no paid assets. Decorative only
-         (aria-hidden); the rings turn slowly via animations.css.
-         Hidden on stacked (phone/tablet) heroes in responsive.css. -->
-    <div class="hero-orbit" aria-hidden="true">
-      <svg viewBox="0 0 520 520" fill="none" aria-hidden="true">
-        <defs>
-          <filter id="fsaiCloudBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
-        </defs>
-        <g class="orbit-ring-spin-rev">
-          <circle class="orbit-ring" cx="260" cy="260" r="238"/>
-          <circle class="orbit-dot-warm" cx="260" cy="22" r="5"/>
-        </g>
-        <g class="orbit-ring-spin">
-          <circle class="orbit-ring" cx="260" cy="260" r="188"/>
-          <circle class="orbit-dot" cx="448" cy="260" r="4"/>
-        </g>
-        <circle class="orbit-ring" cx="260" cy="260" r="138"/>
-        <g class="orbit-cloud" filter="url(#fsaiCloudBlur)">
-          <circle cx="260" cy="250" r="72"/>
-          <circle cx="215" cy="275" r="48"/>
-          <circle cx="305" cy="278" r="44"/>
-          <circle cx="260" cy="215" r="40"/>
-        </g>
-        <circle class="orbit-dot" cx="260" cy="260" r="3"/>
-      </svg>
-    </div>
-    <div class="wrap hero-inner">
-      <div>
-        <h1>Explore more.<br>Know more.<br>Do more.</h1>
-        <p class="lead">One Platform. Multiple Possibilities. Eight divisions, free articles and free tools — cars, AI, gadgets, money, travel, health and learning, all in one place.</p>
-        <form class="search-box" role="search" action="#search" onsubmit="return false;">
-          <label for="siteSearch" class="skip-link">Search articles</label>
-          <input id="siteSearch" type="search" placeholder="Search articles" autocomplete="off">
-          <button class="btn btn-primary" type="submit">Search</button>
-        </form>
-        <p id="searchCount" class="muted" aria-live="polite">Type to search the articles.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href="#divisions">Explore divisions</a>
-          <a class="btn btn-outline" href="pages/tools">Use free tools</a>
+    <div class="wrap">
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <h1>Explore more.<br>Know more.<br>Do more.</h1>
+          <p class="lead">One Platform. Multiple Possibilities. Eight divisions, free articles and free tools — cars, AI, gadgets, money, travel, health and learning, all in one place.</p>
+          <form class="search-box" role="search" action="#search" onsubmit="return false;">
+            <label for="siteSearch" class="visually-hidden">Search articles</label>
+            <input id="siteSearch" type="search" placeholder="What do you want to learn today?" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+          <p id="searchCount" class="search-hint" aria-live="polite">Type to search the articles.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#divisions">Explore divisions</a>
+          </div>
+          <p class="hero-stats" id="heroStats">Divisions · articles · free tools</p>
         </div>
-        <p class="hero-stats" id="heroStats">Divisions · articles · free tools</p>
-      </div>
-      <div class="hero-preview-wrap">
-        <p class="hero-preview-label kicker">Latest guide</p>
-        <div id="heroPreview"></div>
+        <div class="hero-preview-wrap">
+          <p class="hero-preview-label kicker">Latest guide</p>
+          <div id="heroPreview"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="search" aria-label="Search results">
+  <section class="section section-search" id="search" aria-label="Search results">
     <div class="wrap">
       <div id="searchResults" aria-live="polite"></div>
     </div>
   </section>
 
-  <section class="section reveal-cine" id="divisions" aria-label="Divisions">
+  <!-- 3D room showcase (owner-ordered, all three camera modes:
+       auto tour / zone click / drag orbit), now a compact contained
+       section below the hero instead of a 340vh first screen.
+       Static fallback renders instantly; Three.js lazy-loads only
+       when WebGL/reduced-motion/data-saver allow (hybrid-hero.js). -->
+  <section class="section showcase-section" aria-label="FS AI studio showcase">
     <div class="wrap">
-      <div class="section-head"><p class="kicker">Divisions</p><h2>Eight divisions, one platform</h2><a href="pages/division">Browse all divisions →</a></div>
-      <div class="grid grid-bento" id="divisionGrid"><p class="muted grid-loading">Loading divisions…</p><noscript><ul class="clean"><li><a href="pages/division?division=automotive">Automotive</a></li><li><a href="pages/division?division=ai-technology">AI &amp; Technology</a></li><li><a href="pages/division?division=gadgets-electronics">Gadgets &amp; Electronics</a></li><li><a href="pages/division?division=finance-money">Finance &amp; Money</a></li><li><a href="pages/division?division=travel-lifestyle">Travel &amp; Lifestyle</a></li><li><a href="pages/division?division=digital-tools">Digital Tools</a></li><li><a href="pages/division?division=health-wellness">Health &amp; Wellness</a></li><li><a href="pages/division?division=education-learning">Education &amp; Learning</a></li></ul></noscript></div>
+      <div class="section-head"><div><p class="kicker">The FS AI studio</p><h2>Eight divisions, one platform</h2></div><p class="muted">Watch the tour, drag to look around, or tap a zone.</p></div>
+      <div class="showcase" id="showcase">
+        <div class="showcase-track">
+          <div class="showcase-stage">
+            <div class="showcase-plan" aria-hidden="true"><div class="showcase-room"></div></div>
+            <canvas id="showcaseScene" role="img" aria-label="3D FS AI night studio: a dark neon room with eight labeled division zones. The camera tours by itself; drag to orbit, or tap a zone to fly to it."></canvas>
+            <div class="showcase-copy">
+              <p class="showcase-kicker">The FS AI studio</p>
+              <p class="showcase-title brush">FS AI</p>
+              <svg class="brush-line" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 140 9, 200 5 S 285 4, 298 6" fill="none" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/></svg>
+              <p class="showcase-sub">Eight divisions of free, practical guides — built into one small studio.</p>
+              <span class="scroll-hint">Drag to look around <span class="arrow" aria-hidden="true">↓</span></span>
+            </div>
+            <div class="showcase-card" id="showcaseCard" aria-live="polite">
+              <p class="time">Room 01 · Live — The FS AI studio</p>
+              <h2>Eight divisions, one small studio</h2>
+              <ul><li><b>Free guides, one studio</b><span>Practical guides across eight divisions. Watch the room tour, drag to look around, or tap a zone to fly to it.</span></li></ul>
+              <div class="cta-row"><a class="cta" href="#divisions">Explore divisions</a></div>
+            </div>
+            <div class="showcase-controls">
+              <div class="showcase-zones" role="group" aria-label="Fly to a division zone">
+                <button type="button" data-zone="0" aria-label="Zone 01: Automotive">01</button>
+                <button type="button" data-zone="1" aria-label="Zone 02: AI and Technology">02</button>
+                <button type="button" data-zone="2" aria-label="Zone 03: Gadgets and Electronics">03</button>
+                <button type="button" data-zone="3" aria-label="Zone 04: Finance and Money Education">04</button>
+                <button type="button" data-zone="4" aria-label="Zone 05: Travel and Lifestyle">05</button>
+                <button type="button" data-zone="5" aria-label="Zone 06: Digital Tools and Utilities">06</button>
+                <button type="button" data-zone="6" aria-label="Zone 07: Health and Wellness">07</button>
+                <button type="button" data-zone="7" aria-label="Zone 08: Education and Learning">08</button>
+              </div>
+              <button id="showcaseSkip" type="button">Skip intro</button>
+              <button class="showcase-progress" id="showcaseProgress" type="button" aria-label="Tour progress. Tap to go to the next stop.">
+                <span id="showcaseLabel">1 / 6 · Room 01</span>
+                <span class="track"><span class="fill" id="showcaseFill"></span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section reveal-cine" aria-label="Latest articles">
+  <section class="section" id="featured" aria-label="Featured guides">
     <div class="wrap">
-      <div class="section-head"><p class="kicker">Latest articles</p><h2>Latest articles</h2><p class="muted" id="latestSubhead">Free articles across every division</p></div>
-      <div class="grid" id="articleGrid"><p class="muted grid-loading">Loading articles…</p><noscript><ul class="clean" id="noscriptArticleList">
+      <div class="section-head"><div><p class="kicker">Start here</p><h2>Featured guides</h2></div><p class="muted">The newest guide from Automotive, AI &amp; Technology and Finance &amp; Money.</p></div>
+      <div class="grid grid-3" id="featuredGrid"><p class="muted grid-loading">Loading articles…</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="divisions" aria-label="Divisions">
+    <div class="wrap">
+      <div class="section-head"><div><p class="kicker">Divisions</p><h2>Explore by category</h2></div><a class="section-link" href="pages/division">View all categories →</a></div>
+      <div class="grid grid-divisions" id="divisionGrid"><p class="muted grid-loading">Loading divisions…</p><noscript><ul class="clean"><li><a href="pages/division?division=automotive">Automotive</a></li><li><a href="pages/division?division=ai-technology">AI &amp; Technology</a></li><li><a href="pages/division?division=gadgets-electronics">Gadgets &amp; Electronics</a></li><li><a href="pages/division?division=finance-money">Finance &amp; Money</a></li><li><a href="pages/division?division=travel-lifestyle">Travel &amp; Lifestyle</a></li><li><a href="pages/division?division=digital-tools">Digital Tools</a></li><li><a href="pages/division?division=health-wellness">Health &amp; Wellness</a></li><li><a href="pages/division?division=education-learning">Education &amp; Learning</a></li></ul></noscript></div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Latest articles">
+    <div class="wrap">
+      <div class="section-head"><div><p class="kicker">Latest articles</p><h2>Latest articles</h2></div><p class="muted" id="latestSubhead">Free articles across every division</p></div>
+      <div class="grid grid-3" id="articleGrid"><p class="muted grid-loading">Loading articles…</p><noscript><ul class="clean" id="noscriptArticleList">
 <li><a href="pages/article?id=1">EV Charging at Home: A Complete Beginner's Guide</a></li>
 <li><a href="pages/article?id=2">Car Maintenance Checklist: 12 Things to Check Every Month</a></li>
 <li><a href="pages/article?id=3">Hybrid vs Petrol: Which Saves You More in 2026?</a></li>
@@ -188,23 +176,46 @@
     </div>
   </section>
 
-  <section class="section reveal-cine" aria-label="Tools showcase">
+  <section class="section" aria-label="More guides">
     <div class="wrap">
-      <div class="section-head"><p class="kicker">Free tools</p><h2>Free tools, ready to use</h2><a href="pages/tools" id="allToolsLink">All tools →</a></div>
-      <div class="grid" id="toolGridHome"><noscript><p><a href="pages/tools">Browse all free tools →</a></p></noscript></div>
-      <p class="muted">No sign-up, no download, no cost. Currency conversion uses a rate you enter yourself — this site never invents live rates.</p>
+      <div class="section-head"><div><p class="kicker">Keep reading</p><h2>More guides</h2></div><a class="section-link" href="pages/division">Browse all divisions →</a></div>
+      <div class="grid grid-3" id="moreGrid"></div>
     </div>
   </section>
 
-  <section class="section reveal-cine" aria-label="Articles by division">
+  <section class="section" id="saved" aria-label="Saved guides">
     <div class="wrap">
-      <div class="section-head"><h2>Articles per division</h2><p class="muted">Real counts from the articles on this site</p></div>
-      <div class="card"><canvas id="divisionChart" height="320" role="img" aria-label="Bar chart of articles per division"></canvas>
-      <ul class="clean" id="divisionChartFallback"></ul></div>
+      <div class="section-head"><div><p class="kicker">On this device</p><h2>Saved guides</h2></div><p class="muted">Saved guides stay in this browser. No account needed.</p></div>
+      <div class="grid grid-3" id="savedGrid"><p class="muted">No saved guides yet. Tap Save on any guide and it will wait for you here, on this device.</p></div>
     </div>
   </section>
 
-  <section class="section reveal-cine" aria-label="Newsletter">
+  <section class="section" aria-label="Tools showcase">
+    <div class="wrap">
+      <div class="section-head"><div><p class="kicker">Free tools</p><h2>Free tools, ready to use</h2></div><a class="section-link" href="pages/tools" id="allToolsLink">All tools →</a></div>
+      <div class="grid grid-4" id="toolGridHome"><noscript><p><a href="pages/tools">Browse all free tools →</a></p></noscript></div>
+      <p class="muted tools-note">No sign-up, no download, no cost. Currency conversion uses a rate you enter yourself — this site never invents live rates.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Why FS AI">
+    <div class="wrap">
+      <div class="section-head"><div><p class="kicker">Why FS AI</p><h2>Clear answers, free to read</h2></div></div>
+      <div class="grid grid-3 why-grid">
+        <article class="card"><h3>Free, with no account</h3><p>Every guide and tool is free to use. No sign-up, no download, no paywall.</p></article>
+        <article class="card"><h3>Simple English</h3><p>Short sentences and common words, so a hard topic stays easy to follow.</p></article>
+        <article class="card"><h3>Private by design</h3><p>Tools calculate in your browser and saved guides stay on your device.</p></article>
+      </div>
+      <div class="card chart-card">
+        <h3>Articles per division</h3>
+        <p class="muted">Real counts from the articles on this site</p>
+        <canvas id="divisionChart" height="320" role="img" aria-label="Bar chart of articles per division"></canvas>
+        <ul class="clean" id="divisionChartFallback"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Newsletter" id="newsletterSection" hidden>
     <div class="wrap">
       <div class="newsletter">
         <h2>Stay in the loop</h2>
@@ -220,11 +231,11 @@
 <script src="scripts/app.js"></script>
 <script src="scripts/navigation.js"></script>
 <script src="scripts/search.js"></script>
-<script src="scripts/charts.js"></script>
-<script src="scripts/animations.js"></script>
-<script src="scripts/tools.js"></script>
-<script src="scripts/newsletter.js"></script>
-<script src="scripts/hybrid-hero.js"></script>
+<script defer src="scripts/charts.js"></script>
+<script defer src="scripts/animations.js"></script>
+<script defer src="scripts/tools.js"></script>
+<script defer src="scripts/newsletter.js"></script>
+<script defer src="scripts/hybrid-hero.js"></script>
 <script defer src="assets/anime.umd.min.js"></script>
 <script defer src="assets/ola.min.js"></script>
 <script defer src="scripts/home-motion.js"></script>

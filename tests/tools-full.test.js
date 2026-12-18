@@ -99,7 +99,7 @@ describe('normal inputs — result matches hand-computed value', () => {
   const cases = [
     // [id, values, regexes that must all match the joined result lines]
     ['fuel-cost', { distance: 100, consumption: 8, price: 1.2 },
-      [/Fuel needed: 8\.00 litres/, /Total fuel cost: \$9\.60/]], // 100*8/100=8 L; 8*1.2=9.60
+      [/Fuel needed: 8\.00 litres/, /Total fuel cost: ৳9\.60/]], // 100*8/100=8 L; 8*1.2=9.60
     ['mileage', { distance: 400, fuel: 30 },
       [/Mileage: 13\.33 km per litre/, /Consumption: 7\.50 litres per 100 km/]], // 400/30=13.33; 30/400*100=7.5
     ['maintenance-planner', { lastDate: '2026-05-11', lastKm: 20000, intervalKm: 10000, intervalMonths: 6 },
@@ -107,11 +107,11 @@ describe('normal inputs — result matches hand-computed value', () => {
     ['tyre-pressure', { value: 32, from: 'PSI', to: 'bar' },
       [/32\.00 PSI = 2\.21 bar/]], // 32/14.5038=2.2062
     ['monthly-budget', { income: 1000 },
-      [/Needs \(50%\): \$500\.00/, /Wants \(30%\): \$300\.00/, /Savings \(20%\): \$200\.00/]],
+      [/Needs \(50%\): ৳500\.00/, /Wants \(30%\): ৳300\.00/, /Savings \(20%\): ৳200\.00/]],
     ['savings', { monthly: 100, rate: 5, years: 5 },
-      [/Total deposits: \$6000\.00/, /Future value: \$6800\.61/, /Interest earned: \$800\.61/]], // FV=100*((1+0.05/12)^60-1)/(0.05/12)=6800.61
+      [/Total deposits: ৳6000\.00/, /Future value: ৳6800\.61/, /Interest earned: ৳800\.61/]], // FV=100*((1+0.05/12)^60-1)/(0.05/12)=6800.61
     ['loan-payment', { amount: 10000, rate: 8, years: 5 },
-      [/Monthly payment: \$202\.76/, /Total paid: \$12165\.84/, /Total interest: \$2165\.84/]], // amortisation formula
+      [/Monthly payment: ৳202\.76/, /Total paid: ৳12165\.84/, /Total interest: ৳2165\.84/]], // amortisation formula
     ['currency-converter', { amount: 100, rate: 110, from: 'USD', to: 'BDT' },
       [/100\.00 USD = 11000\.00 BDT/]],
     ['storage-converter', { value: 1, from: 'GB', to: 'MB' },
@@ -125,11 +125,11 @@ describe('normal inputs — result matches hand-computed value', () => {
     ['file-size', { size: 500, speed: 50 },
       [/Estimated download time: 1m 20s \(80 seconds\)/]], // 500*8/50=80s
     ['travel-budget', { daily: 50, days: 5, transport: 200 },
-      [/Daily costs: \$250\.00/, /Transport: \$200\.00/, /Total trip budget: \$450\.00/]],
+      [/Daily costs: ৳250\.00/, /Transport: ৳200\.00/, /Total trip budget: ৳450\.00/]],
     ['distance-planner', { distance: 250, speed: 60, consumption: 8 },
       [/Travel time: 4h 10m/, /Fuel needed: 20\.00 litres/]], // 250/60=4h10m; 250*8/100=20
     ['trip-cost', { fuel: 60, tolls: 10, food: 20, days: 3, stay: 40, nights: 2 },
-      [/Total trip cost: \$210\.00/]], // 60+10+20*3+40*2=210
+      [/Total trip cost: ৳210\.00/]], // 60+10+20*3+40*2=210
     ['percentage', { mode: 'What is X% of Y?', x: 20, y: 250 },
       [/20\.00% of 250\.00 = 50\.00/]],
     ['percentage', { mode: 'X is what % of Y?', x: 50, y: 250 },
@@ -307,13 +307,13 @@ describe('boundary values', () => {
   const okCases = [
     // [id, values, regexes]
     ['fuel-cost', { distance: 1e9, consumption: 8, price: 1.2 },
-      [/Fuel needed: 80000000\.00 litres/, /Total fuel cost: \$96000000\.00/]],
+      [/Fuel needed: 80000000\.00 litres/, /Total fuel cost: ৳96000000\.00/]],
     ['savings', { monthly: 100, rate: 0, years: 5 },
-      [/Total deposits: \$6000\.00/, /Future value: \$6000\.00/, /Interest earned: \$0\.00/]],
+      [/Total deposits: ৳6000\.00/, /Future value: ৳6000\.00/, /Interest earned: ৳0\.00/]],
     ['savings', { monthly: 100, rate: 5, years: 100 },
-      [/Total deposits: \$120000\.00/, /Future value: \$3501106\.79/]],
+      [/Total deposits: ৳120000\.00/, /Future value: ৳3501106\.79/]],
     ['loan-payment', { amount: 10000, rate: 0, years: 5 },
-      [/Monthly payment: \$166\.67/, /Total paid: \$10000\.00/, /Total interest: \$0\.00/]],
+      [/Monthly payment: ৳166\.67/, /Total paid: ৳10000\.00/, /Total interest: ৳0\.00/]],
     ['storage-converter', { value: 1024, from: 'TB', to: 'B' },
       [/1024\.00 TB = 1125899906842624\.0000 B/]],
     ['internet-speed', { value: 1, from: 'Gbps', to: 'Kbps' },
@@ -323,7 +323,7 @@ describe('boundary values', () => {
     ['file-size', { size: 1, speed: 1 },
       [/Estimated download time: 8s \(8 seconds\)/]],
     ['travel-budget', { daily: 0, days: 5, transport: 0 },
-      [/Daily costs: \$0\.00/, /Total trip budget: \$0\.00/]], // 0 amounts are valid here
+      [/Daily costs: ৳0\.00/, /Total trip budget: ৳0\.00/]], // 0 amounts are valid here
     ['distance-planner', { distance: 599, speed: 300, consumption: 8 },
       [/Travel time: 2h 0m/]], // minute rollover: 599/300h = 1h 59.8m rounds to 2h 0m, not 1h 60m
     ['distance-planner', { distance: 119.9, speed: 60, consumption: 8 },
@@ -331,7 +331,7 @@ describe('boundary values', () => {
     ['distance-planner', { distance: 250, speed: 60, consumption: 0 },
       [/Travel time: 4h 10m/, /Fuel needed: 0\.00 litres/]],
     ['trip-cost', { fuel: 0, tolls: 0, food: 0, days: 0, stay: 0, nights: 0 },
-      [/Total trip cost: \$0\.00/]],
+      [/Total trip cost: ৳0\.00/]],
     ['maintenance-planner', { lastDate: '2026-05-31', lastKm: 20000, intervalKm: 10000, intervalMonths: 6 },
       [/Next service by date: 30 Nov 2026/]], // month-end clamp, not 1 Dec
     ['maintenance-planner', { lastDate: '2026-01-31', lastKm: 20000, intervalKm: 10000, intervalMonths: 1 },
@@ -555,7 +555,9 @@ describe('form rendering, submit, reset, mobile scroll (mini-DOM)', () => {
       FSAI.showTool(def.id);
       assert.equal(byId.toolTitle.textContent, def.name, def.id + ' title');
       // Join-compare (see above): def.inputs lives in the vm realm.
-      assert.equal(formInputIds(form).join(','), def.inputs.map((i) => 'tool-' + i.id).join(','), def.id + ' inputs');
+      const expectedIds = (FSAI.MONEY_TOOLS.includes(def.id) ? ['tool-currency'] : [])
+        .concat(def.inputs.map((i) => 'tool-' + i.id));
+      assert.equal(formInputIds(form).join(','), expectedIds.join(','), def.id + ' inputs');
       for (const inp of def.inputs) {
         const el = form.querySelector('#tool-' + inp.id);
         assert.equal(el.value, String(inp.def), `${def.id} input ${inp.id} default`);
@@ -571,7 +573,7 @@ describe('form rendering, submit, reset, mobile scroll (mini-DOM)', () => {
     out.scrollCalls = 0;
     form.onsubmit({ preventDefault: () => {} });
     assert.match(out.innerHTML, /Fuel needed: 8\.00 litres/);
-    assert.match(out.innerHTML, /Total fuel cost: \$9\.60/);
+    assert.match(out.innerHTML, /Total fuel cost: ৳960\.00/); // default price 120/litre (BDT-sensible, P-A): 8 x 120
     assert.equal(out.scrollCalls, 1, 'result must scrollIntoView once after Calculate');
   });
 
@@ -595,7 +597,7 @@ describe('form rendering, submit, reset, mobile scroll (mini-DOM)', () => {
     form.querySelector('#toolReset').click();
     assert.equal(form.querySelector('#tool-distance').value, '100');
     assert.equal(form.querySelector('#tool-consumption').value, '8');
-    assert.equal(form.querySelector('#tool-price').value, '1.2');
+    assert.equal(form.querySelector('#tool-price').value, '120');
     assert.match(out.innerHTML, /Enter values and press Calculate/);
   });
 
@@ -641,10 +643,12 @@ describe('form rendering, submit, reset, mobile scroll (mini-DOM)', () => {
   it('the mobile scroll fix is still present in tools.js (result + title)', () => {
     // Commits a7b984f / 8bd5558: after Calculate the result scrolls into view;
     // after picking a tool from the list the form title scrolls into view.
-    // Each site is a try { smooth } catch { plain } pair, so the smooth call
-    // appears exactly twice — once for the result, once for the title.
+    // P-C (2026-12-18) adds a third site: opening a tool from the
+    // directory card scrolls the workspace into view. Each site is a
+    // try { smooth } catch { plain } pair, so the smooth call appears
+    // exactly three times — result, title, workspace.
     const smoothCalls = (TOOLS_SRC.match(/\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/g) || []).length;
-    assert.equal(smoothCalls, 2, 'two smooth scrollIntoView calls (result + title) must be present');
+    assert.equal(smoothCalls, 3, 'three smooth scrollIntoView calls (result + title + workspace) must be present');
     assert.match(TOOLS_SRC, /Mobile fix: the result sits below the form/);
     assert.match(TOOLS_SRC, /Mobile: the form is now above the list/);
   });

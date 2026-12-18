@@ -301,7 +301,10 @@ describe('live loader: render after merge + page wiring', () => {
     made.fire();
     await new Promise((r) => setImmediate(r));
     assert.ok(made.els.siteFooter.innerHTML.includes('Articles: 25'));
-    assert.ok(made.els.articleGrid.innerHTML.includes("EV Charging at Home"));
+    /* P-B: homepage Latest shows the newest 6 only; the full static
+       list stays in the noscript fallback. */
+    assert.ok(made.els.articleGrid.innerHTML.includes('How to Plan a Road Trip'));
+    assert.ok(!made.els.articleGrid.innerHTML.includes('EV Charging at Home'));
   });
 
   it('article/division/search/charts pages gate their render on liveReady', () => {

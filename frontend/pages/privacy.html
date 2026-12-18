@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
 </head>
@@ -57,7 +57,7 @@
       <h2>Third parties</h2>
       <p>Pages are served by Cloudflare Pages and the API runs on Cloudflare Workers (free tier). Google Analytics is the only third-party analytics service. GitHub hosts the public source repository; YouTube and Pinterest are linked accounts only — this site does not connect to them via API and nothing is posted automatically.</p>
       <h2>Your choices</h2>
-      <p>You can block Analytics with a browser setting or extension, clear the stored theme choice from your browser, and unsubscribe from the newsletter at any time. To ask about data held about you, contact the site using the address on the home page footer (mdalfahad841@gmail.com).</p>
+      <p>You can block Analytics with a browser setting or extension, clear the stored theme choice from your browser, and unsubscribe from the newsletter at any time. To ask about data held about you, contact the site through the <a href="contact">Contact page</a>.</p>
       <h2>Changes</h2>
       <p>If this policy changes, the “Last updated” date above changes with it. The site will never quietly start selling data or charging readers — that would break the zero-cost promise this platform is built on.</p>
       <p class="muted"><a href="../">← Back to home</a> · <a href="terms">Terms</a></p>
@@ -67,6 +67,7 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
+<script src="../scripts/search.js"></script>
 <script src="../scripts/animations.js"></script>
 </body>
 </html>

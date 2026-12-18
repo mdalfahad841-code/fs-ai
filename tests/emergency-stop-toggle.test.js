@@ -232,16 +232,20 @@ describe('Emergency Stop toggle posts without a confirm gate (regression 2026-11
 
   it('neither toggle handler calls window.confirm (destructive deletes still do)', () => {
     const dashConfirms = (DASHBOARD_JS.match(/window\.confirm\(/g) || []).length;
-    // dashboard.js keeps confirm() only for article delete + division delete.
-    assert.equal(dashConfirms, 2, 'dashboard.js must have exactly 2 confirm() calls (the two deletes)');
+    // P-D (2026-12-18): confirm() also guards publish/unpublish,
+    // agent pause/disable, division deactivate, subscriber
+    // unsubscribe (dashboard.js) and bulk/workflow/settings/cancel
+    // actions (autonomy.js) — but never the E-Stop path (checked
+    // segment-by-segment below, the 2026-11-19 regression).
+    assert.equal(dashConfirms, 7, 'dashboard.js confirm() calls: 2 deletes + 5 P-D important actions');
     const autoConfirms = (AUTONOMY_JS.match(/window\.confirm\(/g) || []).length;
-    assert.equal(autoConfirms, 0, 'autonomy.js must have no confirm() calls');
+    assert.equal(autoConfirms, 7, 'autonomy.js confirm() calls: P-D bulk/workflow/settings/cancel only');
     // And the confirm() calls that remain must not sit on the E-Stop path.
     for (const [name, src, btnId] of [
       ['dashboard.js', DASHBOARD_JS, 'emergencyStopBtn'],
       ['autonomy.js', AUTONOMY_JS, 'autonomyStopBtn'],
     ]) {
-      const seg = src.slice(src.indexOf("el('" + btnId + "')"), src.indexOf("api('/api/admin/emergency-stop', { method: 'POST'"));
+      const seg = src.slice(src.lastIndexOf("var stopBtn = el('" + btnId + "')"), src.indexOf("api('/api/admin/emergency-stop', { method: 'POST'"));
       assert.ok(seg.length > 0, name + ': E-Stop handler must exist');
       assert.ok(!seg.includes('window.confirm('), name + ': E-Stop handler must not call window.confirm');
     }

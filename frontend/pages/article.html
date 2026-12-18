@@ -30,10 +30,10 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
-<link rel="stylesheet" href="../styles/hybrid.css">
+<link rel="stylesheet" href="../styles/hybrid-pages.css">
 </head>
 <body>
 <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
@@ -51,9 +51,10 @@
     <div class="article-body" id="articleBody">
       <p class="muted">Loading article…</p>
     </div>
-    <aside class="article-rail" id="articleRail" aria-label="In this guide"></aside>
+    <aside class="article-rail" id="articleRail" aria-label="On this page"></aside>
     </div>
     <div class="wrap" id="seriesNav"></div>
+    <div class="wrap" id="prevNextNav"></div>
     <div class="wrap">
       <h2>Related guides</h2>
       <div class="grid" id="relatedGrid"></div>
@@ -64,7 +65,8 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
-<script src="../scripts/animations.js"></script>
+<script src="../scripts/search.js"></script>
+<script defer src="../scripts/animations.js"></script>
 <script src="../scripts/hybrid-pages.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -162,16 +164,99 @@ document.addEventListener('DOMContentLoaded', function () {
   document.head.appendChild(crEl);
   var disclaimer = a.disclaimer || window.FSAI.DISCLAIMER;
   var showDisclaimer = !!a.disclaimer || div && (div.id === 'health-wellness' || div.id === 'finance-money');
+  /* P-C (mockup 04): visible breadcrumb, category kicker, standfirst,
+     byline + reading time + date, then a reader toolbar (text size,
+     save, copy link, share). Every helper is feature-detected so an
+     older cached app.js still renders the article. */
+  var rt = window.FSAI.readingTime ? window.FSAI.readingTime(a) : '';
+  var topicNo0 = window.FSAI.divisionTopicNo(a);
+  var crumbsHtml = '<nav class="breadcrumb" aria-label="Breadcrumb">' +
+    '<a href="../">Home</a><span aria-hidden="true">/</span>' +
+    (div ? '<a href="division?division=' + div.id + '">' + window.FSAI.esc(div.name) + '</a>' : '<span>' + window.FSAI.esc(a.division) + '</span>') +
+    (a.category ? '<span aria-hidden="true">/</span><span>' + window.FSAI.esc(a.category) + '</span>' : '') +
+    '</nav>';
+  var toolbar = '<div class="article-toolbar">' +
+    '<div class="font-size-control" role="group" aria-label="Text size"><span class="control-label" aria-hidden="true">Text size</span>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="small" aria-pressed="false" aria-label="Small text">A−</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="medium" aria-pressed="true" aria-label="Medium text">A</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="large" aria-pressed="false" aria-label="Large text">A+</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="xlarge" aria-pressed="false" aria-label="Extra large text">A++</button></div>' +
+    (window.FSAI.saveButton ? window.FSAI.saveButton(a) : '') +
+    '<button type="button" class="tool-btn" id="copyLinkBtn">Copy link</button>' +
+    '<button type="button" class="tool-btn" id="shareBtn">Share</button>' +
+    '<span class="article-share-status" id="shareStatus" role="status" aria-live="polite"></span></div>';
   body.innerHTML =
-    '<p class="card-tag">' + window.FSAI.esc(a.division) + ' · ' + window.FSAI.esc(a.category) + '</p>' +
+    crumbsHtml +
+    '<p class="card-tag">' + window.FSAI.esc(a.division) + (a.category ? ' · ' + window.FSAI.esc(a.category) : '') + '</p>' +
     '<h1 class="reveal-cine">' + window.FSAI.esc(a.title) + '</h1>' +
-    '<p class="article-meta"><span class="article-no">Topic ' + window.FSAI.divisionTopicNo(a) + '</span> · Published ' + window.FSAI.formatDate(a.date) + ' · FS AI · ' +
-    (div ? '<a href="division?division=' + div.id + '">' + window.FSAI.esc(div.name) + '</a>' : window.FSAI.esc(a.division)) + '</p>' +
-    '<figure class="article-hero"><img class="article-hero-img" src="' + window.FSAI.articleImage(a) + '" alt="' + window.FSAI.esc(a.title) + '" width="1600"></figure>' +
+    '<p class="article-standfirst">' + window.FSAI.esc(a.excerpt) + '</p>' +
+    '<p class="article-meta">By FS AI Editorial' + (rt ? ' · ' + rt : '') +
+    ' · Published ' + window.FSAI.formatDate(a.date) +
+    (topicNo0 ? ' · <span class="article-no">Topic ' + topicNo0 + '</span>' : '') + '</p>' +
+    toolbar +
+    '<figure class="article-hero"><img class="article-hero-img" src="' + window.FSAI.articleImage(a) + '" alt="' + window.FSAI.esc(a.title) + '" width="1600" fetchpriority="high" decoding="async"></figure>' +
     (showDisclaimer ? '<p class="disclaimer-banner" role="note"><strong>Disclaimer:</strong> ' + window.FSAI.esc(disclaimer) + '</p>' : '') +
-    '<p><strong>' + window.FSAI.esc(a.excerpt) + '</strong></p>' +
     (a.body ? '<div class="article-full">' + window.FSAI.renderBody(a.body) + '</div>' : '<p>The full text of this guide is coming soon.</p>') +
     '<p>Found this useful? Explore the <a href="tools">free tools</a> — including the calculators that go with this topic — or explore the related guides below.</p>';
+  /* Reader toolbar wiring: text size persists on this device only
+     (localStorage fsai-font-size); copy/share use the canonical URL. */
+  (function () {
+    var sizes = ['small', 'medium', 'large', 'xlarge'];
+    var savedSize = 'medium';
+    try {
+      var stored = window.localStorage && window.localStorage.getItem('fsai-font-size');
+      if (sizes.indexOf(stored) !== -1) savedSize = stored;
+    } catch (e) {}
+    function applySize(size) {
+      if (body.setAttribute) body.setAttribute('data-font-size', size);
+      if (body.querySelectorAll) {
+        body.querySelectorAll('[data-font-size-btn]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-font-size-btn') === size ? 'true' : 'false');
+        });
+      }
+    }
+    applySize(savedSize);
+    if (body.querySelectorAll) {
+      body.querySelectorAll('[data-font-size-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var size = btn.getAttribute('data-font-size-btn');
+          applySize(size);
+          try { if (window.localStorage) window.localStorage.setItem('fsai-font-size', size); } catch (e) {}
+        });
+      });
+    }
+    var status = document.getElementById('shareStatus');
+    function setStatus(msg) { if (status) status.textContent = msg; }
+    function copyLink() {
+      var done = function () { setStatus('Link copied.'); };
+      var fail = function () { setStatus('Copy this link: ' + canonical); };
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(canonical).then(done, fail);
+      } else if (typeof document !== 'undefined' && document.createElement && document.body) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = canonical;
+          document.body.appendChild(ta);
+          ta.select();
+          var okCopy = document.execCommand && document.execCommand('copy');
+          ta.remove();
+          if (okCopy) done(); else fail();
+        } catch (e) { fail(); }
+      } else { fail(); }
+    }
+    var copyBtn = document.getElementById('copyLinkBtn');
+    if (copyBtn && copyBtn.addEventListener) copyBtn.addEventListener('click', copyLink);
+    var shareBtn = document.getElementById('shareBtn');
+    if (shareBtn && shareBtn.addEventListener) {
+      shareBtn.addEventListener('click', function () {
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          navigator.share({ title: a.title + ' — FS AI', text: a.excerpt, url: canonical }).catch(function () {});
+        } else {
+          copyLink();
+        }
+      });
+    }
+  })();
   /* Marcelo "Expensive Trick" reel run 2026-12-05 (concept 2,
      Spatial Browsing rail): "IN THIS GUIDE" lists the article's
      own H2 sections as rows (numbered, anchor-linked) with a total
@@ -193,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       var topicNo = window.FSAI.divisionTopicNo(a);
       var totalRight = topicNo ? 'Topic ' + topicNo : window.FSAI.esc(a.division);
-      rail.innerHTML = '<p class="kicker">In this guide</p><ol class="rail-list">' + items.join('') + '</ol>' +
+      rail.innerHTML = '<p class="kicker">On this page</p><ol class="rail-list">' + items.join('') + '</ol>' +
         '<p class="rail-total"><span>' + heads.length + ' sections</span><strong>' + totalRight + '</strong></p>';
     } else {
       rail.innerHTML = '';
@@ -204,14 +289,35 @@ document.addEventListener('DOMContentLoaded', function () {
      the related section below. Empty string on articles outside any
      arc, so nothing extra appears there. */
   var seriesNav = document.getElementById('seriesNav');
-  seriesNav.innerHTML = window.FSAI.renderSeriesNav(a);
+  if (seriesNav) seriesNav.innerHTML = window.FSAI.renderSeriesNav(a);
+  /* P-C prev/next in the site sequence (same division, topic order).
+     Kept separate from the series "next guide" nav above. */
+  var prevNext = document.getElementById('prevNextNav');
+  if (prevNext && window.FSAI.prevNextArticle) {
+    var pn = window.FSAI.prevNextArticle(a);
+    if (pn.prev || pn.next) {
+      prevNext.innerHTML = '<nav class="prev-next" aria-label="Previous and next guides">' +
+        (pn.prev
+          ? '<a class="pn-prev" href="article?id=' + pn.prev.id + '" rel="prev"><span class="pn-label">← Previous guide</span><span class="pn-title">' + window.FSAI.esc(pn.prev.title) + '</span></a>'
+          : '<span class="pn-empty">This is the first guide in ' + window.FSAI.esc(a.division) + '.</span>') +
+        (pn.next
+          ? '<a class="pn-next" href="article?id=' + pn.next.id + '" rel="next"><span class="pn-label">Next guide →</span><span class="pn-title">' + window.FSAI.esc(pn.next.title) + '</span></a>'
+          : '<span class="pn-empty">This is the latest guide in ' + window.FSAI.esc(a.division) + '.</span>') +
+        '</nav>';
+    }
+  }
   var related = window.FSAI.relatedArticles(a);
   var grid = document.getElementById('relatedGrid');
   grid.innerHTML = related.map(function (x) {
-    return '<article class="card article-card"><img class="card-img" src="' + window.FSAI.articleImage(x) + '" alt="" loading="lazy" width="1600">' +
+    var xrt = window.FSAI.readingTime ? window.FSAI.readingTime(x) : '';
+    return '<article class="card article-card"><img class="card-img" src="' + window.FSAI.articleImage(x) + '" alt="" loading="lazy" decoding="async" width="1600">' +
       '<div class="card-tag">' + window.FSAI.esc(x.division) + ' · ' + window.FSAI.esc(x.category) + '</div>' +
       '<h3><a href="article?id=' + x.id + '">' + window.FSAI.esc(x.title) + '</a></h3>' +
-      '<p>' + window.FSAI.esc(x.excerpt) + '</p><time datetime="' + x.date + '">' + window.FSAI.formatDate(x.date) + '</time> <span class="article-no">Topic ' + window.FSAI.divisionTopicNo(x) + '</span></article>';
+      '<p>' + window.FSAI.esc(x.excerpt) + '</p><time datetime="' + x.date + '">' + window.FSAI.formatDate(x.date) + '</time>' +
+      (xrt ? ' <span class="article-no">' + xrt + '</span>' : '') +
+      ' <span class="article-no">Topic ' + window.FSAI.divisionTopicNo(x) + '</span>' +
+      '<div class="card-actions"><a class="read-more" href="article?id=' + x.id + '">Read guide →</a>' +
+      (window.FSAI.saveButton ? window.FSAI.saveButton(x) : '') + '</div></article>';
   }).join('') || '<p>No related guides yet.</p>';
   });
 });

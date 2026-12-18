@@ -114,6 +114,7 @@
     var sec = document.createElement('section');
     sec.className = 'card dashboard-section';
     sec.setAttribute('data-section', 'autonomy');
+    sec.setAttribute('data-dash-group', 'research automation agents seo');
     sec.id = 'section-autonomy';
     sec.setAttribute('aria-label', 'Autonomous Operations');
     sec.innerHTML =
@@ -123,7 +124,7 @@
       'providers listed under “Article generation (LLM)” when one is available; otherwise it falls back to a ' +
       'scaffold — no article body is ever fabricated. Social posting is preparation ' +
       'only — nothing is posted from here. Analytics reporting is “Data unavailable” until a GA4 ' +
-      'Data API is authorized. Publishing happens only after owner approval.</p>' +
+      'Data API is authorized. Publishing follows the owner’s auto-publish rule (all gates pass = publish).</p>' +
       '<p id="autonomyStatus" aria-live="polite">Loading autonomy status…</p>' +
       '<h3>Article generation (LLM)</h3>' +
       '<p id="autonomyLlmStatus" aria-live="polite">Loading LLM provider status…</p>' +
@@ -157,7 +158,7 @@
       '<p><button class="btn btn-primary" type="button" id="autonomyAddSourceBtn">Add source</button></p>' +
       '<p id="autonomyAddSourceStatus" aria-live="polite"></p>' +
       '<h3>Fact-check queue &amp; publish gate</h3>' +
-      '<p class="muted">Every draft shows its publish-gate result. “Ready” means the content checks pass and the article waits for owner approval — nothing auto-publishes while publishing mode is “approved only”. Fact-check runs claim by claim against fetched source material; correction rewrites from evidence or removes the unsupported sentence.</p>' +
+      '<p class="muted">Every draft shows its publish-gate result. “Ready” means the content checks pass; publishing then follows the mode reported by the API (owner rule: all gates pass = auto-publish). Fact-check runs claim by claim against fetched source material; correction rewrites from evidence or removes the unsupported sentence.</p>' +
       '<p id="autonomyPipelineStatus" aria-live="polite"></p>' +
       '<div class="table-scroll"><table><thead><tr><th>Draft</th><th>Status</th><th>Gate</th><th>Blocked by</th><th>Actions</th></tr></thead><tbody id="autonomyPipelineList"></tbody></table></div>' +
       '<p id="autonomyFactCheckDetail" aria-live="polite"></p>' +
@@ -244,7 +245,7 @@
       '<p id="autonomyReportStatus" aria-live="polite"></p>' +
       '<ul class="clean" id="autonomyReportList"></ul>' +
       '<h3>Publishing rules</h3>' +
-      '<p class="muted">Only the values below are allowed. Publishing mode stays “approved only” — nothing publishes without owner approval.</p>' +
+      '<p class="muted">Only the values below are allowed by the API. The current publishing mode is read from the server; the owner rule is auto-publish when all gates pass.</p>' +
       '<form id="autonomySettingsForm" class="form-grid">' +
       '<div class="field"><label for="autonomyLevel">Autonomy level</label>' +
       '<select id="autonomyLevel"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>' +
@@ -266,7 +267,7 @@
       '<select id="autonomyAutoPublishing"><option value="off">Off</option><option value="on">On</option></select></div>' +
       '<div class="form-span"><button class="btn btn-primary" type="submit">Save publishing rules</button></div>' +
       '</form>' +
-      '<p class="muted">Auto switches are off by default. Turning auto-publishing on only arms the gate — nothing publishes while publishing mode is “approved only”.</p>' +
+      '<p class="muted">Auto switches are off by default. Turning auto-publishing on arms the gate; publishing then follows the server-reported mode and the owner’s auto-publish rule.</p>' +
       '<p id="autonomySettingsStatus" aria-live="polite"></p>' +
       '<h3>Account Management Center</h3>' +
       '<p class="muted">Real account states from the API. A check (✓) means that step is done; a dash (—) means it is not. ' +
@@ -274,8 +275,10 @@
       '<p id="autonomyAccountStatus" aria-live="polite"></p>' +
       '<div class="table-scroll"><table><thead><tr><th>Account</th><th>Prepared</th><th>Created</th><th>Ownership Verified</th><th>Connected</th><th>API Authorized</th><th>Publishing Enabled</th><th>Note</th></tr></thead><tbody id="autonomyAccountList"></tbody></table></div>';
     var agents = el('section-agents');
-    if (agents && agents.parentNode === content) {
-      content.insertBefore(sec, agents.nextSibling);
+    if (agents && agents.parentNode) {
+      // P-D: sections live inside .dash-main; insert beside Agents
+      // wherever that is, so the sidebar layout keeps this section.
+      agents.parentNode.insertBefore(sec, agents.nextSibling);
     } else {
       content.appendChild(sec);
     }
@@ -571,6 +574,7 @@
   // retried. Only running tasks have a Cancel button.
   function cancelTask(id, statusElId, btn) {
     if (!id) return;
+    if (window.confirm && !window.confirm('Cancel task ' + id + '? It will be marked failed (retryable).')) return;
     if (btn) btn.disabled = true;
     setText(statusElId, 'Cancelling task ' + id + '…');
     api('/api/autonomy/tasks/' + encodeURIComponent(id) + '/cancel', { method: 'POST' }).then(function (r) {
@@ -1164,11 +1168,11 @@
       }).catch(function () { setText('autonomyControlStatus', 'Could not reach the FS AI server.'); });
     };
     var startBtn = el('autonomyStartAllBtn');
-    if (startBtn) startBtn.addEventListener('click', function () { control('start-all', 'Starting all agents'); });
+    if (startBtn) startBtn.addEventListener('click', function () { if (!window.confirm || window.confirm('Start ALL agents?')) control('start-all', 'Starting all agents'); });
     var pauseBtn = el('autonomyPauseAllBtn');
-    if (pauseBtn) pauseBtn.addEventListener('click', function () { control('pause-all', 'Pausing all agents'); });
+    if (pauseBtn) pauseBtn.addEventListener('click', function () { if (!window.confirm || window.confirm('Pause ALL agents? Autonomous work stops until resumed.')) control('pause-all', 'Pausing all agents'); });
     var resumeBtn = el('autonomyResumeBtn');
-    if (resumeBtn) resumeBtn.addEventListener('click', function () { control('resume-all', 'Resuming operations'); });
+    if (resumeBtn) resumeBtn.addEventListener('click', function () { if (!window.confirm || window.confirm('Resume operations for all agents?')) control('resume-all', 'Resuming operations'); });
 
     var stopBtn = el('autonomyStopBtn');
     if (stopBtn) {
@@ -1197,6 +1201,7 @@
     if (dailyBtn) {
       dailyBtn.addEventListener('click', function () {
         if (dailyBtn.disabled) return;
+        if (window.confirm && !window.confirm('Run the full daily workflow now? This is an explicit re-run.')) return;
         dailyBtn.disabled = true;
         setText('autonomyRunDailyStatus', 'Running the daily workflow…');
         // A manual click is an explicit re-run: send force:true. The
@@ -1234,7 +1239,7 @@
 
     var weeklyBtn = el('autonomyRunWeeklyBtn');
     if (weeklyBtn) {
-      weeklyBtn.addEventListener('click', function () { runWeekly(weeklyBtn); });
+      weeklyBtn.addEventListener('click', function () { if (!window.confirm || window.confirm('Run the weekly workflow now?')) runWeekly(weeklyBtn); });
     }
 
     var createContentBtn = el('autonomyCreateContentBtn');
@@ -1449,6 +1454,7 @@
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (window.confirm && !window.confirm('Save these publishing rules? They apply to the autonomous system immediately.')) return;
         saveSettings();
       });
     }

@@ -84,6 +84,6 @@ th { background: var(--surface-2); }
 }
 
 /* Light theme: semantic colours need darker values on paper. */
-:root[data-theme="light"] .status-pill.ok { color: #16a34a; }
+:root[data-theme="light"] .status-pill.ok { color: #0f7350; }
 :root[data-theme="light"] .status-pill.pending { color: #b45309; }
-:root[data-theme="light"] .status-pill.failed { color: #dc2626; }
+:root[data-theme="light"] .status-pill.failed { color: #b42318; }

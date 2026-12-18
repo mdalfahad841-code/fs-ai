@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
 </head>
@@ -37,21 +37,43 @@
 <main id="main">
   <section class="section">
     <div class="wrap">
-      <h1>Free tools</h1>
-      <p class="lead">Converters and calculators. Free to use, no sign-up, nothing is sent anywhere — every calculation happens in your browser.</p>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><span aria-current="page">Digital Tools</span></nav>
+      <p class="page-kicker">Digital Tools</p>
+      <h1 class="page-headline">Free tools. Clear answers.</h1>
+      <p class="lead page-lead">Simple utilities that help you calculate, convert and plan. Free to use, no sign-up, nothing is sent anywhere — every calculation happens in your browser.</p>
       <p class="muted">Currency conversion uses a rate you enter yourself. This site never invents or fetches live exchange rates.</p>
-      <div class="tool-layout">
-        <div>
-          <h2>Choose a tool</h2>
-          <div class="tool-list" id="toolList" role="list"></div>
+      <div class="list-controls">
+        <div class="control-field grow">
+          <label for="toolSearch">Search tools</label>
+          <input type="search" id="toolSearch" placeholder="Find a tool…" autocomplete="off">
         </div>
-        <div>
-          <h2 id="toolTitle">Fuel Cost</h2>
-          <p id="toolDescription"></p>
-          <form id="toolForm"></form>
-          <div class="tool-result" id="toolResult" aria-live="polite"><p class="muted">Enter values and press Calculate.</p></div>
+        <div class="control-field">
+          <label for="toolCategory">Tool category</label>
+          <select id="toolCategory">
+            <option value="" selected>All tools</option>
+          </select>
         </div>
       </div>
+      <p class="results-count" id="toolResultsCount" role="status" aria-live="polite"></p>
+      <div class="tool-directory" id="toolDirectory"></div>
+      <section class="privacy-strip" aria-label="Privacy">
+        <h2>Privacy-first by design</h2>
+        <p>Where possible, calculations run directly in your browser. No account required for basic use.</p>
+      </section>
+      <section class="tool-workspace" id="toolWorkspace" aria-label="Tool workspace">
+        <div class="tool-layout">
+          <div>
+            <h2>Choose a tool</h2>
+            <div class="tool-list" id="toolList" role="list"></div>
+          </div>
+          <div>
+            <h2 id="toolTitle">Fuel Cost</h2>
+            <p id="toolDescription"></p>
+            <form id="toolForm"></form>
+            <div class="tool-result" id="toolResult" aria-live="polite"><p class="muted">Enter values and press Calculate.</p></div>
+          </div>
+        </div>
+      </section>
       <p class="muted" style="margin-top:24px;"><a href="../">← Back to home</a></p>
     </div>
   </section>
@@ -59,7 +81,8 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
-<script src="../scripts/animations.js"></script>
-<script src="../scripts/tools.js"></script>
+<script src="../scripts/search.js"></script>
+<script defer src="../scripts/animations.js"></script>
+<script defer src="../scripts/tools.js"></script>
 </body>
 </html>

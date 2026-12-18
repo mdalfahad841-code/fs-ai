@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
 </head>
@@ -38,8 +38,6 @@
     <div class="wrap article-body">
       <h1>Contact</h1>
       <p class="muted">FS AI — FAHAD SOMRAT AI, founded by Fahad Somrat.</p>
-      <h2>Email</h2>
-      <p>The fastest way to reach the owner is email: <a href="mailto:mdalfahad841@gmail.com">mdalfahad841@gmail.com</a>.</p>
       <h2>Elsewhere</h2>
       <ul>
         <li><a href="https://github.com/mdalfahad841-code/fs-ai" target="_blank" rel="noopener">GitHub — mdalfahad841-code/fs-ai</a> (public source repository)</li>
@@ -47,7 +45,7 @@
         <li><a href="https://www.pinterest.com/watchwithf/" target="_blank" rel="noopener">Pinterest — watchwithf</a></li>
         <li><a href="https://www.instagram.com/fsai.406" target="_blank" rel="noopener">Instagram — @fsai.406</a></li>
       </ul>
-      <p>There is no contact form on this site — email is the only channel, and no message is stored on the site itself. Facebook, WhatsApp Business and a business email account are not set up yet.</p>
+      <p>There is no contact form on this site, and no message is stored on the site itself. Facebook, WhatsApp Business and a business email account are not set up yet.</p>
       <p class="muted"><a href="../">← Back to home</a> · <a href="about">About</a> · <a href="privacy">Privacy</a></p>
     </div>
   </section>
@@ -55,6 +53,7 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
+<script src="../scripts/search.js"></script>
 <script src="../scripts/animations.js"></script>
 </body>
 </html>

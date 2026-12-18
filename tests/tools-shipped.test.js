@@ -121,17 +121,17 @@ describe('other shipped tools (spot checks against the shipped code)', () => {
   it('Fuel Cost: 100 km / 8 l per 100 km / $1.20 = 8.00 litres, $9.60', () => {
     const out = lines(calc('fuel-cost', { distance: 100, consumption: 8, price: 1.2 }));
     assert.match(out[0], /8\.00 litres/);
-    assert.match(out[1], /\$9\.60/);
+    assert.match(out[1], /৳9\.60/);
   });
 
   it('Loan Payment: $10,000 at 8% over 5 years = $202.76/month', () => {
     const out = lines(calc('loan-payment', { amount: 10000, rate: 8, years: 5 }));
-    assert.match(out[0], /\$202\.76/);
+    assert.match(out[0], /৳202\.76/);
   });
 
   it('Savings: $100/month at 5% over 5 years = $6800.61 future value (no thousands separator in shipped money())', () => {
     const out = lines(calc('savings', { monthly: 100, rate: 5, years: 5 }));
-    assert.match(out[1], /\$6800\.61/);
+    assert.match(out[1], /৳6800\.61/);
   });
 
   it('Tyre Pressure: 32 PSI = 2.21 bar', () => {

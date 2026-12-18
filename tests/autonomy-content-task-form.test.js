@@ -195,8 +195,14 @@ describe('Create content draft task form', () => {
   });
 
   it('the create form never uses window.confirm', () => {
-    const confirms = (AUTONOMY_JS.match(/window\.confirm\(/g) || []).length;
-    assert.equal(confirms, 0, 'autonomy.js must have no confirm() calls (b5ea538 E-Stop fix preserved)');
+    // P-D: confirm() guards bulk/workflow actions elsewhere in
+    // autonomy.js, but the create-content handler itself must stay
+    // confirm-free (and the E-Stop path too — see
+    // emergency-stop-toggle.test.js).
+    const seg = AUTONOMY_JS.slice(AUTONOMY_JS.indexOf("el('autonomyCreateContentBtn')"),
+      AUTONOMY_JS.indexOf("el('autonomyRunTaskBtn')"));
+    assert.ok(seg.length > 0 && !seg.includes('window.confirm('),
+      'create-content handler must not call window.confirm');
   });
 });
 

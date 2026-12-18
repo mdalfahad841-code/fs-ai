@@ -22,11 +22,12 @@
 <link rel="stylesheet" href="../styles/responsive.css">
 <link rel="stylesheet" href="../styles/animations.css">
 <!-- Theme before first paint: saved choice wins, else OS preference (see navigation.js). -->
-<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme==='light'||(!__fsaiTheme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <link rel="stylesheet" href="../styles/themes.css">
 <link rel="stylesheet" href="../styles/ui-styles.css">
+<link rel="stylesheet" href="../styles/dashboard.css">
 </head>
-<body>
+<body data-dash-view="overview">
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="siteHeader" data-active="Command Center"></div>
 <main id="main">
@@ -37,7 +38,7 @@
         <p class="muted">Sign in with the owner account. Your password is checked by the FS AI server — it is never stored in plain text.</p>
         <p id="authStatus" aria-live="polite"></p>
         <form id="demoLoginForm">
-          <div class="field"><label for="demoEmail">Email</label><input id="demoEmail" type="email" required placeholder="mdalfahad841@gmail.com"></div>
+          <div class="field"><label for="demoEmail">Email</label><input id="demoEmail" type="email" required placeholder="you@example.com" autocomplete="email"></div>
           <div class="field"><label for="demoPassword">Password (8+ characters)</label><input id="demoPassword" type="password" required minlength="8" placeholder="Your owner password"></div>
           <p id="authError" class="tool-error" role="alert"></p>
           <button class="btn btn-primary" type="submit">Sign in</button>
@@ -52,11 +53,38 @@
         <p id="dashboardNote" class="muted"></p>
         <p id="dashboardApiStatus" class="muted" aria-live="polite">Waiting for a verified server session…</p>
 
+        <!-- P-D (2026-12-18): mockup-06 sidebar. The 10 areas filter
+             the EXISTING sections below (data-dash-group); no new
+             panels, no placeholder numbers — every value still
+             comes from the existing Worker APIs or reads
+             "Data unavailable". Auto-publish is unchanged; there
+             is no approval queue here. -->
+        <button class="dash-nav-toggle" id="dashNavToggle" type="button" aria-expanded="false" aria-controls="dashSidebar">☰ Dashboard sections</button>
+        <div class="dash-layout">
+          <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard sections">
+            <p class="dash-brand">FS AI</p>
+            <p class="dash-brand-sub">Owner Command Center</p>
+            <nav class="dash-nav" id="dashNav" aria-label="Dashboard">
+              <button type="button" data-dash-nav="overview">Overview</button>
+              <button type="button" data-dash-nav="content">Content Management</button>
+              <button type="button" data-dash-nav="agents">AI Agents</button>
+              <button type="button" data-dash-nav="research">Research &amp; Fact-check</button>
+              <button type="button" data-dash-nav="seo">SEO Management</button>
+              <button type="button" data-dash-nav="analytics">Analytics</button>
+              <button type="button" data-dash-nav="social">Social Media</button>
+              <button type="button" data-dash-nav="automation">Automation</button>
+              <button type="button" data-dash-nav="health">System Health</button>
+              <button type="button" data-dash-nav="security">Security &amp; Settings</button>
+              <button type="button" class="dash-show-all" data-dash-nav="all">Show all sections</button>
+            </nav>
+            <p class="dash-note">Real data only — anything the API cannot supply says “Data unavailable”, never an invented number.</p>
+          </aside>
+          <div class="dash-main" id="dashMain">
         <!-- 0. Control Center (System status) — W5. Single live view of the
              whole system. Every value comes from the Worker API; anything
              the backend cannot supply renders "Data unavailable", never an
              invented number. All times are Asia/Dhaka. -->
-        <section class="card dashboard-section" data-section="control-center" id="section-control-center" aria-label="Control Center">
+        <section class="card dashboard-section" data-section="control-center" data-dash-group="overview health" id="section-control-center" aria-label="Control Center">
           <h2>Control Center — System status</h2>
           <p class="muted">One live view of automation, publishing, social connections, schedules, queue, AI usage, health and reports. Nothing here is hard-coded: every value is fetched from the Worker API, and anything the API cannot supply says “Data unavailable”. All times are Asia/Dhaka (UTC+6).</p>
           <p id="ccStatus" aria-live="polite">Loading system status…</p>
@@ -70,7 +98,7 @@
           <p id="ccAutomationStatus" class="muted" aria-live="polite"></p>
 
           <h3>Publishing status</h3>
-          <p class="muted">Published / draft counts and the publish-gate state of the newest drafts, from <code>GET /api/autonomy/analytics</code>. “Ready” means the content checks pass — the article still waits for owner approval while publishing mode is “approved only”.</p>
+          <p class="muted">Published / draft counts and the publish-gate state of the newest drafts, from <code>GET /api/autonomy/analytics</code>. “Ready” means the content checks pass. Publishing follows the mode reported by the API below (owner rule: all gates pass = auto-publish).</p>
           <div class="kpi-grid" id="ccPublishingGrid"></div>
           <ul class="clean" id="ccPublishingList"></ul>
           <p id="ccPublishingStatus" class="muted" aria-live="polite"></p>
@@ -86,17 +114,15 @@
             <p><strong>Status:</strong> Browser session — verified manually before each upload. <strong>Not API-connected.</strong></p>
             <ul class="clean">
               <li><strong>Channel:</strong> <a href="https://www.youtube.com/@FSAI-e5f" target="_blank" rel="noopener">@FSAI-e5f</a></li>
-              <li><strong>Account:</strong> mdalfahad406@gmail.com</li>
-              <li><strong>Last verified:</strong> 2026-11-21 11:43 Dhaka — session was already signed in as mdalfahad406 in the browser.</li>
+              <li><strong>Last verified:</strong> 2026-11-21 11:43 Dhaka — session was already signed in in the browser.</li>
               <li><strong>Last upload:</strong> Short #05 “How to Read Your Car's Warning Lights” — <a href="https://youtube.com/shorts/G7jkYB9YWkM" target="_blank" rel="noopener">youtube.com/shorts/G7jkYB9YWkM</a></li>
-              <li><strong>Saved password note:</strong> the saved password for mdalfahad406@gmail.com was rejected by Google on 2026-11-21 morning and is still unverified — if Studio asks you to sign in again, sign in yourself in the browser (steps below); never type a password into this dashboard.</li>
             </ul>
             <p><button class="btn btn-outline" type="button" id="ccYoutubeCheckBtn">Check session — show the steps</button> <span id="ccYoutubeStatus" class="muted" aria-live="polite"></span></p>
             <ol id="ccYoutubeSteps" hidden>
               <li>Open YouTube Studio in the browser: <a href="https://studio.youtube.com" target="_blank" rel="noopener">studio.youtube.com</a>.</li>
-              <li>Check the account menu (top right) — it must show mdalfahad406@gmail.com and the channel @FSAI-e5f.</li>
+              <li>Check the account menu (top right) — it must show the channel @FSAI-e5f.</li>
               <li>If it shows a different account, switch accounts in the browser menu. Do not type any password into this dashboard.</li>
-              <li>If Studio shows signed out: sign in in the browser yourself as mdalfahad406@gmail.com. If Google rejects the saved password, update it through the Secure Vault card or Google account recovery (accounts.google.com/signin/recovery) — never paste a password into the dashboard and never store one in the database.</li>
+              <li>If Studio shows signed out: sign in in the browser yourself with the channel owner account. Never type a password into this dashboard and never store one in the database.</li>
               <li>Confirm by opening <a href="https://www.youtube.com/@FSAI-e5f" target="_blank" rel="noopener">youtube.com/@FSAI-e5f</a> — the channel page must load as @FSAI-e5f — then tell the assistant “YouTube session verified” so the next upload can run.</li>
             </ol>
           </div>
@@ -144,7 +170,7 @@
         </section>
 
         <!-- 1. Overview -->
-        <section class="card dashboard-section" data-section="overview" id="section-overview" aria-label="Overview">
+        <section class="card dashboard-section" data-section="overview" data-dash-group="overview analytics" id="section-overview" aria-label="Overview">
           <h2>Overview</h2>
           <div class="kpi-grid" id="kpiGrid"></div>
           <div class="two-col">
@@ -162,7 +188,7 @@
         </section>
 
         <!-- 2. Content Management -->
-        <section class="card dashboard-section" data-section="content-management" id="section-content" aria-label="Content Management">
+        <section class="card dashboard-section" data-section="content-management" data-dash-group="content" id="section-content" aria-label="Content Management">
           <h2>Content Management</h2>
           <p class="muted">Articles from the live API (<code>GET /api/admin/articles</code>). Create, edit, publish, unpublish or delete. Edits store a revision first.</p>
           <p id="contentStatus" aria-live="polite"></p>
@@ -212,7 +238,7 @@
         </section>
 
         <!-- 3. Division Management -->
-        <section class="card dashboard-section" data-section="division-management" id="section-divisions" aria-label="Division Management">
+        <section class="card dashboard-section" data-section="division-management" data-dash-group="content" id="section-divisions" aria-label="Division Management">
           <h2>Division Management</h2>
           <p class="muted">Divisions from the live API. A division with articles cannot be deleted (the API answers 409) — move or delete its articles first.</p>
           <p id="divisionStatus" aria-live="polite"></p>
@@ -228,7 +254,7 @@
         </section>
 
         <!-- 4. Tools Management -->
-        <section class="card dashboard-section" data-section="tools-management" id="section-tools" aria-label="Tools Management">
+        <section class="card dashboard-section" data-section="tools-management" data-dash-group="content" id="section-tools" aria-label="Tools Management">
           <h2>Tools Management</h2>
           <p class="muted">Tools from the live API (<code>GET /api/tools</code>). The 20 working tools on this site are the ones in the frontend catalogue; the API list is shown here as the server reports it.</p>
           <p id="toolsStatus" aria-live="polite"></p>
@@ -236,9 +262,9 @@
         </section>
 
         <!-- 5. AI Agent Control -->
-        <section class="card dashboard-section" data-section="ai-agent-control" id="section-agents" aria-label="AI Agent Control">
+        <section class="card dashboard-section" data-section="ai-agent-control" data-dash-group="agents automation" id="section-agents" aria-label="AI Agent Control">
           <h2>AI Agent Control</h2>
-          <p class="muted">Publishing happens only after owner approval. No agent publishes, posts, spends money or connects an account on its own.</p>
+          <p class="muted">Publishing follows the owner’s auto-publish rule (all gates pass = publish; protected articles are never touched). No agent posts, spends money or connects an account on its own.</p>
           <p><strong>Emergency Stop: <span id="emergencyStopState">Unknown</span></strong>
           <button class="btn btn-danger" type="button" id="emergencyStopBtn">Turn Emergency Stop ON</button></p>
           <p id="agentStatus" aria-live="polite"></p>
@@ -249,7 +275,7 @@
         </section>
 
         <!-- 6. Social Media Management -->
-        <section class="card dashboard-section" data-section="social-media" id="section-social" aria-label="Social Media Management">
+        <section class="card dashboard-section" data-section="social-media" data-dash-group="social" id="section-social" aria-label="Social Media Management">
           <h2>Social Media Management</h2>
           <p class="muted">Real account statuses. Facebook, WhatsApp Business and Business Email are paused by the owner — they are not created and there is no connect button here, because connecting them needs the owner’s sign-in on his own phone.</p>
           <p id="socialStatus" aria-live="polite"></p>
@@ -259,7 +285,7 @@
         </section>
 
         <!-- 7. Newsletter Management -->
-        <section class="card dashboard-section" data-section="newsletter-management" id="section-newsletter" aria-label="Newsletter Management">
+        <section class="card dashboard-section" data-section="newsletter-management" data-dash-group="social content" id="section-newsletter" aria-label="Newsletter Management">
           <h2>Newsletter Management</h2>
           <p class="muted">Subscribers are stored as <strong>pending confirmation</strong> — confirmation emails cannot be sent yet because no free email sender is connected. This is not double opt-in.</p>
           <p id="subscriberStatus" aria-live="polite"></p>
@@ -270,14 +296,14 @@
         </section>
 
         <!-- 8. SEO Management -->
-        <section class="card dashboard-section" data-section="seo-management" id="section-seo" aria-label="SEO Management">
+        <section class="card dashboard-section" data-section="seo-management" data-dash-group="seo" id="section-seo" aria-label="SEO Management">
           <h2>SEO Management</h2>
           <p id="seoStatus" aria-live="polite"></p>
           <ul class="clean" id="seoChecks"></ul>
         </section>
 
         <!-- 9. Analytics -->
-        <section class="card dashboard-section" data-section="analytics" id="section-analytics" aria-label="Analytics">
+        <section class="card dashboard-section" data-section="analytics" data-dash-group="analytics" id="section-analytics" aria-label="Analytics">
           <h2>Analytics</h2>
           <p class="muted">Honest numbers only. GA4 tag G-JVSCJT2DHJ is live on every public page (Tracking Connected — Reporting API Not Connected) — traffic is reported as “Data unavailable” rather than invented.</p>
           <p id="analyticsStatus" aria-live="polite"></p>
@@ -285,7 +311,7 @@
         </section>
 
         <!-- 10. Monetization -->
-        <section class="card dashboard-section" data-section="monetization" id="section-monetization" aria-label="Monetization">
+        <section class="card dashboard-section" data-section="monetization" data-dash-group="analytics" id="section-monetization" aria-label="Monetization">
           <h2>Monetization</h2>
           <p class="muted">Income is from ads only. No product or subscription is sold.</p>
           <p id="monetizationStatus" aria-live="polite"></p>
@@ -293,7 +319,7 @@
         </section>
 
         <!-- 11. Account Connections -->
-        <section class="card dashboard-section" data-section="account-connections" id="section-accounts" aria-label="Account Connections">
+        <section class="card dashboard-section" data-section="account-connections" data-dash-group="social security agents" id="section-accounts" aria-label="Account Connections">
           <h2>Account Connections</h2>
           <p class="muted">The same real statuses as Social Media Management, from the live API (<code>GET /api/accounts</code>) with the site’s own verified facts for Search Console and Analytics.</p>
           <ul class="clean" id="accountList"></ul>
@@ -303,7 +329,7 @@
         </section>
 
         <!-- 12. Security -->
-        <section class="card dashboard-section" data-section="security" id="section-security" aria-label="Security">
+        <section class="card dashboard-section" data-section="security" data-dash-group="security health" id="section-security" aria-label="Security">
           <h2>Security</h2>
           <p id="securityStatus" aria-live="polite"></p>
           <ul class="clean" id="securityPanel"></ul>
@@ -313,7 +339,7 @@
         </section>
 
         <!-- 13. System Logs -->
-        <section class="card dashboard-section" data-section="system-logs" id="section-logs" aria-label="System Logs">
+        <section class="card dashboard-section" data-section="system-logs" data-dash-group="health" id="section-logs" aria-label="System Logs">
           <h2>System Logs</h2>
           <p class="muted">Latest agent activity, aggregated from each agent’s last 50 log rows (<code>GET /api/agents/:id/logs</code>).</p>
           <p id="logsStatus" aria-live="polite"></p>
@@ -321,14 +347,17 @@
         </section>
 
         <!-- 14. Backup and Recovery -->
-        <section class="card dashboard-section" data-section="backup-recovery" id="section-backup" aria-label="Backup and Recovery">
+        <section class="card dashboard-section" data-section="backup-recovery" data-dash-group="security health" id="section-backup" aria-label="Backup and Recovery">
           <h2>Backup and Recovery</h2>
           <p class="muted">Downloads a JSON export of the CMS and agent data (<code>GET /api/admin/backup</code>). This is a JSON export, not a D1-native backup — restore is manual. See the <a href="https://github.com/mdalfahad841-code/fs-ai/blob/main/docs/BACKUP-RECOVERY.md" target="_blank" rel="noopener">Backup and Recovery guide (docs/BACKUP-RECOVERY.md)</a> for the restore steps.</p>
           <p><button class="btn btn-primary" type="button" id="backupDownloadBtn">Download backup (JSON)</button></p>
           <p id="backupStatus" aria-live="polite"></p>
           <ul class="clean" id="backupCounts"></ul>
         </section>
+          </div>
+        </div>
       </div>
+      <div class="dash-toast" id="dashToast" role="status" aria-live="polite"></div>
 
       <p class="muted" style="margin-top:24px;"><a href="../">← Back to home</a></p>
     </div>
@@ -337,10 +366,12 @@
 <div id="siteFooter"></div>
 <script src="../scripts/app.js"></script>
 <script src="../scripts/navigation.js"></script>
-<script src="../scripts/animations.js"></script>
-<script src="../scripts/charts.js"></script>
+<script src="../scripts/search.js"></script>
+<script defer src="../scripts/animations.js"></script>
+<script defer src="../scripts/charts.js"></script>
 <script src="../scripts/dashboard.js"></script>
 <script src="../scripts/autonomy.js"></script>
 <script src="../scripts/authentication.js"></script>
+<script defer src="../scripts/dashboard-nav.js"></script>
 </body>
 </html>
