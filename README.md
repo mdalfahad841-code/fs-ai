@@ -2,13 +2,15 @@
 
 **One Platform. Multiple Possibilities.**
 
+🌐 Live site: https://fs-ai-bd.pages.dev
+
 > **EXPLORE MORE. KNOW MORE. DO MORE.**
 
 FS AI is a zero-cost, autonomous multi-niche digital business platform founded,
 owned and administered by **Fahad Somrat**. It publishes research-backed articles,
 free digital tools and learning content across eight divisions, run day to day by
 a 14-agent AI Business Management System (plus the Central Business Manager and
-support agents — 16 agents in total) with publishing only after owner approval.
+support agents — 16 agents in total) with autonomous publishing under owner-set rules.
 
 This repository is the **source-code package**: database schema, migrations and
 seed data, Cloudflare configuration, public assets and tests. The public website

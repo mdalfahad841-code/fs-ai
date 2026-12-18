@@ -111,7 +111,7 @@ describe('Contact / About / 404 pages', () => {
     assert.ok(!accounts.includes('(@'), 'no visible handle text');
   });
 
-  it('sitemap lists the About and Contact pages (60 URLs total)', () => {
+  it('sitemap lists the About and Contact pages (67 URLs total)', () => {
     const xml = read('frontend/sitemap.xml');
     // Clean canonical forms — no .html (2026-11-20 indexing fix: every
     // .html sitemap URL 308-redirected, and Google reported
@@ -119,6 +119,6 @@ describe('Contact / About / 404 pages', () => {
     assert.ok(xml.includes('<loc>https://fs-ai-bd.pages.dev/pages/about</loc>'));
     assert.ok(xml.includes('<loc>https://fs-ai-bd.pages.dev/pages/contact</loc>'));
     assert.ok(!xml.includes('404.html'), '404 page must not be in the sitemap');
-    assert.equal((xml.match(/<url>/g) || []).length, 60);
+    assert.equal((xml.match(/<url>/g) || []).length, 67);
   });
 });

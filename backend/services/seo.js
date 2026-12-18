@@ -64,8 +64,8 @@ export function structuredDataForSite() {
 
 /**
  * Every eligible public page, generated from the real data — no
- * hand-maintained list. 60 entries: home, the all-divisions page,
- * 8 divisions, 25 published articles, the tools index, 20 per-tool
+ * hand-maintained list. 67 entries: home, the all-divisions page,
+ * 8 divisions, 32 published articles, the tools index, 20 per-tool
  * pages (frontend tool ids), about, contact, privacy, terms.
  * Drafts, the dashboard, owner-setup and any other private route are
  * NEVER listed. (Phase 3, Priority 8: the old generator emitted 35
@@ -75,12 +75,27 @@ export function structuredDataForSite() {
  * — see scripts/regenerate-sitemap.mjs — and a test asserts the
  * committed loc sets equal the generator output.)
  */
+
+/* Published in D1 after the static fallback catalogue (25) was frozen.
+   Listed here so the generator sitemap covers every published article;
+   regenerate-sitemap.mjs also merges live D1, so new publishes appear
+   at the next deploy even before this list is extended. */
+const SITEMAP_EXTRA_ARTICLES = [
+  { id: 31, publishedAt: '2026-11-24' },
+  { id: 33, publishedAt: '2026-11-24' },
+  { id: 35, publishedAt: '2026-11-29' },
+  { id: 37, publishedAt: '2026-12-01' },
+  { id: 38, publishedAt: '2026-11-27' },
+  { id: 39, publishedAt: '2026-11-28' },
+  { id: 40, publishedAt: '2026-11-28' },
+];
+
 export function sitemapEntries() {
   const entries = [
     { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: 1.0 },
     { loc: `${SITE_URL}/pages/division`, changefreq: 'weekly', priority: 0.8 },
     ...DIVISIONS.map((d) => ({ loc: `${SITE_URL}/pages/division?division=${d.slug}`, changefreq: 'weekly', priority: 0.8 })),
-    ...ARTICLES.filter((a) => a.status === 'published').map((a) => ({
+    ...ARTICLES.filter((a) => a.status === 'published').concat(SITEMAP_EXTRA_ARTICLES).map((a) => ({
       loc: `${SITE_URL}/pages/article?id=${a.id}`,
       lastmod: a.publishedAt || '',
       changefreq: 'monthly',

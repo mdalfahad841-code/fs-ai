@@ -1,7 +1,7 @@
 // FS AI — Site-wide + admin/agents + security + SEO regression tests.
 //
 // Pins the findings of the 2026-11-14 site-wide/admin/security/SEO audit:
-//   - sitemap has exactly 60 URLs; robots.txt points at it.
+//   - sitemap has exactly 67 URLs; robots.txt points at it.
 //   - homepage carries a canonical, OG tags and JSON-LD; article/division
 //     pages set the canonical to the per-article / per-division URL
 //     in JavaScript (the article page ships NO static canonical — one
@@ -51,10 +51,10 @@ function frontendFiles() {
 }
 
 describe('SEO files (sitemap / robots / canonicals)', () => {
-  it('sitemap.xml lists exactly 60 URLs', () => {
+  it('sitemap.xml lists exactly 67 URLs', () => {
     const xml = read('frontend/sitemap.xml');
     const locs = xml.match(/<loc>[^<]+<\/loc>/g) || [];
-    assert.equal(locs.length, 60, `expected 60 <loc> entries, found ${locs.length}`);
+    assert.equal(locs.length, 67, `expected 67 <loc> entries, found ${locs.length}`);
     assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/</loc>'));
     assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/pages/article?id=25</loc>'));
     assert.ok(locs.includes('<loc>https://fs-ai-bd.pages.dev/pages/privacy</loc>'));

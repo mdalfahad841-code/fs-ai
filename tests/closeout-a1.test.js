@@ -246,7 +246,7 @@ describe('A1.1/A1.5/A1.6 renderShared re-observes and derives counts', () => {
     assert.equal(FSAI.ARTICLES.length, 26, 'merged list has 26 articles');
     assert.match(made.els.heroStats.innerHTML, />26</, 'hero stats show 26 articles');
     assert.equal(made.els.latestSubhead.textContent, '26 articles across 8 divisions');
-    assert.equal(made.els.allToolsLink.textContent, 'All 20 tools →');
+    assert.equal(made.els.allToolsLink.textContent, 'All 21 tools →');
     assert.ok(made.els.siteFooter.innerHTML.includes('Articles: 26'), 'footer counts derive too');
   });
 

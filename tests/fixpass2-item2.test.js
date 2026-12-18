@@ -240,7 +240,7 @@ describe('2.1 extractArrayLiteral', () => {
 /* 2.2 — parseStaticData on the real shipped bundle.                   */
 /* ------------------------------------------------------------------ */
 describe('2.2 parseStaticData on the real frontend/scripts/app.js', () => {
-  it('parses 25 articles, 8 divisions, 20 tools', () => {
+  it('parses 25 articles, 8 divisions, 21 tools', () => {
     const data = seo.parseStaticData(APP_JS);
     assert.ok(data, 'the shipped bundle must parse');
     assert.equal(data.articles.length, 25);
@@ -250,7 +250,7 @@ describe('2.2 parseStaticData on the real frontend/scripts/app.js', () => {
       'automotive', 'ai-technology', 'gadgets-electronics', 'finance-money',
       'travel-lifestyle', 'digital-tools', 'health-wellness', 'education-learning',
     ]);
-    assert.equal(data.tools.length, 20);
+    assert.equal(data.tools.length, 21);
     assert.ok(data.tools.some((t) => t.id === 'percentage' && t.name === 'Percentage Calculator'));
   });
 
@@ -994,7 +994,7 @@ describe('2.15 no code generation in the shipped Function files', () => {
       'const seo = require(process.argv[1]);',
       'const fs = require("node:fs");',
       'const d = seo.parseStaticData(fs.readFileSync(process.argv[2], "utf8"));',
-      'if (!d || d.articles.length !== 25 || d.divisions.length !== 8 || d.tools.length !== 20) {',
+      'if (!d || d.articles.length !== 25 || d.divisions.length !== 8 || d.tools.length !== 21) {',
       '  console.error("PARSE FAILED UNDER FLAG"); process.exit(1);',
       '}',
       'console.log("PARSED UNDER FLAG");',

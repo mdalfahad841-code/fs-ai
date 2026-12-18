@@ -165,6 +165,7 @@
   ];
 
   var TOOLS = [
+    { id: 'netmonitor', name: 'FS AI NetMonitor', category: 'Digital', description: 'Free network monitoring by FS AI — check your connection and see exactly how every result was measured. Opens the NetMonitor site.', keywords: 'netmonitor network speed internet connection monitor wifi router', external: 'https://fs-ai-netmonitor.pages.dev' },
     { id: 'fuel-cost', name: 'Fuel Cost', category: 'Automotive', description: 'Total fuel cost for a trip from distance, consumption and fuel price.' },
     { id: 'mileage', name: 'Mileage', category: 'Automotive', description: 'Fuel economy in km/l and l/100 km from distance driven and fuel used.' },
     { id: 'maintenance-planner', name: 'Vehicle Maintenance Planner', category: 'Automotive', description: 'Next service date and distance from your last service and interval.' },
@@ -777,7 +778,7 @@
       if (!t) return false;
       if (cat && t.category !== cat) return false;
       if (!q) return true;
-      return (t.name + ' ' + (t.description || '') + ' ' + (t.category || '')).toLowerCase().indexOf(q) !== -1;
+      return (t.name + ' ' + (t.description || '') + ' ' + (t.category || '') + ' ' + (t.keywords || '')).toLowerCase().indexOf(q) !== -1;
     });
   }
 
@@ -1018,7 +1019,9 @@
     if (!root) return;
     root.innerHTML = TOOLS.map(function (t) {
       return '<article class="card tool-card reveal"><p class="card-tag">' + esc(t.category) + '</p><h3>' + esc(t.name) + '</h3><p>' + esc(t.description) + '</p>' +
-        '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a></article>';
+        (t.external
+          ? '<a class="btn btn-outline" href="' + esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+          : '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a>') + '</article>';
     }).join('');
     fixArticleLinks(root);
     refreshReveal();

@@ -1,4 +1,4 @@
-/* FS AI — all 20 free tools, implemented with real formulas.
+/* FS AI — all 21 free tools, implemented with real formulas.
    Every tool validates its inputs, shows its result and working, and resets.
    Currency uses a rate YOU enter — no live rates are invented or fetched. */
 (function () {
@@ -610,7 +610,7 @@
       });
     }
     /* P-C tools directory (mockup 05): search + category filter over
-       all 20 real tools. Cards open the workspace below; the chip
+       all 21 real tools. Cards open the workspace below; the chip
        list stays in sync with the same filter. Every card is a real
        DEFS tool — nothing nonfunctional is ever shown. */
     var directory = document.getElementById('toolDirectory');
@@ -631,10 +631,12 @@
           ? F.filterTools(F.TOOLS, { query: query, category: category })
           : F.TOOLS.slice();
         /* Only tools with a real calculator definition get a card. */
-        matches = matches.filter(function (t) { return !!defById(t.id); });
+        matches = matches.filter(function (t) { return !!defById(t.id) || !!t.external; });
         directory.innerHTML = matches.length ? matches.map(function (t) {
           return '<article class="card tool-card"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
-            '<a class="btn btn-outline" href="?tool=' + t.id + '" data-open-tool="' + t.id + '">Open tool →</a></article>';
+            (t.external
+              ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+              : '<a class="btn btn-outline" href="?tool=' + t.id + '" data-open-tool="' + t.id + '">Open tool →</a>') + '</article>';
         }).join('') : '<p>No tools match your search. Try a different word, or choose All tools.</p>';
         if (countEl) countEl.textContent = 'Showing ' + matches.length + ' of ' + F.TOOLS.length + ' tools.';
         if (list && list.querySelectorAll) {
@@ -668,7 +670,9 @@
     if (grid) {
       grid.innerHTML = F.TOOLS.slice(0, 8).map(function (t) {
         return '<article class="card tool-card reveal visible"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
-          '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a></article>';
+          (t.external
+            ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+            : '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a>') + '</article>';
       }).join('');
     }
   });

@@ -26,7 +26,7 @@
     var q = String(query || '').trim().toLowerCase();
     if (!q) return window.FSAI.TOOLS.slice();
     return window.FSAI.TOOLS.filter(function (t) {
-      return (t.name + ' ' + t.description + ' ' + t.category).toLowerCase().indexOf(q) !== -1;
+      return (t.name + ' ' + t.description + ' ' + t.category + ' ' + (t.keywords || '')).toLowerCase().indexOf(q) !== -1;
     });
   }
   window.FSAI.searchArticles = searchArticles;
@@ -86,7 +86,7 @@
     }
     if (groups.tools.length) {
       html += '<p class="search-group-title">Tools</p>' + groups.tools.map(function (t) {
-        return '<a class="search-result" role="option" href="pages/tools?tool=' + t.id + '"><strong>' +
+        return '<a class="search-result" role="option" href="' + (t.external || ('pages/tools?tool=' + t.id)) + '"' + (t.external ? ' target="_blank" rel="noopener"' : '') + '><strong>' +
           F.esc(t.name) + '</strong><span>' + F.esc(t.category) + ' · ' + F.esc(t.description) + '</span></a>';
       }).join('');
     }

@@ -142,7 +142,7 @@ describe('A2 the other date sources already agree with Set B', () => {
   for (const rel of ['frontend/sitemap.xml', 'public/sitemap.xml']) {
     it(rel + ' lastmod equals Set B for all 25 article URLs', () => {
       const { out } = sitemapLastmods(rel);
-      assert.equal(Object.keys(out).length, 25, rel + ' must list 25 article lastmods');
+      assert.equal(Object.keys(out).length, 32, rel + ' must list 32 article lastmods (25 Set B + 7 later published)');
       for (const [id, want] of Object.entries(SET_B)) {
         assert.equal(out[Number(id)], want, rel + ' id ' + id + ' lastmod must be ' + want);
       }

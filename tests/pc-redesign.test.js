@@ -134,10 +134,10 @@ describe('P-C division helpers + page', () => {
 });
 
 describe('P-C tools directory', () => {
-  it('search + category filter scale to all 20 real tools', () => {
+  it('search + category filter scale to all 21 real tools', () => {
     const FSAI = loadApp(null);
-    assert.equal(FSAI.TOOLS.length, 20);
-    assert.equal(FSAI.filterTools(FSAI.TOOLS, {}).length, 20);
+    assert.equal(FSAI.TOOLS.length, 21);
+    assert.equal(FSAI.filterTools(FSAI.TOOLS, {}).length, 21);
     const cats = FSAI.toolCategories(FSAI.TOOLS);
     assert.ok(cats.includes('Finance') && cats.includes('Automotive'));
     const finance = FSAI.filterTools(FSAI.TOOLS, { category: 'Finance' });
