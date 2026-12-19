@@ -165,7 +165,7 @@
   ];
 
   var TOOLS = [
-    { id: 'netmonitor', name: 'FS AI NetMonitor', category: 'Digital', description: 'Free network monitoring by FS AI — check your connection and see exactly how every result was measured. Opens the NetMonitor site.', keywords: 'netmonitor network speed internet connection monitor wifi router', external: 'https://fs-ai-netmonitor.pages.dev' },
+    { id: 'netmonitor', name: 'FS AI NetMonitor', category: 'Digital', description: 'Free, privacy-first browser network diagnostics — speed test, DNS/WHOIS lookup, and AI-powered troubleshooting. See exactly how every result was measured.', badge: 'LIVE • v1.0.0', keywords: 'netmonitor network speed internet connection monitor wifi router', external: 'https://fs-ai-netmonitor.pages.dev' },
     { id: 'fuel-cost', name: 'Fuel Cost', category: 'Automotive', description: 'Total fuel cost for a trip from distance, consumption and fuel price.' },
     { id: 'mileage', name: 'Mileage', category: 'Automotive', description: 'Fuel economy in km/l and l/100 km from distance driven and fuel used.' },
     { id: 'maintenance-planner', name: 'Vehicle Maintenance Planner', category: 'Automotive', description: 'Next service date and distance from your last service and interval.' },
@@ -948,12 +948,12 @@
        merged list at render time. */
     return '<footer class="site-footer"><div class="wrap footer-grid">' +
       '<div><h3>FS AI</h3><p>Fahad Somrat AI — One Platform. Multiple Possibilities.</p>' +
-      '<p>Founded by Fahad Somrat. Zero-cost platform: no paid services.</p></div>' +
+      '<p>Founded by Fahad Somrat.</p></div>' +
       '<div><h3>Divisions</h3><p>' + DIVISIONS.map(function (d) { return '<a href="' + prefix + 'pages/division?division=' + d.id + '">' + esc(d.name) + '</a>'; }).join(' · ') + '</p>' +
       '<p><a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div>' +
       '<div><h3>Accounts</h3><p class="footer-accounts">' + links + '</p></div>' +
       '<div><h3>On this site</h3><p>Articles: ' + ARTICLES.length + ' · Divisions: ' + DIVISIONS.length + ' · Tools: ' + TOOLS.length + '</p></div>' +
-      '</div><div class="wrap footer-bottom"><p>© 2026 FS AI — Fahad Somrat. All content is free to read. A product of FS AI © 2026. <a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div></footer>' +
+      '</div><div class="wrap footer-bottom"><p>© 2026 FS AI (Fahad Somrat AI) — Free &amp; Privacy-First Web Tools. <a href="' + prefix + 'pages/about">About</a> · <a href="' + prefix + 'pages/contact">Contact</a> · <a href="' + prefix + 'pages/privacy">Privacy</a> · <a href="' + prefix + 'pages/terms">Terms</a></p></div></footer>' +
       bottomNav(prefix, inPages);
   }
 
@@ -1015,9 +1015,9 @@
   function renderTools(root) {
     if (!root) return;
     root.innerHTML = TOOLS.map(function (t) {
-      return '<article class="card tool-card reveal"><p class="card-tag">' + esc(t.category) + '</p><h3>' + esc(t.name) + '</h3><p>' + esc(t.description) + '</p>' +
+      return '<article class="card tool-card reveal"><p class="card-tag">' + esc(t.category) + (t.badge ? ' · <span class="live-badge">' + esc(t.badge) + '</span>' : '') + '</p><h3>' + esc(t.name) + '</h3><p>' + esc(t.description) + '</p>' +
         (t.external
-          ? '<a class="btn btn-outline" href="' + esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+          ? '<a class="btn btn-outline" href="' + esc(t.external) + '" target="_blank" rel="noopener">Launch NetMonitor ↗</a>'
           : '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a>') + '</article>';
     }).join('');
     fixArticleLinks(root);

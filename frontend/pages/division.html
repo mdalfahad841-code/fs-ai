@@ -177,9 +177,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var featuredEl = document.getElementById('divisionFeatured');
     if (div.id === 'digital-tools' && featuredEl) {
       featuredEl.insertAdjacentHTML('beforebegin',
-        '<article class="card tool-card" id="netmonitorDivisionCard"><p class="card-tag">Featured tool</p>' +
-        '<h3>FS AI NetMonitor</h3><p>Free network monitoring by FS AI — check your connection and see exactly how every result was measured. Opens the NetMonitor site.</p>' +
-        '<a class="btn btn-outline" href="https://fs-ai-netmonitor.pages.dev" target="_blank" rel="noopener">Open NetMonitor \u2197</a></article>');
+        '<article class="card tool-card" id="netmonitorDivisionCard"><p class="card-tag">Featured tool · <span class="live-badge">LIVE \u2022 v1.0.0</span></p>' +
+        '<h3>FS AI NetMonitor</h3><p>Free, privacy-first browser network diagnostics — speed test, DNS/WHOIS lookup, and AI-powered troubleshooting. See exactly how every result was measured.</p>' +
+        '<a class="btn btn-outline" href="https://fs-ai-netmonitor.pages.dev" target="_blank" rel="noopener">Launch NetMonitor \u2197</a></article>');
     }
     function renderFeatured(show) {
       if (!featuredEl) return;

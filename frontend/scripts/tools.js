@@ -635,7 +635,7 @@
         directory.innerHTML = matches.length ? matches.map(function (t) {
           return '<article class="card tool-card"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
             (t.external
-              ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+              ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Launch NetMonitor ↗</a>'
               : '<a class="btn btn-outline" href="?tool=' + t.id + '" data-open-tool="' + t.id + '">Open tool →</a>') + '</article>';
         }).join('') : '<p>No tools match your search. Try a different word, or choose All tools.</p>';
         if (countEl) countEl.textContent = 'Showing ' + matches.length + ' of ' + F.TOOLS.length + ' tools.';
@@ -671,7 +671,7 @@
       grid.innerHTML = F.TOOLS.slice(0, 8).map(function (t) {
         return '<article class="card tool-card reveal visible"><p class="card-tag">' + F.esc(t.category) + '</p><h3>' + F.esc(t.name) + '</h3><p>' + F.esc(t.description) + '</p>' +
           (t.external
-            ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Open NetMonitor ↗</a>'
+            ? '<a class="btn btn-outline" href="' + F.esc(t.external) + '" target="_blank" rel="noopener">Launch NetMonitor ↗</a>'
             : '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a>') + '</article>';
       }).join('');
     }

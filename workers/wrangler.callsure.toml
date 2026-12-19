@@ -1,0 +1,14 @@
+# CallSure community spam API — standalone Worker, free tier only ($0).
+# Deployed 2026-12-19 via Cloudflare API (see SPAM_API_REPORT.md).
+# This config is for a future wrangler redeploy only; it is NOT part of
+# the FS AI site deploy and must never be merged into config/wrangler.toml.
+# HASH_PEPPER is a Worker secret set in Cloudflare — never put it here.
+
+name = "callsure-spam-api"
+main = "callsure-spam-api.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "callsure-spam-db"
+database_id = "6f6362f1-5801-4444-887a-0a7d618f3d87"

@@ -59,10 +59,10 @@ describe('NetMonitor tool entry', () => {
     const tools = read('frontend/scripts/tools.js');
     const search = read('frontend/scripts/search.js');
     const app = read('frontend/scripts/app.js');
-    assert.ok(tools.includes('Open NetMonitor'), 'tools.js external card');
+    assert.ok(tools.includes('Launch NetMonitor'), 'tools.js external card');
     assert.ok(tools.includes('!!t.external'), 'directory keeps external tools');
     assert.ok(search.includes('t.external'), 'header search external href');
-    assert.ok(app.includes('Open NetMonitor'), 'renderTools external card');
+    assert.ok(app.includes('Launch NetMonitor'), 'renderTools external card');
   });
 
   it('tool count copy is synced to 21', () => {

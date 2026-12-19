@@ -602,3 +602,4 @@ h1, h2, h3 { font-family: var(--font); letter-spacing: -0.01em; }
 .header-inner{display:flex;align-items:center;gap:1rem}
 .brand{gap:10px}.main-nav{gap:4px}
 .hero-stats{gap:12px 36px}.hero-stat{gap:6px}
+.live-badge{color:#0a7d42;font-weight:700}

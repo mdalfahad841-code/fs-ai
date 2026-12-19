@@ -44,6 +44,6 @@ describe('hybrid showcase', () => {
     assert.ok(read('pages/article.html').includes('id="readingProgress"'));
   });
   it('footer carries the product line', () => {
-    assert.ok(read('scripts/app.js').includes('A product of FS AI © 2026'));
+    assert.ok(read('scripts/app.js').includes('© 2026 FS AI (Fahad Somrat AI) — Free &amp; Privacy-First Web Tools'));
   });
 });

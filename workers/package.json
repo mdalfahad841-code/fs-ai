@@ -1,0 +1,1 @@
+{"description":"CallSure community spam API Worker (standalone, free tier). Separate from FS AI site Worker and NetMonitor.","name":"callsure-spam-api","private":true,"scripts":{"test":"node --test callsure-spam-api.test.mjs"},"type":"module","version":"1.0.0"}
