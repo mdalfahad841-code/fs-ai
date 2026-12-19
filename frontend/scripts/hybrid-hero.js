@@ -140,6 +140,16 @@
       .then(function () { return load('scripts/hybrid-scene.js'); })
       .catch(function () { /* fallback stays — never block content */ });
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
-  else window.addEventListener('load', function () { setTimeout(start, 350); });
+  /* IntersectionObserver gate: Three.js loads only when the studio
+     section is near the viewport, so first paint/articles stay
+     instant on low-end phones. Fallback: idle/load as before. */
+  var started = false;
+  function startOnce() { if (started) return; started = true; start(); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); startOnce(); }
+    }, { rootMargin: '400px 0px' });
+    io.observe(root);
+  } else if ('requestIdleCallback' in window) requestIdleCallback(startOnce, { timeout: 2500 });
+  else window.addEventListener('load', function () { setTimeout(startOnce, 350); });
 })();

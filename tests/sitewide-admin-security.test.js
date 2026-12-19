@@ -93,13 +93,13 @@ describe('SEO files (sitemap / robots / canonicals)', () => {
 });
 
 describe('Newsletter honesty (no simulated sent email)', () => {
-  it('homepage + privacy copy says pending, never claims an email was sent', () => {
+  it('homepage shows clean coming-soon badge; privacy says pending; never claims an email was sent', () => {
     const home = read('frontend/index.html');
     const privacy = read('frontend/pages/privacy.html');
-    for (const text of [home, privacy]) {
-      assert.match(text, /pending confirmation/);
-      assert.match(text, /no (free )?email sender is connected/i);
-    }
+    assert.match(home, /Updates &amp; RSS coming soon/);
+    assert.doesNotMatch(home, /pending confirmation/);
+    assert.match(privacy, /pending confirmation/);
+    assert.match(privacy, /no (free )?email sender is connected/i);
     const all = home + privacy + read('frontend/scripts/newsletter.js');
     assert.doesNotMatch(all, /check your inbox/i);
     assert.doesNotMatch(all, /we (have )?sent (you )?(a |an )?confirmation email/i);

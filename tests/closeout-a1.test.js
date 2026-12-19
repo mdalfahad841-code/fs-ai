@@ -318,8 +318,9 @@ describe('A1.3 newsletter forms behind a default-OFF flag', () => {
     assert.ok(!INDEX_HTML.includes('id="unsubscribeForm"'), 'no unsubscribe form in static HTML');
     assert.ok(INDEX_HTML.includes('id="newsletterForms"'), 'empty slot for the flag-gated forms');
     // The honesty wording stays (existing sitewide-admin-security test).
-    assert.ok(INDEX_HTML.includes('pending confirmation'));
-    assert.ok(INDEX_HTML.includes('no free email sender is connected'));
+    assert.ok(INDEX_HTML.includes('Updates &amp; RSS coming soon'), 'clean newsletter badge, no developer disclaimer');
+    assert.ok(!INDEX_HTML.includes('pending confirmation'), 'disclaimer removed from homepage');
+    assert.ok(!INDEX_HTML.includes('no free email sender is connected'), 'developer disclaimer removed (cleanup 2026-12-19)');
   });
 
   it('with the flag off, loading the script renders no form', () => {

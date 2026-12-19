@@ -962,16 +962,13 @@
        global "No. NN" on every reader-facing card. The fallback keeps the
        old display only for an article outside the published list — in
        production every rendered article is in ARTICLES, so it never runs. */
-    var topicNo = divisionTopicNo(a);
-    var noText = topicNo ? 'Topic ' + topicNo : articleNo(a.id);
     var rt = readingTime(a);
     return '<article class="card article-card reveal"><img class="card-img" src="' + articleImage(a) + '" alt="" loading="lazy" decoding="async" width="1600">' +
       '<div class="card-tag">' + esc(a.division) + (a.category ? ' · ' + esc(a.category) : '') + '</div>' +
       '<h3><a href="pages/article?id=' + a.id + '">' + esc(a.title) + '</a></h3>' +
       '<p>' + esc(a.excerpt) + '</p>' +
       '<div class="article-meta-row"><time datetime="' + a.date + '">' + formatDate(a.date) + '</time>' +
-      (rt ? '<span class="article-no">' + rt + '</span>' : '') +
-      '<span class="article-no">' + noText + '</span></div>' +
+      (rt ? '<span class="article-no">' + rt + '</span>' : '') + '</div>' +
       '<div class="card-actions"><a class="read-more" href="pages/article?id=' + a.id + '">Read article →</a>' +
       saveButton(a) + '</div></article>';
   }
@@ -1091,6 +1088,8 @@
     }
     var sub = document.getElementById('latestSubhead');
     if (sub) sub.textContent = ARTICLES.length + ' articles across ' + DIVISIONS.length + ' divisions';
+    var viewAll = document.getElementById('viewAllArticles');
+    if (viewAll) viewAll.textContent = 'View all ' + ARTICLES.length + ' articles \u2192';
     var toolsLink = document.getElementById('allToolsLink');
     if (toolsLink) toolsLink.textContent = 'All ' + TOOLS.length + ' tools →';
     if (window.FSAI && typeof window.FSAI.refreshSearchHint === 'function') window.FSAI.refreshSearchHint();

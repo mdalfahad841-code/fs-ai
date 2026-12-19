@@ -591,3 +591,14 @@ h1, h2, h3 { font-family: var(--font); letter-spacing: -0.01em; }
   .article-hero-img { box-shadow: none; max-height: 60mm; }
   a { color: #000; text-decoration: underline; }
 }
+
+/* Cleanup 2026-12-19: skeleton loaders + latest CTA + header gap */
+.skeleton-card{border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-height:160px}
+.skeleton-line{display:block;height:14px;border-radius:999px;background:var(--surface-2);animation:skeleton-pulse 1.4s ease-in-out infinite}
+.skeleton-line--wide{width:85%;height:20px}.skeleton-line--short{width:45%}
+@keyframes skeleton-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.skeleton-line{animation:none}}
+.latest-cta{display:flex;justify-content:center;padding:4px 16px 8px}
+.header-inner{display:flex;align-items:center;gap:1rem}
+.brand{gap:10px}.main-nav{gap:4px}
+.hero-stats{gap:12px 36px}.hero-stat{gap:6px}

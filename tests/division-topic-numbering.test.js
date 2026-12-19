@@ -158,23 +158,19 @@ describe('divisionTopicNo on the real bundle', () => {
 });
 
 describe('reader-facing displays show Topic N, never the global No. NN', () => {
-  it('article cards carry the per-division number', () => {
+  it('article cards carry reading time, no raw Topic label (cleanup 2026-12-19)', () => {
     const F = loadFrontend();
-    const card24 = F.articleCard(byId(F.ARTICLES, 24));
-    assert.ok(card24.includes('<span class="article-no">Topic 3</span>'), 'Finance article 24 is Topic 3, not No. 24');
-    assert.doesNotMatch(card24, /No\. \d\d/);
     for (const a of F.ARTICLES) {
       const card = F.articleCard(a);
-      assert.ok(card.includes('Topic ' + EXPECTED[a.id]), 'article ' + a.id + ' card shows Topic ' + EXPECTED[a.id]);
+      assert.doesNotMatch(card, /Topic \d+/, 'article ' + a.id + ' card shows no Topic label');
       assert.doesNotMatch(card, /No\. \d\d/, 'article ' + a.id + ' card shows no global number');
     }
   });
 
-  it('an article outside the published list keeps the old display (fallback, never "Topic null")', () => {
+  it('an article outside the published list shows no Topic null', () => {
     const F = loadFrontend();
     const card = F.articleCard({ id: 999, title: 'X', division: 'Automotive', category: 'C', date: '2026-11-01', excerpt: 'e' });
-    assert.ok(card.includes('<span class="article-no">No. 999</span>'));
-    assert.doesNotMatch(card, /Topic null/);
+    assert.doesNotMatch(card, /Topic/);
   });
 
   it('the hero plate carries the latest guide per-division number', () => {
@@ -210,8 +206,8 @@ describe('reader-facing displays show Topic N, never the global No. NN', () => {
     assert.doesNotMatch(ARTICLE_HTML, /articleNo\(x\.id\)/);
   });
 
-  it('division.html uses divisionTopicNo for the listing cards', () => {
-    assert.match(DIVISION_HTML, /divisionTopicNo\(a\)/);
+  it('division.html listing cards carry no raw Topic label (cleanup 2026-12-19)', () => {
+    assert.doesNotMatch(DIVISION_HTML, /Topic ' \+ window\.FSAI\.divisionTopicNo/);
     assert.doesNotMatch(DIVISION_HTML, /articleNo\(a\.id\)/);
   });
 
