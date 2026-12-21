@@ -165,7 +165,7 @@
   ];
 
   var TOOLS = [
-    { id: 'netmonitor', name: 'FS AI NetMonitor', category: 'Digital', description: 'Free, privacy-first browser network diagnostics — speed test, DNS/WHOIS lookup, and AI-powered troubleshooting. See exactly how every result was measured.', badge: 'LIVE • v2.0.0', keywords: 'netmonitor network speed internet connection monitor wifi router', external: 'https://fs-ai-netmonitor.pages.dev', download: '/download/netmonitor' },
+    { id: 'netmonitor', name: 'FS AI NetMonitor', category: 'Digital', description: 'Free, privacy-first browser network diagnostics — speed test, DNS/WHOIS lookup, and AI-powered troubleshooting. See exactly how every result was measured.', badge: 'LIVE • v2.1.0', keywords: 'netmonitor network speed internet connection monitor wifi router', external: 'https://fs-ai-netmonitor.pages.dev', download: '/download/netmonitor' },
     { id: 'fuel-cost', name: 'Fuel Cost', category: 'Automotive', description: 'Total fuel cost for a trip from distance, consumption and fuel price.' },
     { id: 'mileage', name: 'Mileage', category: 'Automotive', description: 'Fuel economy in km/l and l/100 km from distance driven and fuel used.' },
     { id: 'maintenance-planner', name: 'Vehicle Maintenance Planner', category: 'Automotive', description: 'Next service date and distance from your last service and interval.' },
