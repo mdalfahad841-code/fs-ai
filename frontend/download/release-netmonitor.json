@@ -1,0 +1,16 @@
+{
+  "appName": "FS AI NetMonitor",
+  "highlightsEn": [
+    "WiFi analyzer scan, device list and WiFi heatmap",
+    "Diagnostics, data usage, ping, widget and QR tools",
+    "Honest measurement labels on every result"
+  ],
+  "md5": "e6fc9900224759b879c8263ec7d77c2c",
+  "minSdk": 26,
+  "packageName": "com.fsai.netmonitor",
+  "phoneTested": false,
+  "sha256": "836d52c4ff02855584fcfe8867828b947223a45c5337b4ffd3402fc06b2ba0b9",
+  "sizeBytes": 132062,
+  "versionCode": 2,
+  "versionName": "1.2.0"
+}

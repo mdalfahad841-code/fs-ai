@@ -14,7 +14,7 @@ test('currency caption concise + honest', () => {
 });
 test('netmonitor badge matches live version + launch button', () => {
   const app = read('frontend/scripts/app.js');
-  assert.ok(app.includes("badge: 'LIVE • v1.0.0'"));
+  assert.ok(app.includes("badge: 'LIVE • v1.2.0'"));
   assert.ok(app.includes('Launch NetMonitor ↗'));
   assert.ok(read('frontend/pages/division.html').includes('LIVE'));
 });
