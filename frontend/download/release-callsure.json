@@ -1,0 +1,17 @@
+{
+  "appName": "CallSure",
+  "versionName": "1.4.0",
+  "versionCode": 43,
+  "packageName": "com.fahad.callerid",
+  "sha256": "246e06a7acbc40fb351e39ec0b44dbc7e1ac366b4399cc435583d09eb3cc90d2",
+  "minSdk": 24,
+  "sizeBytes": 1248151,
+  "highlightsBn": [
+    "Google লগইন ঠিক করা হয়েছে",
+    "নতুন সংস্করণ এলে অ্যাপ খুললেই জানানো হবে"
+  ],
+  "highlightsEn": [
+    "Google sign-in fixed",
+    "Update popup when a new version arrives"
+  ]
+}
