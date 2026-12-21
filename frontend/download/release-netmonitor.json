@@ -9,8 +9,8 @@
   "minSdk": 26,
   "packageName": "com.fsai.netmonitor",
   "phoneTested": false,
-  "sha256": "f4da38a88d7fb03157a2ac0d4d27fb0f63afbc755d9cb63f1dadab3f9f9182a7",
-  "sizeBytes": 160734,
+  "sha256": "117ad5a86844e1c254231a9311e4a27a12c40c3d166c3496be74ea2a5e414b4c",
+  "sizeBytes": 173022,
   "versionCode": 2,
-  "versionName": "2.0.0"
+  "versionName": "2.1.0"
 }
