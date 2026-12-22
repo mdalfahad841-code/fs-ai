@@ -1,15 +1,15 @@
 {
   "appName": "CallSure",
-  "versionName": "1.4.1",
-  "versionCode": 44,
+  "versionName": "1.5.0",
+  "versionCode": 45,
   "packageName": "com.fahad.callerid",
-  "sha256": "1b6f8287a55bf343fa9ff6dbe885a6c2b4ac38117121b23c3de75335b9281618",
+  "sha256": "c46b3f40b3b855b02e19c3cf37f42aa0141eb7f63b446fc1478d6bedf3f48689",
   "minSdk": 24,
-  "sizeBytes": 1248151,
+  "sizeBytes": 1248299,
   "highlightsBn": [
-    "Google লগইন সেভ ঠিক করা হয়েছে"
+    "নিচে কল, ডায়াল ও যোগাযোগ; উপরে পরিবার ও সুরক্ষা"
   ],
   "highlightsEn": [
-    "Google sign-in save fixed"
+    "Calls, Dial and Contacts below; Family and Protection on top"
   ]
 }
