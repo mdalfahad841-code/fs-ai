@@ -1,15 +1,15 @@
 {
   "appName": "CallSure",
-  "versionName": "1.5.0",
-  "versionCode": 45,
+  "versionName": "1.6.0",
+  "versionCode": 46,
   "packageName": "com.fahad.callerid",
-  "sha256": "c46b3f40b3b855b02e19c3cf37f42aa0141eb7f63b446fc1478d6bedf3f48689",
+  "sha256": "bf5229b7befd0078602e3a26c9420b5d45c8b33f687fc3286fbb8bfe7c6dad1d",
   "minSdk": 24,
-  "sizeBytes": 1248299,
+  "sizeBytes": 1260587,
   "highlightsBn": [
-    "নিচে কল, ডায়াল ও যোগাযোগ; উপরে পরিবার ও সুরক্ষা"
+    "নতুন ডেমো ডিজাইন, কমিউনিটি নাম ও ব্যবসার খোঁজ"
   ],
   "highlightsEn": [
-    "Calls, Dial and Contacts below; Family and Protection on top"
+    "New demo design, community name and business lookup"
   ]
 }

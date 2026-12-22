@@ -20,7 +20,7 @@ small{color:#7e90ad}
 <body>
 <main>
 <h1>CallSure Privacy Policy</h1>
-<p class="sub">FS AI · Last updated: 20 December 2026</p>
+<p class="sub">FS AI · Last updated: 23 December 2026</p>
 
 <div class="card">
 <p><strong>Short version:</strong> CallSure works without an account. Your contacts stay on your phone unless you create an account and back up. Incoming call numbers are never sent online automatically. Community spam check and report send only a hash of a number, and only when you tap.</p>
@@ -47,6 +47,9 @@ small{color:#7e90ad}
 <li>Incoming call numbers are never sent online automatically.</li>
 <li>A hash is not anonymous: a phone-number hash can in principle be matched back to a number by someone who guesses numbers and compares hashes. The server protects stored hashes with a secret key, but CallSure does not claim anonymity.</li>
 <li>Rate limiting uses protected hashes of network address and app install identifier for a limited window. Raw IP addresses are not stored in the spam database.</li>
+<li><strong>Community name (opt-in):</strong> only if you tap share, add a name with a report, or tick the share box when saving a contact, the name you typed and a hash of the number are sent — never the raw number and never who submitted it. The name is shown to others only after 3 different people submit the same name; a saved contact name always wins. You can remove your own submitted name in the app.</li>
+<li><strong>Business lookup (tap only):</strong> only when you tap it, the number is checked against public listings through a public search service. Results are unverified and are never a personal-name claim. No social-media profile data is collected. Turn public search off in Settings and no lookup is sent.</li>
+<li>Incoming numbers are never sent for either feature; a previously cached community name may be shown on the call screen.</li>
 </ul>
 
 <h2>What CallSure does not do</h2>
@@ -68,6 +71,8 @@ small{color:#7e90ad}
 <p><strong>অ্যাকাউন্ট (ঐচ্ছিক):</strong> Google বা ইমেইল দিয়ে সাইন ইন করলে সার্ভারে থাকে আপনার নিজের নম্বরের হ্যাশ (আসল নম্বর নয়), দেশের কোড, এনক্রিপ্ট করা ইমেইল, Google অ্যাকাউন্ট শনাক্তকারীর সুরক্ষিত হ্যাশ এবং সেশন টোকেনের হ্যাশ। CallSure আপনার Google পাসওয়ার্ড পায় না।</p>
 <p><strong>ব্যাকআপ:</strong> অ্যাকাউন্ট থাকলে অ্যাপের কন্ট্যাক্ট, লিস্ট, ফ্যামিলি গ্রুপ ও সেটিংসের এনক্রিপ্ট করা ব্যাকআপ সার্ভারে রাখা যায়, যাতে আবার ইনস্টল করলে ফিরিয়ে আনা যায়। সৎভাবে বলা হচ্ছে — এই ব্যাকআপ <strong>এন্ড-টু-এন্ড এনক্রিপ্টেড নয়</strong>; সার্ভার পরিচালক FS AI চাইলে তা ডিক্রিপ্ট করতে পারবে। আপনার ফোনের কন্ট্যাক্ট ও কল লগ কখনো আপলোড হয় না।</p>
 <p><strong>কমিউনিটি স্প্যাম:</strong> চেক বা রিপোর্টে ট্যাপ করলেই শুধু নম্বরের SHA-256 হ্যাশ পাঠানো হয়, আসল নম্বর নয়। অন্তত ৩টি রিপোর্টের পরই অন্যদের কাছে লেবেল দেখানো হয়। হ্যাশ মানেই সম্পূর্ণ গোপন নয় — নম্বর অনুমান করে হ্যাশ মিলিয়ে দেখা সম্ভব, তাই CallSure সম্পূর্ণ অজ্ঞাত থাকার দাবি করে না।</p>
+<p><strong>কমিউনিটি নাম (ঐচ্ছিক):</strong> শুধু আপনি ভাগ করুন চাপলে, রিপোর্টের সঙ্গে নাম দিলে, বা কন্টাক্ট সেভের সময় ভাগের বাক্সে টিক দিলেই আপনার দেওয়া নাম আর নম্বরের হ্যাশ পাঠানো হয় — আসল নম্বর নয়, কে দিয়েছেন তাও নয়। ৩ জন আলাদা মানুষ একই নাম দিলেই নামটি অন্যদের দেখানো হয়; সেভ করা কন্টাক্টের নামই সবসময় আগে থাকে। অ্যাপ থেকে নিজের দেওয়া নাম সরানো যায়।</p>
+<p><strong>ব্যবসার খোঁজ (শুধু ট্যাপে):</strong> শুধু আপনি চাপলেই পাবলিক সার্চ সেবা দিয়ে পাবলিক তালিকায় নম্বরটি দেখা হয়। ফলাফল যাচাই করা নয় এবং ব্যক্তিগত নামের দাবি কখনো নয়। সোশ্যাল মিডিয়ার প্রোফাইল তথ্য নেওয়া হয় না। সেটিংসে পাবলিক খোঁজ বন্ধ থাকলে কিছু পাঠানো হয় না। ইনকামিং নম্বর এই দুই কাজের কোনোটিতেই পাঠানো হয় না; আগে ক্যাশ করা কমিউনিটি নাম কল স্ক্রিনে দেখানো হতে পারে।</p>
 <p><strong>অ্যাকাউন্ট মুছা:</strong> অ্যাপ থেকে অ্যাকাউন্ট মুছলে সার্ভার থেকে আপনার অ্যাকাউন্ট, সেশন ও ব্যাকআপ মুছে যায়। কমিউনিটি রিপোর্ট শুধু সুরক্ষিত নম্বর-হ্যাশ হিসেবে আলাদা থাকে, আপনার অ্যাকাউন্টের সঙ্গে যুক্ত নয়।</p>
 <p><strong>যোগাযোগ:</strong> এই নীতি নিয়ে প্রশ্ন থাকলে ওয়েবসাইটের মাধ্যমে FS AI-এর সঙ্গে যোগাযোগ করুন: <a href="https://fs-ai-bd.pages.dev/">fs-ai-bd.pages.dev</a>।</p>
 </div>
