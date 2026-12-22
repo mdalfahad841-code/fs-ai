@@ -5,12 +5,12 @@
     "Diagnostics, data usage, ping, widget and QR tools",
     "Honest measurement labels on every result"
   ],
-  "md5": "e4ab912e00c3324964a2eacf58fe4993",
+  "md5": "b82454210996cc5055931b48d611839b",
   "minSdk": 26,
   "packageName": "com.fsai.netmonitor",
   "phoneTested": false,
-  "sha256": "8cc52e78e6a106ff744cd699e6b5536d01dbb5af0afbd9e41002fa1ea60827ac",
-  "sizeBytes": 969990,
-  "versionCode": 11,
-  "versionName": "3.1.0"
+  "sha256": "f0788ce53f297c0b4dac89128291d1cec13402e43b7b45d536433df3f856184a",
+  "sizeBytes": 974086,
+  "versionCode": 12,
+  "versionName": "3.2.0"
 }
