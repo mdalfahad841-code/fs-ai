@@ -1,0 +1,135 @@
+[
+  {
+    "number": "999",
+    "nameEn": "National Emergency Service",
+    "nameBn": "জাতীয় জরুরি সেবা",
+    "category": "govt",
+    "official": true
+  },
+  {
+    "number": "333",
+    "nameEn": "Government Information & Services",
+    "nameBn": "সরকারি তথ্য ও সেবা",
+    "category": "govt",
+    "official": true
+  },
+  {
+    "number": "106",
+    "nameEn": "Anti-Corruption Commission",
+    "nameBn": "দুর্নীতি দমন কমিশন",
+    "category": "govt",
+    "official": true
+  },
+  {
+    "number": "109",
+    "nameEn": "Prevention of Violence Against Women & Children",
+    "nameBn": "নারী ও শিশু নির্যাতন প্রতিরোধ",
+    "category": "govt",
+    "official": true
+  },
+  {
+    "number": "16247",
+    "nameEn": "bKash",
+    "nameBn": "বিকাশ",
+    "category": "mfs",
+    "official": true
+  },
+  {
+    "number": "16167",
+    "nameEn": "Nagad",
+    "nameBn": "নগদ",
+    "category": "mfs",
+    "official": true
+  },
+  {
+    "number": "16216",
+    "nameEn": "Rocket / Dutch-Bangla Bank",
+    "nameBn": "রকেট / ডাচ-বাংলা ব্যাংক",
+    "category": "mfs",
+    "official": true
+  },
+  {
+    "number": "16268",
+    "nameEn": "upay",
+    "nameBn": "উপায়",
+    "category": "mfs",
+    "official": true
+  },
+  {
+    "number": "01711594594",
+    "nameEn": "Grameenphone",
+    "nameBn": "গ্রামীণফোন",
+    "category": "telecom",
+    "official": false
+  },
+  {
+    "number": "01819400400",
+    "nameEn": "Robi",
+    "nameBn": "রবি",
+    "category": "telecom",
+    "official": false
+  },
+  {
+    "number": "01911304121",
+    "nameEn": "Banglalink",
+    "nameBn": "বাংলালিংক",
+    "category": "telecom",
+    "official": false
+  },
+  {
+    "number": "01500121121",
+    "nameEn": "Teletalk",
+    "nameBn": "টেলিটক",
+    "category": "telecom",
+    "official": false
+  },
+  {
+    "number": "16221",
+    "nameEn": "BRAC Bank",
+    "nameBn": "ব্র্যাক ব্যাংক",
+    "category": "bank",
+    "official": false
+  },
+  {
+    "number": "16259",
+    "nameEn": "Islami Bank Bangladesh",
+    "nameBn": "ইসলামী ব্যাংক বাংলাদেশ",
+    "category": "bank",
+    "official": false
+  },
+  {
+    "number": "16253",
+    "nameEn": "Pubali Bank",
+    "nameBn": "পূবালী ব্যাংক",
+    "category": "bank",
+    "official": false
+  },
+  {
+    "number": "16234",
+    "nameEn": "City Bank",
+    "nameBn": "সিটি ব্যাংক",
+    "category": "bank",
+    "official": false
+  },
+  {
+    "number": "10616",
+    "nameEn": "Square Hospital",
+    "nameBn": "স্কয়ার হাসপাতাল",
+    "category": "hospital",
+    "official": false
+  },
+  {
+    "number": "10678",
+    "nameEn": "Evercare Hospital Dhaka",
+    "nameBn": "এভারকেয়ার হাসপাতাল ঢাকা",
+    "category": "hospital",
+    "official": false
+  },
+  {
+    "number": "10666",
+    "nameEn": "Continental Hospital",
+    "nameBn": "কন্টিনেন্টাল হাসপাতাল",
+    "category": "hospital",
+    "official": false
+  }
+]
