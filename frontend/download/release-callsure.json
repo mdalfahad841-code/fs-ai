@@ -1,15 +1,15 @@
 {
   "appName": "CallSure",
-  "versionName": "1.7.1",
-  "versionCode": 48,
+  "versionName": "1.8.0",
+  "versionCode": 49,
   "packageName": "com.fahad.callerid",
-  "sha256": "80873e6af1a346859974b7107e1309fd37361f330ea2b467f767bb07f1ca1155",
+  "sha256": "9c016d0bb02a814b1283b01bdeb1686769fb3a63aaa6d3346699ccf61020bb2a",
   "minSdk": 24,
   "sizeBytes": 1231941,
   "highlightsBn": [
-    "পরিষ্কার হেডার ও হালকা অ্যাপ"
+    "ডেমোর মতো ছোট ফন্ট ও পরিষ্কার ডিজাইন"
   ],
   "highlightsEn": [
-    "Cleaner header and slimmer app"
+    "Demo-matched smaller font and cleaner design"
   ]
 }
