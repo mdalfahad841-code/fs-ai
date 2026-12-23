@@ -1,15 +1,15 @@
 {
   "appName": "CallSure",
-  "versionName": "1.7.0",
-  "versionCode": 47,
+  "versionName": "1.7.1",
+  "versionCode": 48,
   "packageName": "com.fahad.callerid",
-  "sha256": "27d4ece0a3890d2f9e682e4be9e5e7693e19bcddfc6bc8ea46917d3f4ca03fa2",
+  "sha256": "80873e6af1a346859974b7107e1309fd37361f330ea2b467f767bb07f1ca1155",
   "minSdk": 24,
-  "sizeBytes": 1268779,
+  "sizeBytes": 1231941,
   "highlightsBn": [
-    "অফিসিয়াল ডিরেক্টরি ও কমিউনিটি নাম বাড়ানোর সুবিধা"
+    "পরিষ্কার হেডার ও হালকা অ্যাপ"
   ],
   "highlightsEn": [
-    "Official directory and community name growth"
+    "Cleaner header and slimmer app"
   ]
 }
