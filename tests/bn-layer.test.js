@@ -20,8 +20,13 @@ test('english home hreflang + header toggle both ways, hero identical',()=>{
 test('six bangla articles, honest labelling',()=>{
   const d=read('frontend/bn/bn-data.js');
   for(const id of [2,3,4,6,7,8]) assert.ok(d.includes('"'+id+'"'),String(id));
-  assert.match(read('frontend/bn/article.html'),/সংক্ষিপ্ত বাংলা সংস্করণ/);
+  assert.match(read('frontend/bn/article.html'),/ছোট করে লেখা বাংলা সংস্করণ/);
   assert.match(read('frontend/bn/index.html'),/বাকি আর্টিকেল এখনো ইংরেজিতে/);
+});
+test('bn copy is natural colloquial (cholito), no robotic textbook words',()=>{
+  const all=['frontend/bn/index.html','frontend/bn/divisions.html','frontend/bn/article.html','frontend/bn/bn-data.js'].map(read).join('\n');
+  for(const w of ['বিভাগসমূহ','গোপনীয়তা-বান্ধব','শিক্ষানবিশ','পুনঃবিক্রি','অভিযোজিত','সংক্ষিপ্ত','ব্যবহারিক গাইড','সতর্কীকরণ']) assert.ok(!all.includes(w),'robotic word: '+w);
+  assert.match(all,/আরও জানুন/);assert.match(all,/বিভাগগুলো/);assert.match(all,/আপনার তথ্য গোপন থাকে/);
 });
 test('sitemap includes bn pages (75 total)',()=>{
   const x=read('frontend/sitemap.xml');

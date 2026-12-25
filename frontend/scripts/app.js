@@ -903,7 +903,7 @@
       '</form>' +
       '<div class="header-search-results" id="headerSearchResults" role="listbox" aria-label="Search results" hidden></div>' +
       '</div>' +
-      '<a class="lang-toggle" href="/bn/" hreflang="bn" lang="bn" aria-label="বাংলা সংস্করণ">বাংলা</a>' +
+      '<a class="lang-toggle" href="/bn/" hreflang="bn" lang="bn" aria-label="বাংলায় পড়ুন">বাংলা</a>' +
       '<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light and dark theme">' + svgIcon('sun', 'icon-sun') + svgIcon('moon', 'icon-moon') + '</button>' +
       '<button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">' + svgIcon('menu') + '</button>' +
       '</div></div></header>';
