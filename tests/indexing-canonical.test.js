@@ -115,9 +115,9 @@ describe('SEO generator (backend/services/seo.js): clean URLs only', () => {
     const xml = seo.sitemapXml();
     assert.ok(!xml.includes('.html'), 'generator output must not contain .html');
     const entries = seo.sitemapEntries();
-    // 67 = home + all-divisions + 8 divisions + 32 articles + tools
+    // 75 = 67 English + 8 Bangla (/bn/ home, divisions, 6 articles); 67 = home + all-divisions + 8 divisions + 32 articles + tools
     // + 20 per-tool pages + about + contact + privacy + terms.
-    assert.equal(entries.length, 67, 'home + all-divisions + 8 divisions + 32 articles + tools + 20 tool pages + about + contact + privacy + terms');
+    assert.equal(entries.length, 75, 'home + all-divisions + 8 divisions + 32 articles + tools + 20 tool pages + about + contact + privacy + terms');
     assert.equal(entries[0].loc, `${SITE}/`);
     assert.ok(entries.some((e) => e.loc === `${SITE}/pages/division`), 'all-divisions page must be /pages/division');
     for (const d of DIVISIONS) {
@@ -148,8 +148,8 @@ describe('SEO generator (backend/services/seo.js): clean URLs only', () => {
 
 describe('committed sitemaps: clean forms, full coverage, no .html', () => {
   for (const [name, xml, expectedLocs] of [
-    ['frontend/sitemap.xml (served copy)', FRONTEND_SITEMAP, 67],
-    ['public/sitemap.xml', PUBLIC_SITEMAP, 67],
+    ['frontend/sitemap.xml (served copy)', FRONTEND_SITEMAP, 75],
+    ['public/sitemap.xml', PUBLIC_SITEMAP, 75],
   ]) {
     it(`${name} contains no .html URL`, () => {
       assert.ok(!xml.includes('.html'), `${name} must not contain .html anywhere`);

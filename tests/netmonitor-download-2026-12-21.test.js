@@ -6,7 +6,7 @@ const read = p => fs.readFileSync(p, 'utf8');
 
 test('netmonitor permanent download page honest + versioned', () => {
   const html = read('frontend/download/netmonitor.html');
-  assert.ok(html.includes('Version 1.2.0'));
+  assert.ok(html.includes('Version 4.0.0'));
   assert.ok(html.includes('href="netmonitor.apk"'));
   assert.ok(html.includes('permanent download link'));
   assert.ok(html.includes('real-phone testing is still pending'));
@@ -17,7 +17,7 @@ test('netmonitor apk file matches release metadata hash', () => {
   const meta = JSON.parse(read('frontend/download/release-netmonitor.json'));
   const apk = fs.readFileSync('frontend/download/netmonitor.apk');
   assert.strictEqual(meta.packageName, 'com.fsai.netmonitor');
-  assert.strictEqual(meta.versionName, '1.2.0');
+  assert.strictEqual(meta.versionName, '4.0.0');
   assert.strictEqual(apk.length, meta.sizeBytes);
   assert.strictEqual(crypto.createHash('sha256').update(apk).digest('hex'), meta.sha256);
   assert.ok(read('frontend/download/netmonitor.html').includes(meta.sha256));

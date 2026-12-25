@@ -213,11 +213,11 @@ describe('Search Console verification file and sitemap shipped in the repo', () 
     assert.equal(content, 'google-site-verification: google745797e85dfd966e.html');
   });
 
-  it('sitemap.xml is valid XML with 67 URLs', () => {
+  it('sitemap.xml is valid XML with 75 URLs', () => {
     const sitemap = fs.readFileSync(path.join(FRONTEND, 'sitemap.xml'), 'utf8');
     assert.ok(sitemap.startsWith('<?xml'), 'sitemap must be XML');
     const count = (sitemap.match(/<url>/g) || []).length;
-    assert.equal(count, 67, 'sitemap must list 67 URLs');
+    assert.equal(count, 75, 'sitemap must list 75 URLs');
     assert.ok(sitemap.includes('<loc>https://fs-ai-bd.pages.dev/</loc>'));
   });
 

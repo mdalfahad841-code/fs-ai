@@ -1,0 +1,1 @@
+{"description":"CallSure community spam API Worker (standalone, free tier). /api/check + /api/report + /v1/lookup + /v1/report. Separate from FS AI site Worker and NetMonitor.","name":"callsure-spam-api","private":true,"scripts":{"test":"node --test index.test.mjs"},"type":"module","version":"1.1.0"}

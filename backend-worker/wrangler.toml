@@ -1,0 +1,38 @@
+# CallSure community spam API — standalone Worker, free tier only ($0).
+# Same live Worker as workers/wrangler.callsure.toml (callsure-spam-api);
+# this backend-worker/ copy adds /v1/lookup + /v1/report (update6).
+# NOT part of the FS AI site deploy; never merge into config/wrangler.toml.
+# HASH_PEPPER is a Worker secret set in Cloudflare — never put it here,
+# never rotate/delete it (changing it orphans existing rows).
+#
+# Account API (/v1/account/*) additionally needs, as Worker secrets/vars
+# (never values in this file):
+#   HASH_PEPPER      secret, required (absent -> 503 account_setup_pending)
+#   BREVO_API_KEY    secret, preferred email sender, OR
+#   RESEND_API_KEY   secret, fallback email sender
+#   EMAIL_FROM       verified sender address for Brevo/Resend
+#                    (sender absent -> 503 email_setup_pending)
+#   EMAIL_FROM_NAME  optional display name (default "CallSure")
+#   GOOGLE_CLIENT_ID Google OAuth web client id for idToken audience check
+#                    (absent -> 503 google_setup_pending)
+# Set secrets with:  npx wrangler secret put <NAME>
+# (EMAIL_FROM / GOOGLE_CLIENT_ID may be plain vars instead:
+#  npx wrangler deploy --var EMAIL_FROM:... --var GOOGLE_CLIENT_ID:...)
+#
+# Deploy steps (owner-approved only; $0 free tier):
+#   1. Apply schema (creates acct_* tables, spam tables untouched):
+#      npx wrangler d1 execute callsure-spam-db --remote --file=schema.sql
+#   2. Set the secrets/vars above.
+#   3. npx wrangler deploy
+#   4. Smoke-test: GET / , /v1/lookup, then account start/verify/backup
+#      with a test number+email; confirm pending 503s disappear only
+#      after the matching secret is set.
+
+name = "callsure-spam-api"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "callsure-spam-db"
+database_id = "6f6362f1-5801-4444-887a-0a7d618f3d87"

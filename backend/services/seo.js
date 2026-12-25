@@ -64,7 +64,7 @@ export function structuredDataForSite() {
 
 /**
  * Every eligible public page, generated from the real data — no
- * hand-maintained list. 67 entries: home, the all-divisions page,
+ * hand-maintained list. 75 entries: home, the all-divisions page,
  * 8 divisions, 32 published articles, the tools index, 20 per-tool
  * pages (frontend tool ids), about, contact, privacy, terms.
  * Drafts, the dashboard, owner-setup and any other private route are
@@ -111,6 +111,13 @@ export function sitemapEntries() {
     { loc: `${SITE_URL}/pages/contact`, changefreq: 'monthly', priority: 0.3 },
     { loc: `${SITE_URL}/pages/privacy`, changefreq: 'weekly', priority: 0.3 },
     { loc: `${SITE_URL}/pages/terms`, changefreq: 'weekly', priority: 0.3 },
+    { loc: `${SITE_URL}/bn/`, changefreq: 'weekly', priority: 0.9 },
+    { loc: `${SITE_URL}/bn/divisions`, changefreq: 'weekly', priority: 0.7 },
+    ...[2, 3, 4, 6, 7, 8].map((id) => ({
+      loc: `${SITE_URL}/bn/article?id=${id}`,
+      changefreq: 'monthly',
+      priority: 0.7,
+    })),
   ];
   return entries;
 }
