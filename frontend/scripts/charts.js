@@ -6,6 +6,10 @@
     if (!canvas || !canvas.getContext) return false;
     var F = window.FSAI;
     var data = F.countsByDivision();
+    if (F.BN) data = data.map(function (d) {
+      var div = F.DIVISIONS.find(function (x) { return x.name === d.division; });
+      return { division: div ? F.bnDivision(div).name : d.division, count: d.count };
+    });
     var max = Math.max.apply(null, data.map(function (d) { return d.count; })) || 1;
     var ctx = canvas.getContext('2d');
     var dpr = window.devicePixelRatio || 1;
@@ -48,12 +52,12 @@
       ctx.fillRect(padL, y, w, barH);
       ctx.fillStyle = labelColor;
       ctx.textAlign = 'left';
-      ctx.fillText(String(d.count), padL + w + 8, y + barH / 2);
+      ctx.fillText(F.BN ? F.bnNum(d.count) : String(d.count), padL + w + 8, y + barH / 2);
     });
     ctx.fillStyle = captionColor;
     ctx.textAlign = 'left';
-    var caption = 'Articles per division — ' + F.ARTICLES.length + ' articles total';
-    if (ctx.measureText(caption).width > cssW - 16) caption = F.ARTICLES.length + ' articles total';
+    var caption = F.BN ? 'বিভাগ অনুযায়ী আর্টিকেল — মোট ' + F.bnNum(F.ARTICLES.length) + 'টি' : 'Articles per division — ' + F.ARTICLES.length + ' articles total';
+    if (ctx.measureText(caption).width > cssW - 16) caption = F.BN ? 'মোট ' + F.bnNum(F.ARTICLES.length) + 'টি আর্টিকেল' : F.ARTICLES.length + ' articles total';
     ctx.fillText(caption, 8, cssH - 8);
     return true;
   }
@@ -79,6 +83,10 @@
       var fallback = document.getElementById('divisionChartFallback');
       if (fallback && window.FSAI) {
         fallback.innerHTML = window.FSAI.countsByDivision().map(function (d) {
+          if (window.FSAI.BN) {
+            var div = window.FSAI.DIVISIONS.find(function (x) { return x.name === d.division; });
+            return '<li>' + window.FSAI.esc(div ? window.FSAI.bnDivision(div).name : d.division) + ': ' + window.FSAI.bnNum(d.count) + 'টি আর্টিকেল</li>';
+          }
           return '<li>' + window.FSAI.esc(d.division) + ': ' + d.count + ' article' + (d.count === 1 ? '' : 's') + '</li>';
         }).join('');
       }

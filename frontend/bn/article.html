@@ -1,21 +1,176 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>বাংলা আর্টিকেল — FS AI</title><meta name="description" content="FS AI-এর বাংলা আর্টিকেল পড়ুন।">
+<html lang="bn">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JVSCJT2DHJ"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-JVSCJT2DHJ");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বাংলা আর্টিকেল — FS AI</title>
+<meta name="description" content="FS AI-এর বাংলা আর্টিকেল পড়ুন।">
 <link rel="canonical" href="https://fs-ai-bd.pages.dev/bn/article">
 <link rel="alternate" hreflang="bn" href="https://fs-ai-bd.pages.dev/bn/">
 <link rel="alternate" hreflang="en" href="https://fs-ai-bd.pages.dev/">
 <link rel="alternate" hreflang="x-default" href="https://fs-ai-bd.pages.dev/">
-<link rel="stylesheet" href="/styles/bn.css"></head><body>
-<header><div class="wrap"><a class="brand" href="/bn/">FS AI<small>ফাহাদ সম্রাট এআই</small></a>
-<nav aria-label="মূল মেনু"><a href="/bn/">হোম</a><a href="/bn/divisions">বিভাগগুলো</a><a href="/pages/tools">ফ্রি টুলস</a><a class="lang-toggle" href="/" hreflang="en" lang="en">EN</a></nav></div></header>
-<main><article class="article" id="bnArticle"><p>একটু অপেক্ষা করুন, লোড হচ্ছে…</p></article></main>
-<footer><div class="wrap"><p>© ২০২৬ FS AI (ফাহাদ সম্রাট এআই) — ফ্রি টুলস, আপনার তথ্য গোপন থাকে।</p></div></footer>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="FS AI">
+<meta property="og:title" content="বাংলা আর্টিকেল — FS AI">
+<meta property="og:description" content="FS AI-এর বাংলা আর্টিকেল পড়ুন।">
+<meta property="og:image" content="https://fs-ai-bd.pages.dev/og-image.png">
+<link rel="stylesheet" href="/styles/main.css">
+<link rel="stylesheet" href="/styles/responsive.css">
+<link rel="stylesheet" href="/styles/animations.css">
+<script>try{var __fsaiTheme=localStorage.getItem('fsai-theme');if(__fsaiTheme!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+<link rel="stylesheet" href="/styles/themes.css">
+<link rel="stylesheet" href="/styles/ui-styles.css">
+<link rel="stylesheet" href="/styles/hybrid-pages.css">
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">মূল লেখায় যান</a>
+<div id="siteHeader" data-active="Divisions"></div>
+<main id="main">
+  <section class="section">
+    <div class="wrap article-layout">
+    <div class="article-body" id="articleBody">
+      <p class="muted">আর্টিকেল লোড হচ্ছে…</p>
+    </div>
+    <aside class="article-rail" id="articleRail" aria-label="এই পাতায়"></aside>
+    </div>
+    <div class="wrap" id="prevNextNav"></div>
+    <div class="wrap">
+      <h2>আরও বাংলা গাইড</h2>
+      <div class="grid" id="relatedGrid"></div>
+      <p class="muted"><a href="/bn/">← বাংলা হোমে ফিরে যান</a> · <a href="/bn/divisions">সব বিভাগ</a></p>
+    </div>
+  </section>
+</main>
+<div id="siteFooter"></div>
 <script src="/bn/bn-data.js"></script>
+<script src="/scripts/app.js"></script>
+<script src="/scripts/navigation.js"></script>
+<script src="/scripts/search.js"></script>
+<script defer src="/scripts/animations.js"></script>
+<script src="/scripts/hybrid-pages.js"></script>
 <script>
-(function(){var id=new URLSearchParams(location.search).get('id');var a=window.FSAI_BN_ARTICLES[id];var el=document.getElementById('bnArticle');
-if(!a){el.innerHTML='<h1>এই আর্টিকেলটা এখনো বাংলায় হয়নি</h1><p>বাংলা করে দেওয়ার কাজ চলছে। আপাতত <a href="/bn/">বাংলা হোমে ফিরে যান</a>, অথবা <a href="/pages/article?id='+(id||'')+'">ইংরেজিতেই পড়ে নিন</a>।</p>';return;}
-document.title=a.title+' — FS AI';
-el.innerHTML='<span class="badge">'+a.division+'</span><h1>'+a.title+'</h1>'+a.body+
-'<p class="note">এটা ছোট করে লেখা বাংলা সংস্করণ। পুরো আর্টিকেলটা <a href="/pages/article?id='+id+'">ইংরেজিতে পড়ুন</a>।</p>'+
-'<p><a href="/bn/">← সব বাংলা আর্টিকেল</a></p>';})();
-</script></body></html>
+document.addEventListener('DOMContentLoaded', function () {
+  var liveReady = (window.FSAI && window.FSAI.liveReady) || Promise.resolve();
+  liveReady.then(function () {
+  var F = window.FSAI;
+  var params = new URLSearchParams(window.location.search);
+  var id = params.get('id');
+  var list = F.bnArticles();
+  var a = list.find(function (x) { return x.id === Number(id); });
+  var body = document.getElementById('articleBody');
+  if (!a) {
+    document.title = 'এই আর্টিকেলটা এখনো বাংলায় হয়নি — FS AI';
+    body.innerHTML = '<h1>এই আর্টিকেলটা এখনো বাংলায় হয়নি</h1><p>বাংলা করে দেওয়ার কাজ চলছে। আপাতত <a href="/bn/">বাংলা হোমে ফিরে যান</a>, অথবা <a href="/pages/article?id=' + F.esc(id || '') + '">ইংরেজিতেই পড়ে নিন</a>।</p>';
+    return;
+  }
+  document.title = a.title + ' — FS AI';
+  var canonical = 'https://fs-ai-bd.pages.dev/bn/article?id=' + a.id;
+  var link = document.querySelector('link[rel="canonical"]');
+  if (link) link.setAttribute('href', canonical);
+  var rt = F.readingTime(a);
+  var crumbsHtml = '<nav class="breadcrumb" aria-label="পথ">' +
+    '<a href="/bn/">হোম</a><span aria-hidden="true">/</span>' +
+    '<a href="/bn/divisions">' + F.esc(a.division) + '</a>' +
+    '<span aria-hidden="true">/</span><span>বাংলায় পড়ুন</span></nav>';
+  var toolbar = '<div class="article-toolbar">' +
+    '<div class="font-size-control" role="group" aria-label="লেখার আকার"><span class="control-label" aria-hidden="true">লেখার আকার</span>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="small" aria-pressed="false" aria-label="ছোট লেখা">A−</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="medium" aria-pressed="true" aria-label="মাঝারি লেখা">A</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="large" aria-pressed="false" aria-label="বড় লেখা">A+</button>' +
+    '<button type="button" class="tool-btn" data-font-size-btn="xlarge" aria-pressed="false" aria-label="আরও বড় লেখা">A++</button></div>' +
+    F.saveButton(a) +
+    '<button type="button" class="tool-btn" id="copyLinkBtn">লিংক কপি করুন</button>' +
+    '<button type="button" class="tool-btn" id="shareBtn">শেয়ার করুন</button>' +
+    '<span class="article-share-status" id="shareStatus" role="status" aria-live="polite"></span></div>';
+  body.innerHTML =
+    crumbsHtml +
+    '<p class="card-tag">' + F.esc(a.division) + ' · বাংলায় পড়ুন</p>' +
+    '<h1 class="reveal-cine">' + F.esc(a.title) + '</h1>' +
+    '<p class="article-standfirst">' + F.esc(a.excerpt) + '</p>' +
+    '<p class="article-meta">FS AI সম্পাদকীয়' + (rt ? ' · ' + rt : '') +
+    (a.date ? ' · প্রকাশিত ' + F.formatDate(a.date) : '') + '</p>' +
+    toolbar +
+    '<figure class="article-hero"><img class="article-hero-img" src="' + F.articleImage(a) + '" alt="' + F.esc(a.title) + '" width="1600" fetchpriority="high" decoding="async"></figure>' +
+    '<div class="article-full">' + a.body + '</div>' +
+    '<p class="note">এটা ছোট করে লেখা বাংলা সংস্করণ। পুরো আর্টিকেলটা <a href="/pages/article?id=' + a.id + '">ইংরেজিতে পড়ুন</a>।</p>' +
+    '<p>কাজে লাগল? <a href="/pages/tools">ফ্রি টুলস</a> দেখুন — এই বিষয়ের ক্যালকুলেটরসহ — অথবা নিচের বাংলা গাইডগুলো পড়ুন।</p>';
+  (function () {
+    var sizes = ['small', 'medium', 'large', 'xlarge'];
+    var savedSize = 'medium';
+    try {
+      var stored = window.localStorage && window.localStorage.getItem('fsai-font-size');
+      if (sizes.indexOf(stored) !== -1) savedSize = stored;
+    } catch (e) {}
+    function applySize(size) {
+      body.setAttribute('data-font-size', size);
+      body.querySelectorAll('[data-font-size-btn]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-font-size-btn') === size ? 'true' : 'false');
+      });
+    }
+    applySize(savedSize);
+    body.querySelectorAll('[data-font-size-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var size = btn.getAttribute('data-font-size-btn');
+        applySize(size);
+        try { if (window.localStorage) window.localStorage.setItem('fsai-font-size', size); } catch (e) {}
+      });
+    });
+    var status = document.getElementById('shareStatus');
+    function setStatus(msg) { if (status) status.textContent = msg; }
+    function copyLink() {
+      var done = function () { setStatus('লিংক কপি হয়েছে।'); };
+      var fail = function () { setStatus('এই লিংকটা কপি করুন: ' + canonical); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(canonical).then(done, fail);
+      } else { fail(); }
+    }
+    var copyBtn = document.getElementById('copyLinkBtn');
+    if (copyBtn) copyBtn.addEventListener('click', copyLink);
+    var shareBtn = document.getElementById('shareBtn');
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      if (navigator.share) navigator.share({ title: a.title + ' — FS AI', text: a.excerpt, url: canonical }).catch(function () {});
+      else copyLink();
+    });
+  })();
+  var rail = document.getElementById('articleRail');
+  if (rail) {
+    var heads = body.querySelectorAll('.article-full h2');
+    if (heads.length) {
+      var items = [];
+      for (var i = 0; i < heads.length; i++) {
+        var h = heads[i];
+        var slug = 'section-' + (i + 1);
+        h.id = slug;
+        items.push('<li class="rail-item"><a href="#' + slug + '"><span class="rail-no">' + F.bnNum(String(i + 1).padStart(2, '0')) + '</span><span>' + F.esc(h.textContent) + '</span></a></li>');
+      }
+      rail.innerHTML = '<p class="kicker">এই পাতায়</p><ol class="rail-list">' + items.join('') + '</ol>' +
+        '<p class="rail-total"><span>' + F.bnNum(heads.length) + 'টি অংশ</span><strong>' + F.esc(a.division) + '</strong></p>';
+    } else {
+      rail.innerHTML = '';
+    }
+  }
+  var idx = list.findIndex(function (x) { return x.id === a.id; });
+  var prev = idx > 0 ? list[idx - 1] : null;
+  var next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  var prevNext = document.getElementById('prevNextNav');
+  if (prevNext && (prev || next)) {
+    prevNext.innerHTML = '<nav class="prev-next" aria-label="আগের ও পরের গাইড">' +
+      (prev
+        ? '<a class="pn-prev" href="/bn/article?id=' + prev.id + '" rel="prev"><span class="pn-label">← আগের গাইড</span><span class="pn-title">' + F.esc(prev.title) + '</span></a>'
+        : '<span class="pn-empty">এটাই প্রথম বাংলা গাইড।</span>') +
+      (next
+        ? '<a class="pn-next" href="/bn/article?id=' + next.id + '" rel="next"><span class="pn-label">পরের গাইড →</span><span class="pn-title">' + F.esc(next.title) + '</span></a>'
+        : '<span class="pn-empty">এটাই এখনকার শেষ বাংলা গাইড।</span>') +
+      '</nav>';
+  }
+  var grid = document.getElementById('relatedGrid');
+  if (grid) grid.innerHTML = list.filter(function (x) { return x.id !== a.id; }).slice(0, 3).map(function (x) { return F.articleCard(x); }).join('');
+  });
+});
+</script>
+</body>
+</html>

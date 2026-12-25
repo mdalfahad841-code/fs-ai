@@ -6,11 +6,14 @@
    is keyboard accessible (arrows + Enter + Esc). */
 (function () {
   'use strict';
+  /* Bangla mode: same search UI, Bangla labels/results (app.js BN). */
+  function BN() { return !!(window.FSAI && window.FSAI.BN); }
   function searchArticles(query) {
     var q = String(query || '').trim().toLowerCase();
     if (!q) return window.FSAI.ARTICLES.slice();
     var words = q.split(/\s+/);
-    return window.FSAI.ARTICLES.filter(function (a) {
+    var pool = BN() && window.FSAI.bnArticles ? window.FSAI.bnArticles().concat(window.FSAI.ARTICLES) : window.FSAI.ARTICLES;
+    return pool.filter(function (a) {
       var hay = (a.title + ' ' + a.excerpt + ' ' + a.division + ' ' + a.category).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     });
@@ -57,7 +60,7 @@
   /* A1.5/A1.6a: the hint under the hero search box derives from the
      merged list at runtime — never hard-coded copy. */
   function searchHint() {
-    return 'Type to search all ' + window.FSAI.ARTICLES.length + ' articles.';
+    return BN() ? 'লিখে খুঁজুন — ' + window.FSAI.bnNum(window.FSAI.bnArticles().length) + 'টি বাংলা আর্টিকেলসহ সব গাইড।' : 'Type to search all ' + window.FSAI.ARTICLES.length + ' articles.';
   }
   function refreshSearchHint() {
     var input = document.getElementById('siteSearch');
@@ -73,25 +76,30 @@
     var F = window.FSAI;
     var html = '';
     if (groups.articles.length) {
-      html += '<p class="search-group-title">Articles</p>' + groups.articles.map(function (a) {
-        return '<a class="search-result" role="option" href="pages/article?id=' + a.id + '"><strong>' +
+      html += '<p class="search-group-title">' + (BN() ? 'আর্টিকেল' : 'Articles') + '</p>' + groups.articles.map(function (a) {
+        return BN()
+          ? '<a class="search-result" role="option" href="' + (a.bn ? '/bn/article?id=' + a.id : '/pages/article?id=' + a.id) + '"><strong>' + F.esc(a.title) + '</strong><span>' + F.esc(a.division) + (a.category ? ' · ' + F.esc(a.category) : '') + '</span></a>'
+          : '<a class="search-result" role="option" href="pages/article?id=' + a.id + '"><strong>' +
           F.esc(a.title) + '</strong><span>' + F.esc(a.division) + (a.category ? ' · ' + F.esc(a.category) : '') + '</span></a>';
       }).join('');
     }
     if (groups.divisions.length) {
-      html += '<p class="search-group-title">Categories</p>' + groups.divisions.map(function (d) {
-        return '<a class="search-result" role="option" href="pages/division?division=' + d.id + '"><strong>' +
-          F.esc(d.name) + '</strong><span>' + F.esc(d.tagline) + '</span></a>';
+      html += '<p class="search-group-title">' + (BN() ? 'বিভাগগুলো' : 'Categories') + '</p>' + groups.divisions.map(function (d) {
+        var bd = BN() ? F.bnDivision(d) : d;
+        return '<a class="search-result" role="option" href="' + (BN() ? '/pages/division?division=' + d.id : 'pages/division?division=' + d.id) + '"><strong>' +
+          F.esc(bd.name) + '</strong><span>' + F.esc(bd.tagline) + '</span></a>';
       }).join('');
     }
     if (groups.tools.length) {
-      html += '<p class="search-group-title">Tools</p>' + groups.tools.map(function (t) {
-        return '<a class="search-result" role="option" href="' + (t.external || ('pages/tools?tool=' + t.id)) + '"' + (t.external ? ' target="_blank" rel="noopener"' : '') + '><strong>' +
-          F.esc(t.name) + '</strong><span>' + F.esc(t.category) + ' · ' + F.esc(t.description) + '</span></a>';
+      html += '<p class="search-group-title">' + (BN() ? 'টুলস' : 'Tools') + '</p>' + groups.tools.map(function (t) {
+        var bt = BN() ? F.bnTool(t) : t;
+        return '<a class="search-result" role="option" href="' + (t.external || (BN() ? '/pages/tools?tool=' + t.id : 'pages/tools?tool=' + t.id)) + '"' + (t.external ? ' target="_blank" rel="noopener"' : '') + '><strong>' +
+          F.esc(bt.name) + '</strong><span>' + F.esc(bt.category) + ' · ' + F.esc(bt.description) + '</span></a>';
       }).join('');
     }
     if (!html) {
-      html = '<p class="search-state">No matches for "' + F.esc(q) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>';
+      html = BN() ? '<p class="search-state">"' + F.esc(q) + '" দিয়ে কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন, যেমন গাড়ি, বাজেট বা ব্যাটারি।</p>'
+        : '<p class="search-state">No matches for "' + F.esc(q) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>';
     }
     return html;
   }
@@ -122,10 +130,10 @@
     els.input.setAttribute('aria-expanded', 'true');
     activeIndex = -1;
     if (!q) {
-      els.box.innerHTML = '<p class="search-state">Type to search guides, categories and tools.</p>';
+      els.box.innerHTML = '<p class="search-state">' + (BN() ? 'লিখে গাইড, বিভাগ আর টুলস খুঁজুন।' : 'Type to search guides, categories and tools.') + '</p>';
       return;
     }
-    els.box.innerHTML = '<p class="search-state" role="status">Searching…</p>';
+    els.box.innerHTML = '<p class="search-state" role="status">' + (BN() ? 'খুঁজছি…' : 'Searching…') + '</p>';
     /* Local data is instant; the tick lets the loading state paint and
        keeps typing responsive. A failure shows the error state. */
     setTimeout(function () {
@@ -135,7 +143,7 @@
         fixLinks(els.box);
         els.box.querySelectorAll('.search-result').forEach(function (a, i) { a.id = 'headerSearchOption' + i; });
       } catch (e) {
-        els.box.innerHTML = '<p class="search-state" role="alert">Search is unavailable right now. Browse the categories below instead.</p>';
+        els.box.innerHTML = '<p class="search-state" role="alert">' + (BN() ? 'এখন খোঁজা যাচ্ছে না। নিচের বিভাগগুলো দেখুন।' : 'Search is unavailable right now. Browse the categories below instead.') + '</p>';
       }
     }, 30);
   }
@@ -201,15 +209,15 @@
       try {
         var groups = searchAll(q, { articles: 12, divisions: 8, tools: 8 });
         var total = groups.articles.length + groups.divisions.length + groups.tools.length;
-        if (count) count.textContent = groups.totalArticles + ' article result' + (groups.totalArticles === 1 ? '' : 's') + ' for "' + q.trim() + '"';
-        results.innerHTML = '<div class="card search-results-card"><h2>Search results</h2>' +
+        if (count) count.textContent = BN() ? '"' + q.trim() + '" দিয়ে ' + window.FSAI.bnNum(groups.totalArticles) + 'টি আর্টিকেল পাওয়া গেছে' : groups.totalArticles + ' article result' + (groups.totalArticles === 1 ? '' : 's') + ' for "' + q.trim() + '"';
+        results.innerHTML = '<div class="card search-results-card"><h2>' + (BN() ? 'খোঁজার ফল' : 'Search results') + '</h2>' +
           (total ? groupedHtml(groups, q.trim())
-                 : '<p class="search-state">No matches for "' + window.FSAI.esc(q.trim()) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>') +
+                 : (BN() ? '<p class="search-state">"' + window.FSAI.esc(q.trim()) + '" দিয়ে কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</p>' : '<p class="search-state">No matches for "' + window.FSAI.esc(q.trim()) + '". Try a category such as Automotive, or a word like budget, EV or workout.</p>')) +
           '</div>';
         fixLinks(results);
       } catch (e) {
-        if (count) count.textContent = 'Search is unavailable right now.';
-        results.innerHTML = '<p class="search-state" role="alert">Search is unavailable right now. Browse the categories below instead.</p>';
+        if (count) count.textContent = BN() ? 'এখন খোঁজা যাচ্ছে না।' : 'Search is unavailable right now.';
+        results.innerHTML = '<p class="search-state" role="alert">' + (BN() ? 'এখন খোঁজা যাচ্ছে না। নিচের বিভাগগুলো দেখুন।' : 'Search is unavailable right now. Browse the categories below instead.') + '</p>';
       }
     }
     input.addEventListener('input', run);

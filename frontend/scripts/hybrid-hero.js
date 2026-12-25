@@ -8,6 +8,8 @@
   'use strict';
   var root = document.getElementById('showcase');
   if (!root) return;
+  /* Bangla mode: same 3D studio, Bangla card copy. */
+  var BN = document.documentElement.lang === 'bn';
   var stops = [
     { time: 'Room 01 · Live — The FS AI studio', title: 'Eight divisions, one small studio', items: [['Free guides, one studio', 'Practical guides across eight divisions. Watch the room tour, drag to look around, or tap a zone to fly to it.']], cta: ['Explore divisions', '#divisions'] },
     { time: 'Zones 01–02 · Live', title: 'Start with the machines', items: [['Automotive', 'Plain-language car care and maintenance checklists you can follow step by step.'], ['AI & Technology', 'What AI tools actually do, explained simply — no hype, just how they help.']], cta: ['Read Automotive', 'pages/division?division=automotive'] },
@@ -27,6 +29,26 @@
     { time: 'Zone 07 · Live', title: 'Health & Wellness', items: [['Health & Wellness', 'General wellness information in simple language — always check with a doctor for personal care.']], cta: ['Read Health & Wellness', 'pages/division?division=health-wellness'] },
     { time: 'Zone 08 · Live', title: 'Education & Learning', items: [['Education & Learning', 'Study skills and learning guides that break big topics into small, clear parts.']], cta: ['Read Education & Learning', 'pages/division?division=education-learning'] }
   ];
+  if (BN) {
+    stops = [
+      { time: 'রুম ০১ · লাইভ — FS AI স্টুডিও', title: 'আটটা বিভাগ, একটা ছোট স্টুডিও', items: [['ফ্রি গাইড, এক স্টুডিও', 'আটটা বিভাগের কাজের গাইড। ট্যুরটা দেখুন, টেনে ঘুরিয়ে দেখুন, বা কোনো জোনে চাপ দিয়ে সেখানে উড়ে যান।']], cta: ['বিভাগগুলো দেখুন', '#divisions'] },
+      { time: 'জোন ০১–০২ · লাইভ', title: 'মেশিন দিয়েই শুরু করুন', items: [['অটোমোটিভ', 'ঢাকার জ্যাম আর গ্রামের রাস্তা — গাড়ির যত্নের সহজ চেকলিস্ট, ধাপে ধাপে মেনে চলা যায়।'], ['এআই ও প্রযুক্তি', 'এআই টুল আসলে কী করে, সহজ করে বোঝানো — বাড়তি কথা নয়, কাজের কথাই।']], cta: ['অটোমোটিভ পড়ুন', '/pages/division?division=automotive'] },
+      { time: 'জোন ০৩–০৪ · লাইভ', title: 'গ্যাজেট আর টাকাপয়সা, পরিষ্কার করে', items: [['গ্যাজেট ও ইলেকট্রনিক্স', 'ঈদ-পূজার অফারে কেনার আগে কী দেখবেন, কোনটা দরকার আর কোনটা না।'], ['টাকাপয়সা', 'বিকাশ-নগদ থেকে বাজেট পর্যন্ত — সহজ ভাষায় শেখার জন্য, আর্থিক পরামর্শ নয়।']], cta: ['টাকাপয়সা পড়ুন', '/pages/division?division=finance-money'] },
+      { time: 'জোন ০৫–০৬ · লাইভ', title: 'ঘুরুন, আর টুলস ব্যবহার করুন', items: [['ভ্রমণ ও জীবনযাপন', 'ঈদে বাড়ি যাওয়া থেকে কক্সবাজার — কাজে লাগানোর মতো ভ্রমণের গাইড।'], ['ডিজিটাল টুলস', 'ফ্রি অনলাইন টুলস, ছোট ছোট পরিষ্কার ধাপে বোঝানো।']], cta: ['ফ্রি টুলস ব্যবহার করুন', '/pages/tools'] },
+      { time: 'জোন ০৭–০৮ · লাইভ', title: 'নিজের যত্ন নিন, শিখতে থাকুন', items: [['স্বাস্থ্য', 'সহজ ভাষায় সাধারণ স্বাস্থ্যের কথা — নিজের চিকিৎসার জন্য সবসময় ডাক্তারের সঙ্গে কথা বলুন।'], ['পড়াশোনা ও শেখা', 'বড় বিষয় ছোট ছোট পরিষ্কার অংশে ভেঙে শেখার গাইড।']], cta: ['পড়াশোনা পড়ুন', '/pages/division?division=education-learning'] },
+      { time: 'রুম ০১ · রাত — স্টুডিও বিশ্রামে', title: 'আটটা বিভাগ। এক জায়গায় সবকিছু।', items: [['', 'FS AI-এর প্রতিটা গাইড ফ্রি পড়া যায়। একটা বিভাগ বেছে প্রথম আর্টিকেলটা দিয়ে শুরু করুন — বাতিটা আপনার জন্যই জ্বলছে।']], cta: ['বিভাগগুলো দেখুন', '#divisions'] }
+    ];
+    zones = [
+      { time: 'জোন ০১ · লাইভ', title: 'অটোমোটিভ', items: [['অটোমোটিভ', 'ঢাকার জ্যাম আর গ্রামের রাস্তা — গাড়ির যত্নের সহজ চেকলিস্ট, ধাপে ধাপে মেনে চলা যায়।']], cta: ['অটোমোটিভ পড়ুন', '/pages/division?division=automotive'] },
+      { time: 'জোন ০২ · লাইভ', title: 'এআই ও প্রযুক্তি', items: [['এআই ও প্রযুক্তি', 'এআই টুল আসলে কী করে, সহজ করে বোঝানো — বাড়তি কথা নয়, কাজের কথাই।']], cta: ['এআই ও প্রযুক্তি পড়ুন', '/pages/division?division=ai-technology'] },
+      { time: 'জোন ০৩ · লাইভ', title: 'গ্যাজেট ও ইলেকট্রনিক্স', items: [['গ্যাজেট ও ইলেকট্রনিক্স', 'ঈদ-পূজার অফারে কেনার আগে কী দেখবেন, কোনটা দরকার আর কোনটা না।']], cta: ['গ্যাজেট পড়ুন', '/pages/division?division=gadgets-electronics'] },
+      { time: 'জোন ০৪ · লাইভ', title: 'টাকাপয়সা', items: [['টাকাপয়সা', 'বিকাশ-নগদ থেকে বাজেট পর্যন্ত — সহজ ভাষায় শেখার জন্য, আর্থিক পরামর্শ নয়।']], cta: ['টাকাপয়সা পড়ুন', '/pages/division?division=finance-money'] },
+      { time: 'জোন ০৫ · লাইভ', title: 'ভ্রমণ ও জীবনযাপন', items: [['ভ্রমণ ও জীবনযাপন', 'ঈদে বাড়ি যাওয়া থেকে কক্সবাজার — কাজে লাগানোর মতো ভ্রমণের গাইড।']], cta: ['ভ্রমণ পড়ুন', '/pages/division?division=travel-lifestyle'] },
+      { time: 'জোন ০৬ · লাইভ', title: 'ডিজিটাল টুলস', items: [['ডিজিটাল টুলস', 'ফ্রি অনলাইন টুলস, ছোট ছোট পরিষ্কার ধাপে বোঝানো।']], cta: ['ফ্রি টুলস ব্যবহার করুন', '/pages/tools'] },
+      { time: 'জোন ০৭ · লাইভ', title: 'স্বাস্থ্য', items: [['স্বাস্থ্য', 'সহজ ভাষায় সাধারণ স্বাস্থ্যের কথা — নিজের চিকিৎসার জন্য সবসময় ডাক্তারের সঙ্গে কথা বলুন।']], cta: ['স্বাস্থ্য পড়ুন', '/pages/division?division=health-wellness'] },
+      { time: 'জোন ০৮ · লাইভ', title: 'পড়াশোনা ও শেখা', items: [['পড়াশোনা ও শেখা', 'বড় বিষয় ছোট ছোট পরিষ্কার অংশে ভেঙে শেখার গাইড।']], cta: ['পড়াশোনা পড়ুন', '/pages/division?division=education-learning'] }
+    ];
+  }
   var card = document.getElementById('showcaseCard');
   var fill = document.getElementById('showcaseFill');
   var label = document.getElementById('showcaseLabel');
@@ -94,7 +116,7 @@
     syncZoneBtns();
     paintCard(zones[i]);
     if (fill) fill.style.width = ((i + 1) / zones.length * 100) + '%';
-    if (label) label.textContent = 'Zone 0' + (i + 1) + ' / 08 · ' + zones[i].title;
+    if (label) label.textContent = BN ? zones[i].time + ' / ০৮ · ' + zones[i].title : 'Zone 0' + (i + 1) + ' / 08 · ' + zones[i].title;
   }
   window.__fsaiShowcase.setStop = render;
   window.__fsaiShowcase.setZone = renderZone;

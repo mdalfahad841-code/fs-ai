@@ -188,6 +188,62 @@
     { id: 'time-calculator', name: 'Time Calculator', category: 'Everyday', description: 'Add or subtract hours and minutes, and find the difference between two times.' }
   ];
 
+  /* Bangla mode (owner order 2026-12-25): /bn/ pages render through
+     this SAME code path and markup as the English site — only the
+     language changes, never the UI. BN is true only on lang="bn"
+     pages; every English page takes the exact old branches. */
+  var BN = typeof document !== 'undefined' && !!document.documentElement && document.documentElement.lang === 'bn';
+  function bnNum(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[Number(d)]; }); }
+  var BN_DIVISIONS = {
+    'automotive': { name: 'অটোমোটিভ', short: 'অটোমোটিভ', tagline: 'গাড়ি, বাইক আর সামনের রাস্তা।', description: 'ঢাকার জ্যাম হোক বা গ্রামের রাস্তা — গাড়ি আর মোটরসাইকেল কেনা, যত্ন নেওয়া আর বোঝার কাজের গাইড।' },
+    'ai-technology': { name: 'এআই ও প্রযুক্তি', short: 'এআই', tagline: 'সহজ বাংলায় এআই বুঝুন।', description: 'নতুনদের জন্য সহজ করে বোঝানো, আর সত্যিকারের কাজে লাগে এমন ফ্রি এআই টুলের গাইড।' },
+    'gadgets-electronics': { name: 'গ্যাজেট ও ইলেকট্রনিক্স', short: 'গ্যাজেট', tagline: 'ঠিক জিনিসটা কিনুন, একবারই।', description: 'ঈদ-পূজার অফারে ফোন কেনার আগে দেখে নিন — ফোন, ল্যাপটপ আর ট্যাবলেটের কোনটা সত্যিই দরকার, কোনটা না।' },
+    'finance-money': { name: 'টাকাপয়সা', short: 'টাকাপয়সা', tagline: 'টাকার কথা, সহজ ভাষায়।', description: 'বিকাশ, নগদ আর রকেটে টাকা পাঠানো থেকে বাজেট, সঞ্চয় আর ঋণ — টাকাপয়সার কথা সহজ ভাষায়, কোনো মিথ্যা আশা দেওয়া হয় না।' },
+    'travel-lifestyle': { name: 'ভ্রমণ ও জীবনযাপন', short: 'ভ্রমণ', tagline: 'ভালো করে ঘুরুন, খরচ বুঝে।', description: 'ঈদে বাড়ি যাওয়া হোক বা কক্সবাজার-সাজেক ঘোরা — কম খরচে যাওয়ার আর আগে থেকে প্ল্যান করার গাইড।' },
+    'digital-tools': { name: 'ডিজিটাল টুলস', short: 'ডিজিটাল টুলস', tagline: 'ফ্রি টুলস, এখনই ব্যবহার করুন।', description: 'কনভার্টার আর ক্যালকুলেটর — সাইন-আপ লাগে না, ডাউনলোড লাগে না, টাকাও লাগে না।' },
+    'health-wellness': { name: 'স্বাস্থ্য', short: 'স্বাস্থ্য', tagline: 'রোজ ছোট ছোট পদক্ষেপ।', description: 'প্রচণ্ড গরমে পানি খাওয়া, রোজ হাঁটা আর ঘরে বসে ব্যায়াম — ধরে রাখা যায় এমন অভ্যাসের গাইড।' },
+    'education-learning': { name: 'পড়াশোনা ও শেখা', short: 'পড়াশোনা', tagline: 'নতুন কাজ শিখুন নিজের গতিতে।', description: 'পড়াশোনা, নতুন কাজ শেখা আর সারাজীবন শিখতে থাকার কাজের গাইড।' }
+  };
+  function bnDivision(d) { return (d && BN_DIVISIONS[d.id]) || { name: d.name, short: d.short, tagline: d.tagline, description: d.description }; }
+  var BN_TOOL_CATS = { 'Digital': 'ডিজিটাল', 'Automotive': 'অটোমোটিভ', 'Finance': 'টাকাপয়সা', 'Travel': 'ভ্রমণ', 'Everyday': 'রোজকার' };
+  var BN_TOOLS = {
+    'netmonitor': { name: 'FS AI NetMonitor', description: 'লোডশেডিংয়ের পর নেট ধীর হয়ে গেল? গ্রামে সিগন্যাল দুর্বল? ডেটা প্যাক শেষ হওয়ার আগেই ব্রাউজারে ফ্রি স্পিড টেস্ট করে দেখে নিন। আপনার তথ্য গোপন থাকে, আর প্রতিটা ফল কীভাবে মাপা হলো তা পরিষ্কার দেখতে পাবেন।' },
+    'fuel-cost': { name: 'তেলের খরচ', description: 'দূরত্ব, তেল খরচ আর তেলের দাম থেকে পুরো পথের খরচের হিসাব।' },
+    'mileage': { name: 'মাইলেজ', description: 'কত পথ গেলেন আর কত তেল লাগল, তা থেকে কিলোমিটার প্রতি লিটার হিসাব।' },
+    'maintenance-planner': { name: 'সার্ভিসিংয়ের প্ল্যান', description: 'শেষ সার্ভিসিং আর ব্যবধান থেকে পরের সার্ভিসিংয়ের তারিখ আর দূরত্ব।' },
+    'tyre-pressure': { name: 'টায়ারের হাওয়া', description: 'টায়ারের হাওয়া PSI, bar আর kPa-তে বদলে দেখুন।' },
+    'monthly-budget': { name: 'মাসের বাজেট', description: '৫০/৩০/২০ নিয়মে আয় ভাগ করুন: দরকার, শখ আর সঞ্চয়।' },
+    'savings': { name: 'সঞ্চয়', description: 'নিয়মিত সঞ্চয় সুদে বেড়ে ভবিষ্যতে কত হবে, তার হিসাব।' },
+    'loan-payment': { name: 'ঋণের কিস্তি', description: 'ঋণের পরিমাণ, সুদের হার আর মেয়াদ থেকে মাসের কিস্তির হিসাব।' },
+    'currency-converter': { name: 'টাকার হিসাব বদলানো', description: 'নিজের দেওয়া রেটে হিসাব বদলান — বিকাশ-নগদের হিসাবও বাংলাদেশি টাকায় (৳) দিয়েই শুরু হয়। লাইভ রেট ব্যবহার হয় না।' },
+    'storage-converter': { name: 'স্টোরেজ বদলানো', description: 'বাইট, KB, MB, GB আর TB-এর মধ্যে বদলে দেখুন।' },
+    'internet-speed': { name: 'ইন্টারনেটের গতি বদলানো', description: 'Mbps, MB/s, Kbps আর Gbps-এর মধ্যে বদলে দেখুন।' },
+    'data-unit': { name: 'ডেটার হিসাব বদলানো', description: 'ডেটা প্যাকের হিসাব বিট, বাইট, KB, MB, GB আর TB-তে বদলে দেখুন।' },
+    'file-size': { name: 'ফাইলের সাইজ আর ডাউনলোডের সময়', description: 'ফাইলের সাইজ আর নেটের গতি থেকে ডাউনলোডে কত সময় লাগবে, তার হিসাব।' },
+    'travel-budget': { name: 'ভ্রমণের বাজেট', description: 'রোজকার খরচ, দিন আর যাতায়াত থেকে পুরো ভ্রমণের বাজেট।' },
+    'distance-planner': { name: 'দূরত্বের প্ল্যান', description: 'দূরত্ব আর গড় গতি থেকে পৌঁছানোর সময় আর তেলের হিসাব।' },
+    'trip-cost': { name: 'ভ্রমণের মোট খরচ', description: 'পুরো খরচের হিসাব: তেল, টোল, খাওয়া আর থাকা।' },
+    'age-calculator': { name: 'বয়সের হিসাব', description: 'জন্মতারিখ থেকে বছর, মাস আর দিনে ঠিকঠাক বয়স।' },
+    'percentage': { name: 'শতকরার হিসাব', description: 'কোনো সংখ্যার শতকরা কত, বা একটা সংখ্যা আরেকটার কত শতাংশ।' },
+    'date-calculator': { name: 'তারিখের হিসাব', description: 'দুই তারিখের মধ্যে কত দিন, বা আজ থেকে এত দিন পর কোন তারিখ।' },
+    'unit-converter': { name: 'একক বদলানো', description: 'দৈর্ঘ্য, ওজন আর তাপমাত্রা চেনা এককে বদলে দেখুন।' },
+    'time-calculator': { name: 'সময়ের হিসাব', description: 'ঘণ্টা আর মিনিট যোগ-বিয়োগ করুন, দুই সময়ের পার্থক্য দেখুন।' }
+  };
+  function bnTool(t) { var b = BN_TOOLS[t.id] || {}; return { name: b.name || t.name, description: b.description || t.description, category: BN_TOOL_CATS[t.category] || t.category }; }
+  /* The Bangla articles (window.FSAI_BN_ARTICLES from bn-data.js,
+     loaded before app.js on /bn/ pages) as card-ready objects:
+     Bangla title/body, real date/category from the English bundle. */
+  function bnArticles() {
+    var data = (typeof window !== 'undefined' && window.FSAI_BN_ARTICLES) || {};
+    return Object.keys(data).map(function (id) {
+      var seed = ARTICLES.find(function (a) { return a.id === Number(id); }) || {};
+      var firstP = String(data[id].body || '').match(/<p>([\s\S]*?)<\/p>/);
+      return { id: Number(id), title: data[id].title, division: data[id].division, category: 'বাংলায় পড়ুন',
+        date: seed.date || '', excerpt: firstP ? firstP[1].replace(/<[^>]*>/g, '') : '', body: data[id].body, bn: true };
+    }).sort(function (a, b) { return a.id - b.id; });
+  }
+  function bnArticleFor(a) { return bnArticles().find(function (x) { return x.id === a.id; }) || null; }
+
   var AGENTS = [
     { id: 'business-manager', name: 'Business Manager', role: 'Central coordination', status: 'Ready' },
     { id: 'automotive-research', name: 'Automotive Research', role: 'Automotive division research', status: 'Ready' },
@@ -349,7 +405,7 @@
   function formatDate(iso) {
     var d = new Date(iso + 'T00:00:00');
     if (isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString(BN ? 'bn-BD' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -788,7 +844,8 @@
     var body = a && typeof a.body === 'string' ? a.body : '';
     var words = body.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
     if (!words) return '';
-    return Math.max(1, Math.round(words / 200)) + ' min read';
+    var mins = Math.max(1, Math.round(words / 200));
+    return BN ? bnNum(mins) + ' মিনিটে পড়ুন' : mins + ' min read';
   }
 
   /* P-B saved articles: localStorage only (no account, nothing leaves
@@ -816,8 +873,8 @@
   function saveButton(a) {
     var saved = isSaved(a.id);
     return '<button type="button" class="save-btn" data-save-id="' + a.id + '" aria-pressed="' + (saved ? 'true' : 'false') +
-      '" aria-label="' + (saved ? 'Remove from saved: ' : 'Save for later: ') + esc(a.title) + '">' +
-      svgIcon('bookmark') + '<span>' + (saved ? 'Saved' : 'Save') + '</span></button>';
+      '" aria-label="' + (BN ? (saved ? 'সেভ করা থেকে সরান: ' : 'পরে পড়ার জন্য সেভ করুন: ') : (saved ? 'Remove from saved: ' : 'Save for later: ')) + esc(a.title) + '">' +
+      svgIcon('bookmark') + '<span>' + (BN ? (saved ? 'সেভ করা' : 'সেভ করুন') : (saved ? 'Saved' : 'Save')) + '</span></button>';
   }
   function syncSaveButtons() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
@@ -826,19 +883,19 @@
       var saved = ids.indexOf(Number(btn.getAttribute('data-save-id'))) !== -1;
       btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
       var label = btn.querySelector ? btn.querySelector('span') : null;
-      if (label) label.textContent = saved ? 'Saved' : 'Save';
+      if (label) label.textContent = BN ? (saved ? 'সেভ করা' : 'সেভ করুন') : (saved ? 'Saved' : 'Save');
     });
     document.querySelectorAll('.saved-count').forEach(function (badge) {
-      badge.textContent = String(ids.length);
+      badge.textContent = BN ? bnNum(ids.length) : String(ids.length);
       if (ids.length) badge.removeAttribute('hidden'); else badge.setAttribute('hidden', '');
     });
   }
   function renderSaved(root) {
     if (!root) return;
     var ids = savedIds();
-    var items = ids.map(function (id) { return articleById(id); }).filter(Boolean);
+    var items = ids.map(function (id) { var a = articleById(id); return BN && a ? (bnArticleFor(a) || a) : a; }).filter(Boolean);
     if (!items.length) {
-      root.innerHTML = '<p class="muted">No saved guides yet. Tap Save on any guide and it will wait for you here, on this device.</p>';
+      root.innerHTML = BN ? '<p class="muted">এখনো কিছু সেভ করা হয়নি। যেকোনো গাইডে সেভ করুন চাপলেই সেটা এই ডিভাইসেই আপনার জন্য অপেক্ষা করবে।</p>' : '<p class="muted">No saved guides yet. Tap Save on any guide and it will wait for you here, on this device.</p>';
       return;
     }
     root.innerHTML = items.map(articleCard).join('');
@@ -875,7 +932,8 @@
     filterDivisionArticles: filterDivisionArticles, toolCategories: toolCategories, filterTools: filterTools,
     renderBody: renderBody, isMarkdownBody: isMarkdownBody, renderMarkdownBody: renderMarkdownBody,
     sanitizeArticleHtml: sanitizeArticleHtml,
-    liveReady: liveReady, mapLiveArticle: mapLiveArticle, mergeLiveArticles: mergeLiveArticles, applyLiveArticles: applyLiveArticles
+    liveReady: liveReady, mapLiveArticle: mapLiveArticle, mergeLiveArticles: mergeLiveArticles, applyLiveArticles: applyLiveArticles,
+    BN: BN, bnNum: bnNum, bnDivision: bnDivision, bnTool: bnTool, bnArticles: bnArticles, bnArticleFor: bnArticleFor
   };
 
   /* Shared rendering: header, footer, division grid, article cards, tools grid. */
@@ -885,27 +943,29 @@
        the clean route form (no ".html"). */
     var inPages = window.location.pathname.indexOf('/pages/') !== -1;
     var prefix = inPages ? '../' : '';
-    var catHref = function (d) { return (inPages ? '' : 'pages/') + 'division?division=' + d.id; };
+    var catHref = function (d) { return BN ? '/pages/division?division=' + d.id : (inPages ? '' : 'pages/') + 'division?division=' + d.id; };
     var navLabel = { 'ai-technology': 'AI & Tech', 'gadgets-electronics': 'Gadgets', 'finance-money': 'Finance', 'travel-lifestyle': 'Travel', 'health-wellness': 'Health', 'education-learning': 'Education' };
     var links = DIVISIONS.map(function (d) {
-      return '<a href="' + catHref(d) + '">' + esc(navLabel[d.id] || d.short) + '</a>';
-    }).join('') + '<a href="' + (inPages ? 'tools' : 'pages/tools') + '"' +
-      (active === 'Tools' ? ' class="active" aria-current="page"' : '') + '>Tools</a>';
+      return '<a href="' + catHref(d) + '">' + esc(BN ? bnDivision(d).short : (navLabel[d.id] || d.short)) + '</a>';
+    }).join('') + '<a href="' + (BN ? '/pages/tools' : (inPages ? 'tools' : 'pages/tools')) + '"' +
+      (active === 'Tools' ? ' class="active" aria-current="page"' : '') + '>' + (BN ? 'টুলস' : 'Tools') + '</a>';
     return '<header class="site-header"><div class="wrap header-inner">' +
-      '<a class="brand" href="' + (prefix || '/') + '" aria-label="FS AI home"><span class="brand-mark">FS</span><span class="brand-text"><strong>AI</strong><small>Fahad Somrat AI</small></span></a>' +
-      '<nav class="main-nav" aria-label="Categories">' + links + '</nav>' +
+      '<a class="brand" href="' + (BN ? '/bn/' : (prefix || '/')) + '" aria-label="' + (BN ? 'FS AI হোম' : 'FS AI home') + '"><span class="brand-mark">FS</span><span class="brand-text"><strong>AI</strong><small>' + (BN ? 'ফাহাদ সম্রাট এআই' : 'Fahad Somrat AI') + '</small></span></a>' +
+      '<nav class="main-nav" aria-label="' + (BN ? 'বিভাগগুলো' : 'Categories') + '">' + links + '</nav>' +
       '<div class="header-actions">' +
       '<div class="header-search" id="headerSearch">' +
-      '<button class="header-search-toggle" id="headerSearchToggle" type="button" aria-label="Open search" aria-expanded="false">' + svgIcon('search') + '</button>' +
-      '<form class="header-search-form" role="search" action="' + (prefix || '/') + '" method="get">' + svgIcon('search') +
-      '<label for="headerSearchInput" class="visually-hidden">Search guides, categories and tools</label>' +
-      '<input id="headerSearchInput" name="q" type="search" placeholder="Search guides..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="headerSearchResults" aria-autocomplete="list">' +
+      '<button class="header-search-toggle" id="headerSearchToggle" type="button" aria-label="' + (BN ? 'খুঁজুন' : 'Open search') + '" aria-expanded="false">' + svgIcon('search') + '</button>' +
+      '<form class="header-search-form" role="search" action="' + (BN ? '/bn/' : (prefix || '/')) + '" method="get">' + svgIcon('search') +
+      '<label for="headerSearchInput" class="visually-hidden">' + (BN ? 'গাইড, বিভাগ আর টুলস খুঁজুন' : 'Search guides, categories and tools') + '</label>' +
+      '<input id="headerSearchInput" name="q" type="search" placeholder="' + (BN ? 'গাইড খুঁজুন...' : 'Search guides...') + '" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="headerSearchResults" aria-autocomplete="list">' +
       '</form>' +
       '<div class="header-search-results" id="headerSearchResults" role="listbox" aria-label="Search results" hidden></div>' +
       '</div>' +
-      '<a class="lang-toggle" href="/bn/" hreflang="bn" lang="bn" aria-label="বাংলায় পড়ুন">বাংলা</a>' +
-      '<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light and dark theme">' + svgIcon('sun', 'icon-sun') + svgIcon('moon', 'icon-moon') + '</button>' +
-      '<button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">' + svgIcon('menu') + '</button>' +
+      (BN
+        ? '<a class="lang-toggle" href="/" hreflang="en" lang="en" aria-label="Read in English">EN</a>'
+        : '<a class="lang-toggle" href="/bn/" hreflang="bn" lang="bn" aria-label="বাংলায় পড়ুন">বাংলা</a>') +
+      '<button class="theme-toggle" id="themeToggle" type="button" aria-label="' + (BN ? 'আলো-আঁধার বদলান' : 'Switch light and dark theme') + '">' + svgIcon('sun', 'icon-sun') + svgIcon('moon', 'icon-moon') + '</button>' +
+      '<button class="nav-toggle" id="navToggle" type="button" aria-label="' + (BN ? 'মেনু খুলুন' : 'Open menu') + '" aria-expanded="false">' + svgIcon('menu') + '</button>' +
       '</div></div></header>';
   }
 
@@ -920,7 +980,15 @@
         svgIcon(icon) + '<span>' + label + '</span>' + (extra || '') + '</a>';
     };
     var count = savedIds().length;
-    var badge = '<span class="saved-count"' + (count ? '' : ' hidden') + '>' + count + '</span>';
+    var badge = '<span class="saved-count"' + (count ? '' : ' hidden') + '>' + (BN ? bnNum(count) : count) + '</span>';
+    if (BN) {
+      return '<nav class="bottom-nav" aria-label="মোবাইল মেনু">' +
+        item('/bn/', 'home', 'হোম', path === '/bn/' || path === '/bn/index' || path === '/bn/index.html') +
+        item('/bn/divisions', 'grid', 'বিভাগ', path.indexOf('/bn/divisions') !== -1) +
+        item('/pages/tools', 'wrench', 'টুলস', path.indexOf('/tools') !== -1) +
+        item('/bn/#saved', 'bookmark', 'সেভ করা', false, badge) +
+        '</nav>';
+    }
     return '<nav class="bottom-nav" aria-label="Mobile">' +
       item(prefix || '/', 'home', 'Home', home) +
       item(inPages ? 'division' : 'pages/division', 'grid', 'Categories', path.indexOf('/division') !== -1) +
@@ -947,6 +1015,18 @@
        SITE/ACCOUNTS/AGENTS for that). What is public here: the account
        links, and the article/division/tool counts, derived from the
        merged list at render time. */
+    if (BN) {
+      var bp = '/';
+      return '<footer class="site-footer"><div class="wrap footer-grid">' +
+        '<div><h3>FS AI</h3><p>ফাহাদ সম্রাট এআই — এক জায়গায় সবকিছু।</p>' +
+        '<p>প্রতিষ্ঠাতা: ফাহাদ সম্রাট।</p></div>' +
+        '<div><h3>বিভাগগুলো</h3><p>' + DIVISIONS.map(function (d) { return '<a href="' + bp + 'pages/division?division=' + d.id + '">' + esc(bnDivision(d).name) + '</a>'; }).join(' · ') + '</p>' +
+        '<p><a href="' + bp + 'pages/about">আমাদের কথা</a> · <a href="' + bp + 'pages/contact">যোগাযোগ</a> · <a href="' + bp + 'pages/privacy">গোপনীয়তা</a> · <a href="' + bp + 'pages/terms">শর্তাবলি</a></p></div>' +
+        '<div><h3>অ্যাকাউন্ট</h3><p class="footer-accounts">' + links + '</p></div>' +
+        '<div><h3>এই সাইটে</h3><p>আর্টিকেল: ' + bnNum(ARTICLES.length) + ' · বিভাগ: ' + bnNum(DIVISIONS.length) + ' · টুলস: ' + bnNum(TOOLS.length) + '</p></div>' +
+        '</div><div class="wrap footer-bottom"><p>© ২০২৬ FS AI (ফাহাদ সম্রাট এআই) — ফ্রি টুলস, আপনার তথ্য গোপন থাকে। <a href="' + bp + 'pages/about">আমাদের কথা</a> · <a href="' + bp + 'pages/contact">যোগাযোগ</a> · <a href="' + bp + 'pages/privacy">গোপনীয়তা</a> · <a href="' + bp + 'pages/terms">শর্তাবলি</a></p></div></footer>' +
+        bottomNav(prefix, inPages);
+    }
     return '<footer class="site-footer"><div class="wrap footer-grid">' +
       '<div><h3>FS AI</h3><p>Fahad Somrat AI — One Platform. Multiple Possibilities.</p>' +
       '<p>Founded by Fahad Somrat.</p></div>' +
@@ -964,18 +1044,24 @@
        old display only for an article outside the published list — in
        production every rendered article is in ARTICLES, so it never runs. */
     var rt = readingTime(a);
+    var titleLink = BN
+      ? '<h3><a href="' + (a.bn ? '/bn/article?id=' + a.id : '/pages/article?id=' + a.id) + '">' + esc(a.title) + '</a></h3>'
+      : '<h3><a href="pages/article?id=' + a.id + '">' + esc(a.title) + '</a></h3>';
+    var readLink = BN
+      ? '<a class="read-more" href="' + (a.bn ? '/bn/article?id=' + a.id : '/pages/article?id=' + a.id) + '">বাংলায় পড়ুন →</a>'
+      : '<a class="read-more" href="pages/article?id=' + a.id + '">Read article →</a>';
     return '<article class="card article-card reveal"><img class="card-img" src="' + articleImage(a) + '" alt="" loading="lazy" decoding="async" width="1600">' +
       '<div class="card-tag">' + esc(a.division) + (a.category ? ' · ' + esc(a.category) : '') + '</div>' +
-      '<h3><a href="pages/article?id=' + a.id + '">' + esc(a.title) + '</a></h3>' +
+      titleLink +
       '<p>' + esc(a.excerpt) + '</p>' +
       '<div class="article-meta-row"><time datetime="' + a.date + '">' + formatDate(a.date) + '</time>' +
       (rt ? '<span class="article-no">' + rt + '</span>' : '') + '</div>' +
-      '<div class="card-actions"><a class="read-more" href="pages/article?id=' + a.id + '">Read article →</a>' +
+      '<div class="card-actions">' + readLink +
       saveButton(a) + '</div></article>';
   }
   /* articleCard links are written from the site root; fix them when rendered on a sub-page. */
   function fixArticleLinks(root) {
-    if (window.location.pathname.indexOf('/pages/') === -1) return;
+    if (BN || window.location.pathname.indexOf('/pages/') === -1) return;
     root.querySelectorAll('a[href^="pages/"]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').replace(/^pages\//, '')); });
   }
 
@@ -993,13 +1079,14 @@
     if (!root) return;
     root.innerHTML = DIVISIONS.map(function (d, i) {
       var no = String(i + 1).padStart(2, '0');
+      var bd = BN ? bnDivision(d) : d;
       return '<article class="card division-card reveal"><div class="div-body">' +
-        '<div class="div-card-top"><span class="div-card-no">' + no + '</span>' +
+        '<div class="div-card-top"><span class="div-card-no">' + (BN ? bnNum(no) : no) + '</span>' +
         '<span class="div-icon" style="color:' + d.color + '">' + svgIcon(d.icon) + '</span></div>' +
-        '<h3>' + esc(d.name) + '</h3>' +
-        '<p class="div-tagline">' + esc(d.tagline) + '</p><p>' + esc(d.description) + '</p>' +
-        '<p class="div-count">' + d.articleCount + ' article' + (d.articleCount === 1 ? '' : 's') + '</p>' +
-        '<a class="btn btn-outline" href="pages/division?division=' + d.id + '">Explore ' + esc(d.short) + ' →</a></div></article>';
+        '<h3>' + esc(bd.name) + '</h3>' +
+        '<p class="div-tagline">' + esc(bd.tagline) + '</p><p>' + esc(bd.description) + '</p>' +
+        '<p class="div-count">' + (BN ? bnNum(d.articleCount) + 'টি আর্টিকেল' : d.articleCount + ' article' + (d.articleCount === 1 ? '' : 's')) + '</p>' +
+        '<a class="btn btn-outline" href="' + (BN ? '/pages/division?division=' + d.id : 'pages/division?division=' + d.id) + (BN ? '">বিভাগটা দেখুন (ইংরেজি) →' : '">Explore ' + esc(d.short) + ' →') + '</a></div></article>';
     }).join('');
     fixArticleLinks(root);
     refreshReveal();
@@ -1016,10 +1103,11 @@
   function renderTools(root) {
     if (!root) return;
     root.innerHTML = TOOLS.map(function (t) {
-      return '<article class="card tool-card reveal"><p class="card-tag">' + esc(t.category) + (t.badge ? ' · <span class="live-badge">' + esc(t.badge) + '</span>' : '') + '</p><h3>' + esc(t.name) + '</h3><p>' + esc(t.description) + '</p>' +
+      var bt = BN ? bnTool(t) : t;
+      return '<article class="card tool-card reveal"><p class="card-tag">' + esc(bt.category) + (t.badge ? ' · <span class="live-badge">' + esc(t.badge) + '</span>' : '') + '</p><h3>' + esc(bt.name) + '</h3><p>' + esc(bt.description) + '</p>' +
         (t.external
-          ? '<a class="btn btn-outline" href="' + esc(t.external) + '" target="_blank" rel="noopener">Launch NetMonitor ↗</a>' + (t.download ? ' <a class="btn btn-outline" href="' + esc(t.download) + '">Download Android APK</a>' : '')
-          : '<a class="btn btn-outline" href="pages/tools?tool=' + t.id + '">Open tool →</a>') + '</article>';
+          ? '<a class="btn btn-outline" href="' + esc(t.external) + '" target="_blank" rel="noopener">' + (BN ? 'NetMonitor চালু করুন ↗' : 'Launch NetMonitor ↗') + '</a>' + (t.download ? ' <a class="btn btn-outline" href="' + esc(t.download) + '">' + (BN ? 'অ্যান্ড্রয়েড অ্যাপ নামান' : 'Download Android APK') + '</a>' : '')
+          : '<a class="btn btn-outline" href="' + (BN ? '/pages/tools?tool=' + t.id : 'pages/tools?tool=' + t.id) + '">' + (BN ? 'টুলটা খুলুন →' : 'Open tool →') + '</a>') + '</article>';
     }).join('');
     fixArticleLinks(root);
     refreshReveal();
@@ -1031,17 +1119,18 @@
      on the plate (owner order 2026-11-27 replaces the global "No. NN"). */
   function renderHeroPreview(root) {
     if (!root) return;
-    var latest = ARTICLES.slice().sort(sortLatestFirst)[0];
+    var latest = BN ? bnArticles()[0] : ARTICLES.slice().sort(sortLatestFirst)[0];
     if (!latest) return;
-    var div = DIVISIONS.find(function (x) { return x.name === latest.division; });
-    var plate = div ? divisionPlate(div, 'Topic ' + divisionTopicNo(latest)) : '';
+    var seed = BN ? ARTICLES.find(function (x) { return x.id === latest.id; }) : latest;
+    var div = DIVISIONS.find(function (x) { return x.name === (seed && seed.division); });
+    var plate = div ? (BN ? divisionPlate(div, 'বাংলা গাইড') : divisionPlate(div, 'Topic ' + divisionTopicNo(latest))) : '';
     root.innerHTML = '<article class="card hero-preview">' + plate +
       '<div class="hero-preview-body"><p class="card-tag">' + esc(latest.division) + ' · ' + esc(latest.category) + '</p>' +
-      '<h3><a href="pages/article?id=' + latest.id + '">' + esc(latest.title) + '</a></h3>' +
+      '<h3><a href="' + (BN ? '/bn/article?id=' + latest.id : 'pages/article?id=' + latest.id) + '">' + esc(latest.title) + '</a></h3>' +
       '<p>' + esc(latest.excerpt) + '</p>' +
       '<p class="hero-preview-meta"><time datetime="' + latest.date + '">' + formatDate(latest.date) + '</time>' +
       (readingTime(latest) ? ' · ' + readingTime(latest) : '') + '</p>' +
-      '<div class="card-actions"><a class="read-more" href="pages/article?id=' + latest.id + '">Read article →</a>' +
+      '<div class="card-actions"><a class="read-more" href="' + (BN ? '/bn/article?id=' + latest.id : 'pages/article?id=' + latest.id) + '">' + (BN ? 'বাংলায় পড়ুন →' : 'Read article →') + '</a>' +
       saveButton(latest) + '</div></div></article>';
   }
 
@@ -1083,16 +1172,20 @@
   function renderDerivedCounts() {
     var stats = document.getElementById('heroStats');
     if (stats) {
-      stats.innerHTML = '<span class="hero-stat"><strong class="hero-stat-num">' + DIVISIONS.length + '</strong><span class="hero-stat-label">divisions</span></span>' +
-        '<span class="hero-stat"><strong class="hero-stat-num">' + ARTICLES.length + '</strong><span class="hero-stat-label">articles</span></span>' +
-        '<span class="hero-stat"><strong class="hero-stat-num">' + TOOLS.length + '</strong><span class="hero-stat-label">free tools</span></span>';
+      stats.innerHTML = BN
+        ? '<span class="hero-stat"><strong class="hero-stat-num">' + bnNum(DIVISIONS.length) + '</strong><span class="hero-stat-label">বিভাগ</span></span>' +
+          '<span class="hero-stat"><strong class="hero-stat-num">' + bnNum(ARTICLES.length) + '</strong><span class="hero-stat-label">আর্টিকেল</span></span>' +
+          '<span class="hero-stat"><strong class="hero-stat-num">' + bnNum(TOOLS.length) + '</strong><span class="hero-stat-label">ফ্রি টুলস</span></span>'
+        : '<span class="hero-stat"><strong class="hero-stat-num">' + DIVISIONS.length + '</strong><span class="hero-stat-label">divisions</span></span>' +
+          '<span class="hero-stat"><strong class="hero-stat-num">' + ARTICLES.length + '</strong><span class="hero-stat-label">articles</span></span>' +
+          '<span class="hero-stat"><strong class="hero-stat-num">' + TOOLS.length + '</strong><span class="hero-stat-label">free tools</span></span>';
     }
     var sub = document.getElementById('latestSubhead');
-    if (sub) sub.textContent = ARTICLES.length + ' articles across ' + DIVISIONS.length + ' divisions';
+    if (sub) sub.textContent = BN ? bnNum(bnArticles().length) + 'টি বাংলা আর্টিকেল, বাকিগুলো আস্তে আস্তে আসবে' : ARTICLES.length + ' articles across ' + DIVISIONS.length + ' divisions';
     var viewAll = document.getElementById('viewAllArticles');
-    if (viewAll) viewAll.textContent = 'View all ' + ARTICLES.length + ' articles \u2192';
+    if (viewAll) viewAll.textContent = BN ? 'সব ' + bnNum(ARTICLES.length) + 'টি আর্টিকেল দেখুন \u2192' : 'View all ' + ARTICLES.length + ' articles \u2192';
     var toolsLink = document.getElementById('allToolsLink');
-    if (toolsLink) toolsLink.textContent = 'All ' + TOOLS.length + ' tools →';
+    if (toolsLink) toolsLink.textContent = BN ? 'সব ' + bnNum(TOOLS.length) + 'টি টুলস →' : 'All ' + TOOLS.length + ' tools →';
     if (window.FSAI && typeof window.FSAI.refreshSearchHint === 'function') window.FSAI.refreshSearchHint();
   }
   window.FSAI.renderDerivedCounts = renderDerivedCounts;
@@ -1115,10 +1208,14 @@
        no popularity claim); Latest = newest 6; More guides = the next
        6 after Latest, excluding Featured. Other pages keep the full
        list render. */
-    var isHome = window.location.pathname === '/' || /\/index(\.html)?$/.test(window.location.pathname);
+    var isHome = window.location.pathname === '/' || window.location.pathname === '/bn/' || /\/index(\.html)?$/.test(window.location.pathname);
     var sorted = ARTICLES.slice().sort(sortLatestFirst);
     var featured = [];
-    if (isHome) {
+    if (isHome && BN) {
+      featured = bnArticles().slice(0, 3);
+      var bfg = document.getElementById('featuredGrid');
+      if (bfg) renderArticles(bfg, featured);
+    } else if (isHome) {
       ['Automotive', 'AI & Technology', 'Finance & Money'].forEach(function (name) {
         var pick = sorted.find(function (a) { return a.division === name; });
         if (pick) featured.push(pick);
@@ -1127,11 +1224,11 @@
       if (fg) renderArticles(fg, featured);
     }
     var ag = document.getElementById('articleGrid');
-    if (ag) renderArticles(ag, isHome ? sorted.slice(0, 6) : undefined);
+    if (ag) renderArticles(ag, BN ? bnArticles() : (isHome ? sorted.slice(0, 6) : undefined));
     if (isHome) {
       var shown = {};
       featured.concat(sorted.slice(0, 6)).forEach(function (a) { shown[a.id] = true; });
-      var more = sorted.filter(function (a) { return !shown[a.id]; }).slice(0, 6);
+      var more = BN ? [] : sorted.filter(function (a) { return !shown[a.id]; }).slice(0, 6);
       var mg = document.getElementById('moreGrid');
       if (mg) renderArticles(mg, more);
       var sg = document.getElementById('savedGrid');
@@ -1139,6 +1236,7 @@
     }
     var tg = document.getElementById('toolGrid');
     if (tg) renderTools(tg);
+    if (BN) { var tgh = document.getElementById('toolGridHome'); if (tgh) renderTools(tgh); }
     var y = document.getElementById('year');
     if (y) y.textContent = '2026';
     renderDerivedCounts();
