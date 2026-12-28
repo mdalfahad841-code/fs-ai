@@ -28,9 +28,9 @@ test('bn copy is natural colloquial (cholito), no robotic textbook words',()=>{
   for(const w of ['বিভাগসমূহ','গোপনীয়তা-বান্ধব','শিক্ষানবিশ','পুনঃবিক্রি','অভিযোজিত','সংক্ষিপ্ত','ব্যবহারিক গাইড','সতর্কীকরণ']) assert.ok(!all.includes(w),'robotic word: '+w);
   assert.match(all,/আরও জানুন/);assert.match(all,/বিভাগগুলো/);assert.match(all,/আপনার তথ্য গোপন থাকে/);
 });
-test('sitemap includes bn pages (75 total)',()=>{
+test('sitemap includes bn pages (77 total)',()=>{
   const x=read('frontend/sitemap.xml');
-  assert.equal((x.match(/<url>/g)||[]).length,75);
+  assert.equal((x.match(/<url>/g)||[]).length,77);
   for(const u of ['/bn/','/bn/divisions','/bn/article?id=2','/bn/article?id=8']) assert.ok(x.includes('fs-ai-bd.pages.dev'+u),u);
 });
 test('bn copy localized for Bangladesh (honest examples only)',()=>{
